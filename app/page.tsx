@@ -49,7 +49,7 @@ export default async function Home() {
               </div>
             </div>
           </div>
-          <Photo name="worship" alt="A congregation worshipping in morning light" className="round hero-photo" priority />
+          <Photo name="worship" alt="A woman worshipping with open hands in a sunlit church" className="round hero-photo" priority />
         </div>
       </section>
 
@@ -161,7 +161,7 @@ export default async function Home() {
 
       {/* Prayer wall */}
       <section className="pw bg-paper">
-        <Photo name="bedside-prayer" alt="A woman praying at her bedside" className="pw-photo" />
+        <Photo name="bedside-prayer" alt="Two women holding hands in prayer at a hospital bedside" className="pw-photo" />
         <div className="pw-copy">
           <Eyebrow plain>The prayer wall</Eyebrow>
           <h2 className="h-section">
