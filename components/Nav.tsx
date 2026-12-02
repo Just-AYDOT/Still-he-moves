@@ -28,9 +28,9 @@ export default function Nav() {
     <>
       <div className="langbar">
         <div className="wrap">
-          <span className="new">New</span>
-          <span className="long">Read and share in English, Yorùbá, Igbo, Hausa and Pidgin. Tell it in the language you prayed in.</span>
-          <span className="short">Share in English, Yorùbá, Igbo, Hausa or Pidgin.</span>
+          <span className="long">Write your testimony in English, Yorùbá, Igbo, Hausa or Pidgin, the language you prayed in.</span>
+          <span className="short">Write in English, Yorùbá, Igbo, Hausa or Pidgin.</span>
+          <Link href="/share">Share yours</Link>
         </div>
       </div>
       <header className="nav">
