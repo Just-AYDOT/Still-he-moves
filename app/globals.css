@@ -91,6 +91,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   border-radius: 999px; border: 1px solid transparent;
   font-family: var(--sans); font-weight: 500; font-size: 17px; line-height: 1; letter-spacing: -0.005em;
   text-decoration: none; cursor: pointer; white-space: nowrap;
+  justify-self: start; /* don't stretch to fill a grid cell */
   transition: background-color .15s ease, transform .1s ease, box-shadow .15s ease;
 }
 .btn:active { transform: scale(.98); }
@@ -146,7 +147,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .drawer-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--stone); }
 .drawer nav { display: flex; flex-direction: column; padding-block: 16px; }
 .drawer nav a { font-size: 32px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; padding: 14px 0; border-bottom: 1px solid var(--stone); }
-.drawer .btn { margin-top: 24px; justify-content: space-between; }
+.drawer .btn { justify-self: stretch; margin-top: 24px; justify-content: space-between; }
 
 /* ---------- Footer ---------- */
 .footer { background: var(--paper-deep); padding-top: var(--section-y); padding-bottom: 40px; }
