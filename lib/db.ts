@@ -15,6 +15,11 @@ export function isDemo() {
 }
 
 let fs: Firestore | null = null;
+/** Read an env var, forgiving stray spaces or quote marks copied from the JSON key file. */
+function envValue(name: string) {
+  return (process.env[name] ?? "").trim().replace(/^["']|["'],?$/g, "").trim();
+}
+
 function db() {
   if (fs) return fs;
   const app =
@@ -24,10 +29,10 @@ function db() {
         ? { projectId: process.env.FIREBASE_PROJECT_ID || "demo-testimony" }
         : {
             credential: cert({
-              projectId: process.env.FIREBASE_PROJECT_ID,
-              clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+              projectId: envValue("FIREBASE_PROJECT_ID"),
+              clientEmail: envValue("FIREBASE_CLIENT_EMAIL"),
               // Hosting dashboards often store the key with literal "\n"; turn them back into line breaks
-              privateKey: process.env.FIREBASE_PRIVATE_KEY!.replace(/\\n/g, "\n"),
+              privateKey: envValue("FIREBASE_PRIVATE_KEY").replace(/\\n/g, "\n"),
             }),
           }
     );
