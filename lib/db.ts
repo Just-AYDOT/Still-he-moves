@@ -276,3 +276,48 @@ export async function subscriberCount(): Promise<number> {
   const snap = await db().collection("subscribers").count().get();
   return snap.data().count;
 }
+
+/* ---------- Connection check (no secrets are ever returned) ---------- */
+
+export type DbCheck = { ok: boolean; mode: "preview" | "live"; problem: string | null; fix: string | null; settings: Record<string, boolean> };
+
+export async function checkDatabase(): Promise<DbCheck> {
+  if (isDemo()) return { ok: false, mode: "preview", problem: "One or more FIREBASE_* settings are missing in Vercel.", fix: "Add FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY in Vercel, then redeploy.", settings: {} };
+
+  const projectId = envValue("FIREBASE_PROJECT_ID");
+  const email = envValue("FIREBASE_CLIENT_EMAIL");
+  const key = envValue("FIREBASE_PRIVATE_KEY").replace(/\\n/g, "\n");
+  const settings = {
+    projectIdLooksRight: /^[a-z][a-z0-9-]{4,29}$/.test(projectId),
+    emailIsServiceAccount: /@[a-z0-9-]+\.iam\.gserviceaccount\.com$/.test(email),
+    emailMatchesProject: email.endsWith(`@${projectId}.iam.gserviceaccount.com`),
+    keyHasBegin: key.includes("-----BEGIN PRIVATE KEY-----"),
+    keyHasEnd: key.includes("-----END PRIVATE KEY-----"),
+    keyHasLineBreaks: key.split("\n").length > 3,
+  };
+
+  try {
+    await db().collection("stories").limit(1).get();
+    return { ok: true, mode: "live", problem: null, fix: null, settings };
+  } catch (err) {
+    const e = err as { code?: number | string; message?: string };
+    const msg = String(e?.message ?? err);
+    console.error("[firestore] connection check failed", err);
+    let problem = "Firestore refused the connection for a reason this check doesn't recognise.";
+    let fix = "Look in Vercel Logs for '[firestore] connection check failed'.";
+    if (/parse private key|DECODER|PEM|asn1|private key/i.test(msg) || !settings.keyHasBegin || !settings.keyHasEnd) {
+      problem = "The private key in FIREBASE_PRIVATE_KEY can't be read.";
+      fix = "Copy the whole private_key value from the Firebase key file, from -----BEGIN PRIVATE KEY----- to -----END PRIVATE KEY-----, into Vercel and redeploy.";
+    } else if (e.code === 5 || /NOT_FOUND|database .* does not exist/i.test(msg)) {
+      problem = "There is no Firestore database in this Firebase project yet.";
+      fix = "In the Firebase console open Build > Firestore Database > Create database (Production mode), then try again. No redeploy needed.";
+    } else if (e.code === 7 || /PERMISSION_DENIED|has not been used|is disabled/i.test(msg)) {
+      problem = /has not been used|is disabled/i.test(msg) ? "The Firestore API is switched off for this project." : "The service account isn't allowed to use Firestore in this project.";
+      fix = "Check FIREBASE_PROJECT_ID matches the project the key came from, and that Firestore is created in that project.";
+    } else if (e.code === 16 || /invalid_grant|UNAUTHENTICATED|invalid JWT|account not found/i.test(msg)) {
+      problem = "Google rejected the key: it doesn't match the client email, or it was deleted.";
+      fix = "Make a new key (Firebase > Project settings > Service accounts > Generate new private key) and copy project_id, client_email and private_key from that one file into Vercel, then redeploy.";
+    }
+    return { ok: false, mode: "live", problem, fix, settings };
+  }
+}
