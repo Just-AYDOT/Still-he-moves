@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ButtonLink, Eyebrow } from "@/components/ui";
 import { site } from "@/lib/site";
+import Photo from "@/components/Photo";
 
 export const metadata: Metadata = { title: "About", description: `Why ${site.name} exists, and who is behind it.` };
 
@@ -34,9 +35,12 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
             <Eyebrow>Why the stones</Eyebrow>
             <h2 className="h-section">“Thus far the Lord <em>has helped us.</em>”</h2>
           </div>
+          <div style={{ display: "grid", gap: 24 }}>
+          <Photo name="testimony" alt="A man smiling as he shares his testimony in church" className="round" style={{ aspectRatio: "16 / 9" }} />
           <p className="story-body">
             After a victory, Samuel set up a stone between Mizpah and Shen and named it Ebenezer, the stone of help (1 Samuel 7:12). It was there so the next generation would ask what it meant. Each story here is a stone like that: a marker that says God moved here, for these people, at this time.
           </p>
+          </div>
         </div>
       </section>
       <section className="section bg-paper">
