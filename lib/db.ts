@@ -82,10 +82,27 @@ function toPrayer(d: Doc): Prayer & { contact: string | null } {
 
 const newest = <T extends { published_at?: string | null; created_at: string }>(a: T, b: T) => (b.published_at ?? b.created_at).localeCompare(a.published_at ?? a.created_at);
 
+/**
+ * While Vercel builds the site, a Firestore problem (wrong key, missing database) should not
+ * stop the deploy. Log it loudly and render empty pages; they refresh from the database at runtime.
+ * Outside the build, errors are thrown as usual.
+ */
+async function buildSafe<T>(read: () => Promise<T>, empty: T): Promise<T> {
+  try {
+    return await read();
+  } catch (err) {
+    if (process.env.NEXT_PHASE !== "phase-production-build") throw err;
+    console.error("[firestore] Could not read the database during the build. Check the FIREBASE_* environment variables.", err);
+    return empty;
+  }
+}
+
 // Queries use a single equality filter and sort in memory, so no composite indexes need setting up.
 async function publishedStories(): Promise<Story[]> {
-  const snap = await db().collection("stories").where("status", "==", "published").get();
-  return snap.docs.map((d) => toPublic(toStory(d))).sort(newest);
+  return buildSafe(async () => {
+    const snap = await db().collection("stories").where("status", "==", "published").get();
+    return snap.docs.map((d) => toPublic(toStory(d))).sort(newest);
+  }, []);
 }
 
 /* ---------- Stories ---------- */
@@ -128,18 +145,20 @@ export async function getStats(): Promise<Stats> {
       cities: new Set(demoStories.map((s) => s.city)).size,
     };
   }
-  const prayers = db().collection("prayers");
-  const [stories, open, answered] = await Promise.all([
-    publishedStories(),
-    prayers.where("status", "==", "published").aggregate({ total: AggregateField.sum("pray_count") }).get(),
-    prayers.where("status", "==", "answered").aggregate({ total: AggregateField.sum("pray_count"), n: AggregateField.count() }).get(),
-  ]);
-  return {
-    stories: stories.length,
-    prayers: Number(open.data().total ?? 0) + Number(answered.data().total ?? 0),
-    answered: answered.data().n,
-    cities: new Set(stories.map((s) => s.city.trim().toLowerCase()).filter(Boolean)).size,
-  };
+  return buildSafe(async () => {
+    const prayers = db().collection("prayers");
+    const [stories, open, answered] = await Promise.all([
+      publishedStories(),
+      prayers.where("status", "==", "published").aggregate({ total: AggregateField.sum("pray_count") }).get(),
+      prayers.where("status", "==", "answered").aggregate({ total: AggregateField.sum("pray_count"), n: AggregateField.count() }).get(),
+    ]);
+    return {
+      stories: stories.length,
+      prayers: Number(open.data().total ?? 0) + Number(answered.data().total ?? 0),
+      answered: answered.data().n,
+      cities: new Set(stories.map((s) => s.city.trim().toLowerCase()).filter(Boolean)).size,
+    };
+  }, { stories: 0, prayers: 0, answered: 0, cities: 0 });
 }
 
 export type NewStory = {
@@ -196,9 +215,11 @@ export async function addAmen(id: string): Promise<number | null> {
 
 export async function listPrayers(limit = 60): Promise<Prayer[]> {
   if (isDemo()) return demoPrayers;
-  const snap = await db().collection("prayers").where("status", "in", ["published", "answered"]).get();
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  return snap.docs.map(toPrayer).map(({ contact, ...p }) => p).sort(newest).slice(0, limit);
+  return buildSafe(async () => {
+    const snap = await db().collection("prayers").where("status", "in", ["published", "answered"]).get();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    return snap.docs.map(toPrayer).map(({ contact, ...p }) => p).sort(newest).slice(0, limit);
+  }, [] as Prayer[]);
 }
 
 export async function createPrayer(input: { body: string; name: string; city: string | null; contact: string | null }) {
