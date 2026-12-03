@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import type { Prayer } from "@/lib/types";
 import PrayButton from "./PrayButton";
@@ -24,7 +25,10 @@ export default function WallCard({ prayer, max, demo, i = 0 }: { prayer: Prayer;
         <div className="track"><div className="fill" style={{ width: `${pct}%` }} /></div>
         <span>{n} prayed</span>
       </div>
-      <PrayButton id={prayer.id} count={prayer.pray_count} demo={demo} answered={answered} showCount={false} onPrayed={setN} />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <PrayButton id={prayer.id} count={prayer.pray_count} demo={demo} answered={answered} showCount={false} onPrayed={setN} />
+        <Link href={`/report?prayer=${prayer.id}`} className="pill-btn" style={{ fontSize: 13 }}>Report</Link>
+      </div>
     </article>
   );
 }

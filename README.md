@@ -9,12 +9,15 @@ Built with Next.js, Firebase Firestore (free Spark plan) and the "Sunday Light" 
 | Page | What it does |
 | --- | --- |
 | `/` | Home: hero, stats, testimony of the day, latest stories, how it works, prayer wall, the four parts, FAQ, Sunday email |
-| `/stories` | All published stories, search and category filters |
+| `/stories` | Feed of published testimonies (search, kinds, “Pray for these today”) |
 | `/stories/[slug]` | One story in four parts, Amen, share as image (1080×1920 for Status), WhatsApp, copy link |
 | `/share` | Seven-step share flow. Drafts are saved on the phone, voice typing where the browser supports it, anonymous by default |
-| `/prayer-wall` | Prayer requests with "I prayed", and a form to post one |
+| `/prayer-wall` | Live card of recent prayers, a flame for every prayer today, requests with “I prayed” |
 | `/how-we-check`, `/about`, `/privacy` | Trust pages |
-| `/admin` | Team page: approve, edit or reject stories, show or hide prayer requests, withdraw stories, see subscriber count |
+| `/join`, `/join/profile`, `/welcome` | Join with Google, choose the name people see, first steps |
+| `/profile`, `/notifications` | Your testimonies and requests with their review progress; who prayed and what went live |
+| `/report` | Report a story or prayer request to the team |
+| `/admin` | Team page: approve, edit or reject stories, show or hide prayer requests, withdraw stories, reports, sample entries, subscriber count |
 
 Nothing a visitor sends appears on the site until someone on the team approves it.
 
@@ -46,7 +49,27 @@ Without the Firebase values the site still runs in **preview mode**: it shows th
 
 Why Vercel and not Firebase Hosting? This site renders pages on the server (for Google and WhatsApp previews), and Firebase's hosting for that, App Hosting, needs the paid Blaze plan with a card on file. Vercel's free plan runs it at no cost, and Firestore stays free on Spark. You can move hosting to Firebase App Hosting later without code changes.
 
-### 3. Domain (later, about $10 a year)
+### 3. Sign in with Google (accounts)
+Reading and praying never need an account. Posting a testimony or a prayer request does, once this is switched on. Until these values are set, the site works as before without accounts.
+
+1. In the Firebase console open **Build → Authentication → Get started → Sign-in method → Google → Enable**, pick a support email, and **Save**.
+2. Still in Authentication, open **Settings → Authorized domains → Add domain** and add `still-he-moves.vercel.app` (and your own domain later).
+3. Open **Project settings (gear icon) → General → Your apps → Add app → Web (</>)**. Give it any nickname, skip hosting, and press **Register app**. Firebase shows a `firebaseConfig` block.
+4. In Vercel, add these environment variables from that block, then redeploy:
+
+| Name | Value from `firebaseConfig` |
+| --- | --- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | `apiKey` |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | `authDomain` |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | `projectId` |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | `appId` |
+
+These four values are safe to be public (they only identify the project). The private service-account key stays server-only as before. Phone-number codes can be added later; they need Firebase's paid Blaze plan.
+
+### 4. Sample entries for testing
+In `/admin → Sample entries` you can load six testimonies and six prayer requests to see the site full. Each one shows a "Sample" tag and never counts towards the home page numbers. Press **Remove all samples** before you tell people about the site.
+
+### 5. Domain (later, about $10 a year)
 When the name is final, buy the domain and add it in Vercel under **Settings → Domains**, then update `NEXT_PUBLIC_SITE_URL`.
 
 ## Photos

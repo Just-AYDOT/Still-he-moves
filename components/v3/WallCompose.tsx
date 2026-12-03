@@ -1,10 +1,13 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
+import { useMember } from "./useMember";
 
 // Post a request. Every request is read by the team before it appears.
 export default function WallCompose({ demo }: { demo: boolean }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [err, setErr] = useState("");
+  const me = useMember();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -20,6 +23,15 @@ export default function WallCompose({ demo }: { demo: boolean }) {
     }
   }
 
+  if (me.loaded && me.enabled && !me.signedIn)
+    return (
+      <div id="post" className="v3-card compose" style={{ scrollMarginTop: 120 }}>
+        <p className="h-s">Join to post a prayer request</p>
+        <p className="muted">You can pray for anyone without an account. Posting needs one, so we can keep the wall safe and tell you when people pray.</p>
+        <div><Link href="/join?next=/prayer-wall%23post" className="btn btn-secondary btn-sm no-arrow">Join with Google</Link></div>
+      </div>
+    );
+
   if (state === "done")
     return (
       <div className="v3-card compose" role="status">
@@ -34,7 +46,7 @@ export default function WallCompose({ demo }: { demo: boolean }) {
       <textarea id="pr-body" name="body" maxLength={600} required placeholder="What should we pray with you about?" />
       <div className="row">
         <label htmlFor="pr-name" className="sr-only">Name to show (optional)</label>
-        <input id="pr-name" name="name" maxLength={40} placeholder="Name to show, or leave blank" />
+        <input id="pr-name" name="name" maxLength={40} placeholder={me.name ? `Show as ${me.name}, or type “Anonymous”` : "Name to show, or leave blank"} />
         <label htmlFor="pr-city" className="sr-only">City (optional)</label>
         <input id="pr-city" name="city" maxLength={60} placeholder="City (optional)" />
       </div>

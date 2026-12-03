@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isAdmin } from "@/lib/admin";
-import { adminPrayers, adminStories, isDemo, sampleCount, subscriberCount } from "@/lib/db";
+import { adminPrayers, adminStories, isDemo, openReports, sampleCount, subscriberCount } from "@/lib/db";
 import { PARTS } from "@/lib/site";
-import { loadSamplesAction, logoutAction, prayerStatusAction, removeSamplesAction, storyEditAction, storyStatusAction } from "./actions";
+import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, removeSamplesAction, storyEditAction, storyStatusAction } from "./actions";
 import LoginForm from "./LoginForm";
 import "./admin.css";
 
@@ -24,7 +24,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return <Shell><p className="card">Connect Firebase (see the README) to start reviewing real stories. In preview mode nothing is saved.</p></Shell>;
   }
 
-  const [pending, published, prayers, livePrayers, subs, samples] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount(), sampleCount()]);
+  const [pending, published, prayers, livePrayers, subs, samples, reports] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount(), sampleCount(), openReports()]);
 
   return (
     <Shell>
@@ -33,6 +33,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Link className={`chip ${tab === "stories" ? "chip-soft" : "chip-line"}`} href="/admin?tab=stories">Stories to review · {pending.length}</Link>
           <Link className={`chip ${tab === "prayers" ? "chip-soft" : "chip-line"}`} href="/admin?tab=prayers">Prayers to review · {prayers.length}</Link>
           <Link className={`chip ${tab === "live" ? "chip-soft" : "chip-line"}`} href="/admin?tab=live">Live · {published.length + livePrayers.length}</Link>
+          <Link className={`chip ${tab === "reports" ? "chip-soft" : "chip-line"}`} href="/admin?tab=reports">Reports · {reports.length}</Link>
           <Link className={`chip ${tab === "samples" ? "chip-soft" : "chip-line"}`} href="/admin?tab=samples">Sample entries · {samples}</Link>
           <span className="chip chip-line">Sunday email subscribers · {subs}</span>
         </nav>
@@ -65,6 +66,23 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </div>
             </details>
           ))}
+        </div>
+      )}
+
+      {tab === "reports" && (
+        <div className="admin-list">
+          {reports.length === 0 && <p className="card muted">No open reports.</p>}
+          {reports.map((r) => {
+            const [kind, ref] = r.target.split(":");
+            return (
+              <div key={r.id} className="admin-item">
+                <p><b>{r.reason}</b></p>
+                {r.note && <p className="body-s">{r.note}</p>}
+                <p className="body-s muted">{kind === "story" ? <Link href={`/stories/${ref}`} className="link-plain">Story: {ref}</Link> : `Prayer request ${ref} (see the Live tab)`} · {r.created_at && new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Africa/Lagos" })}</p>
+                <form action={closeReportAction}><input type="hidden" name="id" value={r.id} /><button className="btn btn-outline btn-sm no-arrow">Mark as handled</button></form>
+              </div>
+            );
+          })}
         </div>
       )}
 

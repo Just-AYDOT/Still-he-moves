@@ -20,9 +20,8 @@ function envValue(name: string) {
   return (process.env[name] ?? "").trim().replace(/^["']|["'],?$/g, "").trim();
 }
 
-function db() {
-  if (fs) return fs;
-  const app =
+export function adminApp() {
+  return (
     getApps()[0] ??
     initializeApp(
       process.env.FIRESTORE_EMULATOR_HOST
@@ -35,8 +34,13 @@ function db() {
               privateKey: envValue("FIREBASE_PRIVATE_KEY").replace(/\\n/g, "\n"),
             }),
           }
-    );
-  fs = getFirestore(app);
+    )
+  );
+}
+
+export function db() {
+  if (fs) return fs;
+  fs = getFirestore(adminApp());
   return fs;
 }
 
@@ -178,6 +182,7 @@ export type NewStory = {
   now: string;
   contact: string | null;
   consent: boolean;
+  uid?: string | null;
 };
 
 function slugify(s: string) {
@@ -226,7 +231,7 @@ export async function listPrayers(limit = 60): Promise<Prayer[]> {
   }, [] as Prayer[]);
 }
 
-export async function createPrayer(input: { body: string; name: string; city: string | null; contact: string | null }) {
+export async function createPrayer(input: { body: string; name: string; city: string | null; contact: string | null; uid?: string | null }) {
   if (isDemo()) return { ok: true, demo: true };
   await db().collection("prayers").add({ ...input, status: "pending", pray_count: 0, created_at: FieldValue.serverTimestamp() });
   return { ok: true, demo: false };
@@ -389,4 +394,69 @@ export async function removeSamples() {
     if (col !== "pray_events") n += snap.size;
   }
   return n;
+}
+
+/* ---------- Member pages: profile and notifications ---------- */
+
+export type MyStory = { id: string; slug: string; title: string; status: StoryStatus; amen_count: number; created_at: string; published_at: string | null };
+export type MyPrayer = Prayer;
+export type Note = { kind: "prayed" | "live" | "answered" | "review"; text: string; sub: string; at: string; href: string };
+
+export async function myStories(uid: string): Promise<MyStory[]> {
+  const snap = await db().collection("stories").where("uid", "==", uid).get();
+  return snap.docs.map((d) => toStory(d)).map((s) => ({ id: s.id, slug: s.slug, title: s.title, status: s.status, amen_count: s.amen_count, created_at: s.created_at, published_at: s.published_at })).sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+export async function myPrayers(uid: string): Promise<MyPrayer[]> {
+  const snap = await db().collection("prayers").where("uid", "==", uid).get();
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  return snap.docs.map(toPrayer).map(({ contact, ...p }) => p).sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+/** Notifications are worked out from what happened, so there is nothing extra to store. */
+export async function notesFor(uid: string): Promise<Note[]> {
+  const [stories, prayers] = await Promise.all([myStories(uid), myPrayers(uid)]);
+  const notes: Note[] = [];
+  for (const s of stories) {
+    if (s.status === "published") notes.push({ kind: "live", text: "Your testimony is live", sub: `“${s.title}” is on the feed. ${s.amen_count} ${s.amen_count === 1 ? "Amen" : "Amens"} so far.`, at: s.published_at ?? s.created_at, href: `/stories/${s.slug}` });
+    else if (s.status === "pending") notes.push({ kind: "review", text: "Our team is reading your testimony", sub: `“${s.title}”. We may call you to check a detail before it goes live.`, at: s.created_at, href: "/profile" });
+  }
+  const ids = prayers.map((p) => p.id);
+  const byId = new Map(prayers.map((p) => [p.id, p]));
+  for (let i = 0; i < ids.length; i += 30) {
+    const snap = await db().collection("pray_events").where("prayer_id", "in", ids.slice(i, i + 30)).get();
+    // Group taps per request per day: "5 people prayed for your request"
+    const groups = new Map<string, { id: string; n: number; at: string }>();
+    for (const d of snap.docs) {
+      const at = iso(d.get("at")) ?? new Date().toISOString();
+      const key = `${d.get("prayer_id")}:${at.slice(0, 10)}`;
+      const g = groups.get(key) ?? { id: d.get("prayer_id"), n: 0, at };
+      g.n += 1;
+      if (at > g.at) g.at = at;
+      groups.set(key, g);
+    }
+    for (const g of groups.values()) {
+      const p = byId.get(g.id);
+      notes.push({ kind: "prayed", text: g.n === 1 ? "Someone prayed for your request" : `${g.n} people prayed for your request`, sub: p ? `“${p.body.slice(0, 90)}${p.body.length > 90 ? "…" : ""}”` : "", at: g.at, href: "/prayer-wall" });
+    }
+  }
+  for (const p of prayers) if (p.status === "answered") notes.push({ kind: "answered", text: "Your request is marked answered", sub: "Praise God. Would you tell the story? It helps someone still waiting.", at: p.created_at, href: "/share" });
+  return notes.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
+}
+
+/* ---------- Reports ---------- */
+
+export async function createReport(input: { target: string; reason: string; note: string; uid: string | null }) {
+  if (isDemo()) return { ok: true, demo: true };
+  await db().collection("reports").add({ ...input, status: "open", created_at: FieldValue.serverTimestamp() });
+  return { ok: true, demo: false };
+}
+
+export async function openReports(): Promise<{ id: string; target: string; reason: string; note: string; created_at: string }[]> {
+  const snap = await db().collection("reports").where("status", "==", "open").get();
+  return snap.docs.map((d) => ({ id: d.id, target: d.get("target"), reason: d.get("reason"), note: d.get("note") ?? "", created_at: iso(d.get("created_at")) ?? "" })).sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+export async function closeReport(id: string) {
+  await db().collection("reports").doc(id).update({ status: "closed" });
 }

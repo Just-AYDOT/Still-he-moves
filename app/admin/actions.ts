@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdmin, logIn, logOut } from "@/lib/admin";
-import { loadSamples, removeSamples, setPrayerStatus, setStoryStatus, updateStoryText } from "@/lib/db";
+import { closeReport, loadSamples, removeSamples, setPrayerStatus, setStoryStatus, updateStoryText } from "@/lib/db";
 import type { PrayerStatus, StoryStatus } from "@/lib/types";
 
 async function guard() {
@@ -62,4 +62,10 @@ export async function removeSamplesAction() {
   await removeSamples();
   refresh();
   redirect("/admin?tab=samples&done=removed");
+}
+
+export async function closeReportAction(form: FormData) {
+  await guard();
+  await closeReport(String(form.get("id")));
+  refresh();
 }

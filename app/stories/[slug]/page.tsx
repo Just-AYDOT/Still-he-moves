@@ -111,7 +111,7 @@ export default async function StoryPage({ params }: Props) {
             <h2>How we checked this story</h2>
             <p className="body-s muted">A member of our team spoke with the storyteller and confirmed the details before publishing. Names are hidden on request.</p>
             <Link href="/how-we-check" className="post-more">Read how we check →</Link>
-            <p className="body-s muted">Something wrong with this story? <Link href={`/about?report=${story.slug}#contact`} className="link-plain">Report it</Link></p>
+            <p className="body-s muted">Something wrong with this story? <Link href={`/report?story=${story.slug}`} className="link-plain">Report it</Link></p>
           </section>
         </aside>
       </div>
