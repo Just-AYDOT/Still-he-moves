@@ -1,6 +1,6 @@
 import "server-only";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { AggregateField, FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
 import { demoPrayers, demoStories } from "./demo";
 import type { Category, Paper } from "./site";
 import type { Prayer, PrayerStatus, Stats, Story, StoryPrivate, StoryStatus } from "./types";
@@ -146,16 +146,17 @@ export async function getStats(): Promise<Stats> {
     };
   }
   return buildSafe(async () => {
-    const prayers = db().collection("prayers");
-    const [stories, open, answered] = await Promise.all([
+    // Plain reads, summed here. Firestore's sum/count queries need extra indexes, which made
+    // the home page fail to refresh (it kept showing the zeros from the first deploy).
+    const [stories, prayerSnap] = await Promise.all([
       publishedStories(),
-      prayers.where("status", "==", "published").aggregate({ total: AggregateField.sum("pray_count") }).get(),
-      prayers.where("status", "==", "answered").aggregate({ total: AggregateField.sum("pray_count"), n: AggregateField.count() }).get(),
+      db().collection("prayers").where("status", "in", ["published", "answered"]).get(),
     ]);
+    const prayers = prayerSnap.docs.map((d) => d.data());
     return {
       stories: stories.length,
-      prayers: Number(open.data().total ?? 0) + Number(answered.data().total ?? 0),
-      answered: answered.data().n,
+      prayers: prayers.reduce((n, p) => n + Number(p.pray_count ?? 0), 0),
+      answered: prayers.filter((p) => p.status === "answered").length,
       cities: new Set(stories.map((s) => s.city.trim().toLowerCase()).filter(Boolean)).size,
     };
   }, { stories: 0, prayers: 0, answered: 0, cities: 0 });
