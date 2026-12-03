@@ -26,6 +26,9 @@
 
   --sans: var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: var(--font-serif), Georgia, serif;
+  --display: var(--serif); /* headings and big numbers */
+  --display-w: 600;
+  --em-size: 1.04em; /* italic emphasis size inside headings */
   --body: var(--font-body), Georgia, serif;
   --hand: var(--font-hand), "Comic Sans MS", cursive;
 
@@ -49,7 +52,7 @@ body {
 img { max-width: 100%; display: block; }
 a { color: inherit; }
 p, h1, h2, h3, h4 { margin: 0; }
-/* Instrument Serif and Newsreader only ship one weight: never let the browser fake a bold. */
+/* Never let the browser fake a bold on faces loaded with fewer weights. */
 html { font-synthesis-weight: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
@@ -67,10 +70,10 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .eyebrow { font-family: var(--serif); font-style: italic; font-size: 20px; line-height: 1; color: var(--muted); }
 .eyebrow::after { content: " —"; }
 .eyebrow.plain::after { content: ""; }
-.h-display { font-weight: 500; font-size: clamp(44px, 9vw, 88px); line-height: 1.02; letter-spacing: -0.02em; }
-.h-display em { font-family: var(--serif); font-weight: 400; font-size: 1.09em; line-height: .96; letter-spacing: -0.02em; color: var(--accent-text); display: inline; }
-.h-section { font-weight: 500; font-size: clamp(36px, 6vw, 64px); line-height: 1.1; letter-spacing: -0.015em; }
-.h-section em { font-family: var(--serif); font-weight: 400; font-size: 1.09em; letter-spacing: -0.015em; color: var(--accent-text); }
+.h-display { font-family: var(--display); font-weight: var(--display-w); font-size: clamp(44px, 9vw, 88px); line-height: 1.02; letter-spacing: -0.02em; }
+.h-display em { font-family: var(--serif); font-style: italic; font-weight: var(--display-w); font-size: var(--em-size); line-height: .96; letter-spacing: -0.02em; color: var(--accent-text); display: inline; }
+.h-section { font-family: var(--display); font-weight: var(--display-w); font-size: clamp(36px, 6vw, 64px); line-height: 1.1; letter-spacing: -0.015em; }
+.h-section em { font-family: var(--serif); font-style: italic; font-weight: var(--display-w); font-size: var(--em-size); letter-spacing: -0.015em; color: var(--accent-text); }
 .h-section em.muted { color: var(--muted); }
 .h-section em.ink { color: var(--ink); }
 .h-s { font-weight: 600; font-size: 20px; line-height: 1.3; letter-spacing: -0.01em; }

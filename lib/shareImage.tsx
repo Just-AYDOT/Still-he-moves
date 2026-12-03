@@ -8,10 +8,10 @@ const fontDir = path.join(process.cwd(), "assets/fonts");
 let fontsPromise: Promise<{ name: string; data: Buffer; style: "normal" | "italic"; weight: 400 | 500 }[]> | null = null;
 function fonts() {
   fontsPromise ??= Promise.all([
-    readFile(path.join(fontDir, "InstrumentSerif-Regular.ttf")).then((data) => ({ name: "Serif", data, style: "normal" as const, weight: 400 as const })),
-    readFile(path.join(fontDir, "InstrumentSerif-Italic.ttf")).then((data) => ({ name: "Serif", data, style: "italic" as const, weight: 400 as const })),
-    readFile(path.join(fontDir, "InstrumentSans-Medium.ttf")).then((data) => ({ name: "Sans", data, style: "normal" as const, weight: 500 as const })),
-    readFile(path.join(fontDir, "Newsreader-Regular.ttf")).then((data) => ({ name: "Body", data, style: "normal" as const, weight: 400 as const })),
+    readFile(path.join(fontDir, "CormorantGaramond-SemiBold.ttf")).then((data) => ({ name: "Serif", data, style: "normal" as const, weight: 400 as const })),
+    readFile(path.join(fontDir, "CormorantGaramond-SemiBoldItalic.ttf")).then((data) => ({ name: "Serif", data, style: "italic" as const, weight: 400 as const })),
+    readFile(path.join(fontDir, "Mulish-Medium.ttf")).then((data) => ({ name: "Sans", data, style: "normal" as const, weight: 500 as const })),
+    readFile(path.join(fontDir, "EBGaramond-Regular.ttf")).then((data) => ({ name: "Body", data, style: "normal" as const, weight: 400 as const })),
     readFile(path.join(fontDir, "Kalam-Regular.ttf")).then((data) => ({ name: "Hand", data, style: "normal" as const, weight: 400 as const })),
   ]);
   return fontsPromise;
