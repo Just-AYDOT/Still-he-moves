@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdmin, logIn, logOut } from "@/lib/admin";
-import { setPrayerStatus, setStoryStatus, updateStoryText } from "@/lib/db";
+import { closeReport, loadSamples, removeSamples, setPrayerStatus, setStoryStatus, updateStoryText } from "@/lib/db";
 import type { PrayerStatus, StoryStatus } from "@/lib/types";
 
 async function guard() {
@@ -47,5 +47,25 @@ export async function prayerStatusAction(form: FormData) {
   const status = String(form.get("status")) as PrayerStatus;
   if (!PRAYER.includes(status)) return;
   await setPrayerStatus(String(form.get("id")), status);
+  refresh();
+}
+
+export async function loadSamplesAction() {
+  await guard();
+  await loadSamples();
+  refresh();
+  redirect("/admin?tab=samples&done=loaded");
+}
+
+export async function removeSamplesAction() {
+  await guard();
+  await removeSamples();
+  refresh();
+  redirect("/admin?tab=samples&done=removed");
+}
+
+export async function closeReportAction(form: FormData) {
+  await guard();
+  await closeReport(String(form.get("id")));
   refresh();
 }

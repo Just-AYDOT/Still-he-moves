@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ButtonLink, Logo } from "./ui";
+import MemberLinks from "./v3/MemberLinks";
+import ThemeToggle from "./v3/ThemeToggle";
 
 const LINKS = [
   { href: "/stories", label: "Stories" },
@@ -45,6 +47,8 @@ export default function Nav() {
             <ButtonLink href="/share" kind="secondary">Share your testimony</ButtonLink>
           </nav>
           <div className="nav-right">
+            <MemberLinks />
+            <ThemeToggle />
             <ButtonLink href="/share" kind="secondary" small className="nav-cta-mobile">Share yours</ButtonLink>
             <button className="menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
               <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
@@ -62,6 +66,7 @@ export default function Nav() {
           </div>
           <nav aria-label="Menu">
             <Link href="/">Home</Link>
+            <MemberLinks drawer />
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} aria-current={current(l.href)}>
                 {l.label}

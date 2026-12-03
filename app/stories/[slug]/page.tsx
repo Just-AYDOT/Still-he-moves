@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import PaperCard, { excerptOf } from "@/components/PaperCard";
-
-import StoryActions from "@/components/StoryActions";
-import { ButtonLink, Eyebrow } from "@/components/ui";
+import { excerptOf } from "@/components/PaperCard";
+import AmenButton from "@/components/v3/AmenButton";
+import { Checked, initials } from "@/components/v3/bits";
+import { ImageCardButtons, WhatsAppButton } from "@/components/v3/ShareTools";
 import { getStory, isDemo, relatedStories } from "@/lib/db";
 import { PARTS, site } from "@/lib/site";
-import "./story.css";
 
 export const revalidate = 600;
 export async function generateStaticParams() {
@@ -35,7 +34,7 @@ export default async function StoryPage({ params }: Props) {
   const demo = isDemo();
   const words = [story.struggle, story.prayer, story.turning, story.now].join(" ").split(/\s+/).length;
   const minutes = Math.max(1, Math.round(words / 200));
-  const shared = story.published_at ? new Date(story.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const shared = story.published_at ? new Date(story.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
   const url = `${site.url}/stories/${story.slug}`;
 
   const jsonLd = {
@@ -49,103 +48,73 @@ export default async function StoryPage({ params }: Props) {
   };
 
   return (
-    <>
+    <div className="v3">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <section className="bg-paper" style={{ paddingBlock: "32px 24px" }}>
-        <div className="wrap" style={{ display: "grid", gap: 24 }}>
-          <nav className="body-s muted" aria-label="Breadcrumb">
-            <Link href="/stories" className="muted">Stories</Link>
-            {"  /  "}
-            <Link href={`/stories?category=${story.category}`} className="muted">{story.category}</Link>
-          </nav>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <span className="chip chip-soft">{story.category}</span>
-            {story.city && <span className="chip chip-line">{story.city}</span>}
-            <span className="chip">✓  Reviewed by our team</span>
-            {demo && <span className="chip" style={{ background: "#fff4d6" }}>Sample story</span>}
-          </div>
-          <h1 className="h-display" style={{ maxWidth: 1000 }}>“{story.title}”</h1>
-          <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-            <span className="avatar" aria-hidden="true">{story.author_name.slice(0, 1)}</span>
-            <div>
-              <p className="h-s">{story.author_name}{story.city ? `, ${story.city}` : ""}</p>
-              <p className="body-s muted">
-                {shared && `Shared ${shared}  ·  `}{minutes} min read{story.language !== "English" ? `  ·  In ${story.language}` : ""}
-              </p>
+      <div className="wrap t-layout">
+        <div style={{ display: "grid", gap: 16, alignContent: "start", minWidth: 0 }}>
+          <Link href="/stories" className="t-back">← Back to the feed</Link>
+          <article className="v3-card t-article">
+            <div className="t-author">
+              <span className="av" aria-hidden="true">{initials(story.author_name)}</span>
+              <div className="who">
+                <p className="top">{story.author_name} <Checked />{(demo || story.sample) && <span className="sample-tag">Sample</span>}</p>
+                <p className="sub">{[story.city, shared, story.category, `${minutes} min read`, story.language !== "English" ? `In ${story.language}` : ""].filter(Boolean).join(" · ")}</p>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-paper" style={{ paddingBottom: "var(--section-y)" }}>
-        <div className="wrap story-cols">
-          <article style={{ display: "grid", gap: 40 }}>
+            <h1 className="t-title">{story.title}</h1>
             {PARTS.map((p) =>
               story[p.key] ? (
-                <section key={p.key} style={{ display: "grid", gap: 14 }}>
-                  <h2 className="eyebrow plain" style={{ fontWeight: 400 }}>{p.title}</h2>
+                <section key={p.key} className="t-part">
+                  <h2>{p.title}</h2>
                   {story[p.key].split(/\n{2,}/).map((para, i) => (
-                    <p key={i} className="story-body">{para}</p>
+                    <p key={i}>{para}</p>
                   ))}
                 </section>
               ) : null
             )}
-            {story.pull_quote && <blockquote className="pull">“{story.pull_quote}”</blockquote>}
-            <StoryActions id={story.id} slug={story.slug} title={story.title} amen={story.amen_count} url={url} demo={demo} />
+            {story.pull_quote && <blockquote className="t-hand" style={{ margin: 0 }}>“{story.pull_quote}”</blockquote>}
+            <div id="share" className="t-actions" style={{ scrollMarginTop: 120 }}>
+              <AmenButton id={story.id} count={story.amen_count} demo={demo} variant="solid" />
+              <WhatsAppButton title={story.title} url={url} />
+            </div>
           </article>
-          <aside style={{ display: "grid", gap: 24, alignContent: "start" }}>
-            <div className="card" style={{ display: "grid", gap: 14 }}>
-              <p className="h-s">Still waiting for your own answer?</p>
-              <p className="muted">Post a prayer request. Others will pray with you.</p>
-              <div><ButtonLink href="/prayer-wall#post">Post a prayer request</ButtonLink></div>
-            </div>
-            <div className="card-deep" style={{ display: "grid", gap: 10 }}>
-              <p className="h-s">How we checked this story</p>
-              <p className="body-s muted">A member of our team spoke with the storyteller and confirmed the details before publishing. Names are hidden on request.</p>
-              <Link href="/how-we-check" className="body-s link-plain">Read how we check  →</Link>
-            </div>
-            <p className="body-s muted">
-              Something wrong with this story? <Link href={`/about?report=${story.slug}#contact`} className="link-plain">Report it</Link>
-            </p>
-          </aside>
+          <div className="join-nudge">
+            <p>Still waiting for your own answer?<span>Post a prayer request. Others will pray with you.</span></p>
+            <Link href="/prayer-wall#post" className="btn btn-light btn-sm no-arrow">Post a prayer request</Link>
+          </div>
         </div>
-      </section>
 
-      {related.length > 0 && (
-        <section className="section bg-white">
-          <div className="wrap">
-            <div className="section-head split">
-              <div className="col">
-                <Eyebrow plain>Keep reading</Eyebrow>
-                <h2 className="h-section">
-                  More stories of <em>{story.category.toLowerCase()}.</em>
-                </h2>
+        <aside className="t-rail" style={{ display: "grid", gap: 16 }}>
+          <section className="v3-card share-card" aria-labelledby="share-img">
+            <h2 id="share-img">Share as an image</h2>
+            <p className="body-s muted">Sized for WhatsApp Status. Names that were hidden stay hidden.</p>
+            <div className="share-preview">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/stories/${story.slug}/image`} alt={`Share image for “${story.title}”`} loading="lazy" width={220} height={391} />
+            </div>
+            <ImageCardButtons slug={story.slug} title={story.title} url={url} />
+          </section>
+          {related.length > 0 && (
+            <section className="v3-card share-card" aria-labelledby="more">
+              <h2 id="more">More {story.category.toLowerCase()} testimonies</h2>
+              <div className="more-list">
+                {related.map((r) => (
+                  <Link key={r.id} href={`/stories/${r.slug}`}>
+                    <span>{[r.author_name, r.city].filter(Boolean).join(" · ")}</span>
+                    <b>{r.title}</b>
+                  </Link>
+                ))}
               </div>
-              <Link href={`/stories?category=${story.category}`} className="link-plain">See all {story.category.toLowerCase()} stories  →</Link>
-            </div>
-            <div className="grid grid-3">
-              {related.map((s) => (
-                <PaperCard key={s.id} story={s} href={`/stories/${s.slug}`} excerpt={excerptOf(s, 110)} sample={demo} />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="section bg-paper">
-        <div className="wrap your-turn">
-          <div style={{ display: "grid", gap: 16 }}>
-            <Eyebrow plain>Your turn</Eyebrow>
-            <h2 className="h-section">
-              Raise your own <em>stone.</em>
-            </h2>
-          </div>
-          <div style={{ display: "grid", gap: 14 }}>
-            <ButtonLink href="/share">Share your testimony</ButtonLink>
-            <p className="body-s muted">About ten minutes. You can stay anonymous.</p>
-          </div>
-        </div>
-      </section>
-    </>
+            </section>
+          )}
+          <section className="v3-card share-card">
+            <h2>How we checked this story</h2>
+            <p className="body-s muted">A member of our team spoke with the storyteller and confirmed the details before publishing. Names are hidden on request.</p>
+            <Link href="/how-we-check" className="post-more">Read how we check →</Link>
+            <p className="body-s muted">Something wrong with this story? <Link href={`/report?story=${story.slug}`} className="link-plain">Report it</Link></p>
+          </section>
+        </aside>
+      </div>
+    </div>
   );
 }

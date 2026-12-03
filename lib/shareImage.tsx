@@ -17,64 +17,79 @@ function fonts() {
   return fontsPromise;
 }
 
-const PAPER = {
-  Ledger: { bg: "#fbf8ef", ink: "#16182a", cat: "#1f5c45", foot: "#56606e", accent: "#e59a8f" },
-  Adire: { bg: "#0e1b3d", ink: "#ffffff", cat: "#dce7f5", foot: "#b7bfd9", accent: "#dce7f5" },
-  Dawn: { bg: "#d6e2f1", ink: "#16182a", cat: "#2f5d9e", foot: "#16182a", accent: "#ffffff" },
-  Plain: { bg: "#ffffff", ink: "#16182a", cat: "#1f5c45", foot: "#56606e", accent: "#2f5d9e" },
-} as const;
-
 function clip(s: string, n: number) {
   return s.length > n ? s.slice(0, s.lastIndexOf(" ", n)) + "…" : s;
 }
 
-// Renders a story on its paper. "og" = 1200×630 link preview (WhatsApp, Facebook, X);
-// "status" = 1080×1920 image for WhatsApp Status and Instagram Stories.
+const FLAME = { outer: "M8 0.5C9.6 3.4 13.8 6.4 13.8 11.6 13.8 15.8 11.2 19.5 8 19.5S2.2 15.8 2.2 11.6C2.2 8.9 3.6 7 4.8 5.8 4.9 7.9 5.7 9.1 6.7 9.5 6.3 6.2 6.9 3.1 8 0.5Z", inner: "M8 7.4C9.2 9.4 11.3 11.2 11.3 14 11.3 16.5 9.8 18.4 8 18.4S4.7 16.5 4.7 14C4.7 12.4 5.4 11.3 6.2 10.6 6.4 11.9 6.9 12.6 7.4 12.8 7.2 10.9 7.4 9 8 7.4Z", core: "M8 12.2C8.8 13.4 9.7 14.3 9.7 15.8 9.7 17 8.9 17.9 8 17.9S6.3 17 6.3 15.8C6.3 14.4 7.3 13.4 8 12.2Z" };
+
+function Flame({ size, dim = false }: { size: number; dim?: boolean }) {
+  return (
+    <svg width={size} height={size * 1.25} viewBox="0 0 16 20">
+      <path d={FLAME.outer} fill={dim ? "#3a4a6e" : "#ff7a1a"} />
+      {!dim && <path d={FLAME.inner} fill="#ffb02e" />}
+      {!dim && <path d={FLAME.core} fill="#fff2b0" />}
+    </svg>
+  );
+}
+
+// v3 share image: navy card, a field of fire (the picture, until storytellers can add their own photo),
+// then the quote, the storyteller and the name of the site.
+// "og" = 1200×630 link preview (WhatsApp, Facebook, X); "status" = 1080×1920 for WhatsApp Status.
 export async function storyImage(story: Story, format: "og" | "status") {
-  const p = PAPER[story.paper] ?? PAPER.Ledger;
   const tall = format === "status";
   const size = tall ? { width: 1080, height: 1920 } : { width: 1200, height: 630 };
   const quote = story.pull_quote || story.title;
+  const cols = tall ? 9 : 7;
+  const rows = tall ? 6 : 5;
+  const fs = tall ? 64 : 38;
+  const field = (
+    <div style={{ display: "flex", flexDirection: "column", gap: tall ? 30 : 16 }}>
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} style={{ display: "flex", gap: tall ? 44 : 26 }}>
+          {Array.from({ length: cols }, (_, c) => <Flame key={c} size={fs} dim={(r * 7 + c * 3) % 5 === 0} />)}
+        </div>
+      ))}
+    </div>
+  );
+  const words = (
+    <div style={{ display: "flex", flexDirection: "column", gap: tall ? 36 : 18, flex: 1 }}>
+      <div style={{ display: "flex", alignSelf: "flex-start", background: "rgba(255,255,255,0.1)", color: "#dce7f5", borderRadius: 999, padding: tall ? "14px 28px" : "8px 18px", fontSize: tall ? 34 : 20 }}>
+        {`${story.category}${story.city ? ` · ${story.city}` : ""}`}
+      </div>
+      <div style={{ fontFamily: "Serif", color: "#ffffff", fontSize: tall ? (quote.length > 70 ? 92 : 112) : quote.length > 70 ? 48 : 58, lineHeight: 1.06, letterSpacing: -1 }}>
+        {`“${clip(quote, tall ? 140 : 100)}”`}
+      </div>
+      <div style={{ color: "#a9c6f2", fontSize: tall ? 36 : 22 }}>{`${story.author_name}${story.city ? ` · ${story.city}` : ""}`}</div>
+    </div>
+  );
+  const brand = (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", color: "#c9d6ea", fontSize: tall ? 30 : 20 }}>
+      <div style={{ display: "flex", fontFamily: "Serif", fontSize: tall ? 48 : 30, color: "#ffffff" }}>
+        {site.logo.before}
+        <span style={{ fontStyle: "italic", color: "#a9c6f2", margin: "0 8px" }}>{site.logo.em}</span>
+        {site.logo.after.trim()}
+      </div>
+      <div style={{ fontFamily: "Hand" }}>{site.url.replace(/^https?:\/\//, "")}</div>
+    </div>
+  );
 
   return new ImageResponse(
-    (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f6f7f9", padding: tall ? 72 : 40, fontFamily: "Sans" }}>
-        <div
-          style={{
-            flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between",
-            background: story.paper === "Dawn" ? "linear-gradient(180deg,#eef3fa,#c3d4ea)" : p.bg,
-            ...(story.paper === "Adire" ? {} : { border: "2px solid #d3d9e2" }),
-            ...(story.paper === "Plain" ? { borderTop: `14px solid ${p.accent}` } : {}),
-            ...(story.paper === "Ledger" ? { borderLeft: `6px solid ${p.accent}` } : {}),
-            borderRadius: 32, padding: tall ? "96px 80px" : "48px 56px", color: p.ink,
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: tall ? 56 : 18, marginTop: tall ? 120 : 0 }}>
-            <div style={{ fontFamily: "Hand", fontSize: tall ? 40 : 26, color: p.cat }}>
-              {`${story.category}${story.city ? ` · ${story.city}` : ""}`}
-            </div>
-            <div style={{ fontFamily: "Serif", fontSize: tall ? (quote.length > 70 ? 100 : 124) : quote.length > 70 ? 54 : 66, lineHeight: 1.05, letterSpacing: -1.5 }}>
-              {`“${clip(quote, tall ? 140 : 110)}”`}
-            </div>
-            {tall && <div style={{ fontFamily: "Body", fontSize: 46, lineHeight: 1.5, opacity: 0.88 }}>{clip(story.turning, 300)}</div>}
-          </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: tall ? 30 : 22, color: p.foot }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div>{story.author_name}</div>
-              <div style={{ fontFamily: "Hand", color: p.cat }}>Thus far the Lord has helped us.</div>
-            </div>
-            <div style={{ display: "flex", fontFamily: "Serif", fontSize: tall ? 44 : 32, color: p.ink }}>
-              {site.logo.before}
-              <span style={{ fontStyle: "italic", color: story.paper === "Adire" ? "#dce7f5" : "#2f5d9e", margin: "0 8px" }}>{site.logo.em}</span>
-              {site.logo.after.trim()}
-            </div>
-          </div>
+    tall ? (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#0e1b3d", fontFamily: "Sans" }}>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 820, background: "#0a1430" }}>{field}</div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "72px 80px 80px", gap: 40 }}>
+          {words}
+          {brand}
         </div>
-        {tall && (
-          <div style={{ display: "flex", justifyContent: "center", marginTop: 40, fontSize: 30, color: "#56606e" }}>
-            {`Read the whole story at ${site.url.replace(/^https?:\/\//, "")}`}
-          </div>
-        )}
+      </div>
+    ) : (
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0e1b3d", fontFamily: "Sans" }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "52px 56px", gap: 24 }}>
+          {words}
+          {brand}
+        </div>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: 420, background: "#0a1430" }}>{field}</div>
       </div>
     ),
     { ...size, fonts: await fonts() }

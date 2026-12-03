@@ -16,7 +16,7 @@
 .stats { background: var(--navy); border-radius: var(--radius-lg); padding: 24px 8px; display: grid; grid-template-columns: 1fr 1fr; }
 .stat { padding: 20px 20px; display: grid; gap: 6px; color: #fff; align-content: start; }
 .stat-n { font-family: var(--display); font-weight: var(--display-w); font-size: clamp(44px, 7vw, 80px); line-height: 1; letter-spacing: -0.03em; }
-.stat-sub { color: var(--accent-soft); }
+.stat-sub { color: #dce7f5; }
 .stat:nth-child(odd) { border-right: 1px solid rgba(220,231,245,.5); }
 .stat:nth-child(-n+2) { border-bottom: 1px solid rgba(220,231,245,.5); }
 @media (min-width: 1000px) {
@@ -41,7 +41,7 @@
 
 .how { background: var(--navy); padding-block: 56px; }
 .how-grid { display: grid; gap: 32px; }
-.how-title { font-family: var(--serif); font-weight: 400; color: var(--paper); font-size: clamp(36px, 5vw, 52px); line-height: 1.15; letter-spacing: -0.01em; }
+.how-title { font-family: var(--serif); font-weight: 400; color: #f6f7f9; font-size: clamp(36px, 5vw, 52px); line-height: 1.15; letter-spacing: -0.01em; }
 .how-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .how-steps li { background: var(--navy-deep); border-radius: var(--radius-md); padding: 24px 28px; display: grid; gap: 10px; align-content: start; }
 .how-n { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); color: var(--navy-deep); display: grid; place-items: center; font-weight: 700; font-size: 18px; }

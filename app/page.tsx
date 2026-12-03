@@ -152,7 +152,7 @@ export default async function Home() {
               <li key={t}>
                 <span className="how-n">{i + 1}</span>
                 <p className="h-s" style={{ color: "#fff" }}>{t}</p>
-                <p style={{ color: "var(--paper-deep)" }}>{d}</p>
+                <p style={{ color: "#dce7f5" }}>{d}</p>
               </li>
             ))}
           </ol>
