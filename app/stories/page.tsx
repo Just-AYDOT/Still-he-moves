@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import FeedPost from "@/components/v3/FeedPost";
 import PrayRail from "@/components/v3/PrayRail";
+import SideNav from "@/components/v3/SideNav";
 import { ButtonLink, StoneStack } from "@/components/ui";
 import { categoryCounts, isDemo, listPrayers, listStories } from "@/lib/db";
 import { CATEGORIES } from "@/lib/site";
@@ -25,7 +26,8 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="v3">
-      <div className="wrap feed-layout">
+      <div className="shell">
+        <SideNav />
         <div className="feed-col">
           <div className="feed-head">
             <h1>Testimonies</h1>
@@ -60,14 +62,14 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
           )}
 
           {stories.length > 0 && (
-            <div className="v3-card" style={{ textAlign: "center", display: "grid", gap: 10, justifyItems: "center", padding: 32 }}>
+            <div className="v3-card caught-up">
               <p className="h-s">You are all caught up</p>
               <p className="muted">Spend a minute praying for someone who is still waiting.</p>
               <ButtonLink href="/prayer-wall" kind="secondary" arrow={false} small>Go to the prayer wall</ButtonLink>
             </div>
           )}
         </div>
-        <aside className="feed-rail" style={{ display: "grid", gap: 16 }}>
+        <aside className="feed-rail">
           <PrayRail prayers={prayers} demo={demo} />
           <section className="v3-card rail-card" aria-labelledby="browse">
             <h2 id="browse">Browse by what God did</h2>
