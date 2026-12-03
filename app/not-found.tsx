@@ -1,18 +1,20 @@
-import { ButtonLink, Eyebrow, StoneStack } from "@/components/ui";
+import Link from "next/link";
+import { StoneStack } from "@/components/ui";
 
 export default function NotFound() {
   return (
-    <section className="section bg-paper">
-      <div className="wrap" style={{ display: "grid", gap: 20, justifyItems: "start", maxWidth: 760 }}>
-        <StoneStack size={72} />
-        <Eyebrow plain>Page not found</Eyebrow>
-        <h1 className="h-section">This stone <em>isn’t here.</em></h1>
-        <p className="lead">The story may have been withdrawn by its teller, or the link may be wrong.</p>
-        <div className="btn-row">
-          <ButtonLink href="/stories">Read the stories</ButtonLink>
-          <ButtonLink href="/" kind="outline" arrow={false}>Go home</ButtonLink>
+    <div className="v3">
+      <div className="page-in narrow">
+        <div className="v3-card caught-up" style={{ padding: 40 }}>
+          <StoneStack size={64} />
+          <h1 className="t-title" style={{ fontSize: 36 }}>This page isn’t here</h1>
+          <p className="muted">The testimony may have been taken down by its teller, or the link may be wrong.</p>
+          <div className="btn-row" style={{ justifyContent: "center" }}>
+            <Link href="/" className="btn btn-primary btn-sm no-arrow">Go to the feed</Link>
+            <Link href="/prayer-wall" className="ghost-btn">Open the prayer wall</Link>
+          </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

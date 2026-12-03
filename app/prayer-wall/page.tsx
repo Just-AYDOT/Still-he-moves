@@ -3,6 +3,7 @@ import Link from "next/link";
 import Fire from "@/components/v3/Fire";
 import WallCard from "@/components/v3/WallCard";
 import WallCompose from "@/components/v3/WallCompose";
+import SideNav from "@/components/v3/SideNav";
 import { ago } from "@/components/v3/bits";
 import { isDemo, listPrayers, prayActivity } from "@/lib/db";
 
@@ -30,7 +31,8 @@ export default async function PrayerWallPage({ searchParams }: { searchParams: P
 
   return (
     <div className="v3">
-      <div className="wrap wall-layout">
+      <div className="shell">
+        <SideNav />
         <div className="feed-col">
           <section className="wall-hero" aria-labelledby="wall-title">
             <div className="wall-hero-top">
@@ -68,7 +70,7 @@ export default async function PrayerWallPage({ searchParams }: { searchParams: P
           {shown.map((p, i) => <WallCard key={p.id} prayer={p} max={max} demo={demo} i={i} />)}
         </div>
 
-        <aside className="wall-rail" style={{ display: "grid", gap: 16 }}>
+        <aside className="feed-rail">
           <section className="v3-card rail-card" aria-labelledby="safe">
             <h2 id="safe">How the wall stays safe</h2>
             <ul className="safe-list">

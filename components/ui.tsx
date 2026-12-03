@@ -28,9 +28,8 @@ export function ButtonLink({ href, children, kind = "primary", arrow = true, sma
 export function Logo() {
   return (
     <Link href="/" className="logo" aria-label={`${site.name}, home`}>
-      {site.logo.before}
-      <em>{site.logo.em}</em>
-      {site.logo.after}
+      <span className="logo-mark" aria-hidden="true">{site.name[0]}</span>
+      <span className="logo-name">{site.name}</span>
     </Link>
   );
 }
