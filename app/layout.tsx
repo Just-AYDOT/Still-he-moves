@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Instrument_Serif, Kalam, Newsreader } from "next/font/google";
+import { Cormorant_Garamond, EB_Garamond, Kalam, Mulish } from "next/font/google";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import { isDemo } from "@/lib/db";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const sans = Instrument_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-sans", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin", "latin-ext"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
-const body = Newsreader({ subsets: ["latin", "latin-ext"], weight: ["400"], style: ["normal", "italic"], variable: "--font-body", display: "swap" });
+// Type: "Hymn book". Cormorant Garamond for headings and emphasis, Mulish for text and buttons, EB Garamond for stories.
+const sans = Mulish({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-sans", display: "swap" });
+const serif = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+const body = EB_Garamond({ subsets: ["latin", "latin-ext"], weight: ["400"], style: ["normal", "italic"], variable: "--font-body", display: "swap" });
 const hand = Kalam({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-hand", display: "swap" });
 
 export const metadata: Metadata = {
