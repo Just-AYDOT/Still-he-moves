@@ -20,6 +20,7 @@ export type Story = {
   status: StoryStatus;
   created_at: string;
   published_at: string | null;
+  sample?: boolean; // test entry loaded from /admin; shown with a "Sample" tag
 };
 
 // Private fields only the admin sees
@@ -39,6 +40,9 @@ export type Prayer = {
   pray_count: number;
   status: PrayerStatus;
   created_at: string;
+  sample?: boolean;
 };
 
 export type Stats = { stories: number; prayers: number; answered: number; cities: number };
+
+export type PrayEvent = { prayer_name: string; at: string };

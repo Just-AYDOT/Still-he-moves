@@ -1,9 +1,9 @@
 import "server-only";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
-import { demoPrayers, demoStories } from "./demo";
+import { demoActivity, demoPrayers, demoStories } from "./demo";
 import type { Category, Paper } from "./site";
-import type { Prayer, PrayerStatus, Stats, Story, StoryPrivate, StoryStatus } from "./types";
+import type { PrayEvent, Prayer, PrayerStatus, Stats, Story, StoryPrivate, StoryStatus } from "./types";
 
 // Firestore collections: stories, prayers, subscribers.
 // Everything is read and written here, on the server, with a service account.
@@ -63,6 +63,7 @@ function toStory(d: Doc): StoryPrivate {
     status: x.status,
     created_at: iso(x.created_at) ?? new Date(0).toISOString(),
     published_at: iso(x.published_at),
+    sample: !!x.sample,
     contact: x.contact ?? null,
     consent: !!x.consent,
     admin_note: x.admin_note ?? null,
@@ -77,7 +78,7 @@ function toPublic(s: StoryPrivate): Story {
 
 function toPrayer(d: Doc): Prayer & { contact: string | null } {
   const x = d.data() ?? {};
-  return { id: d.id, body: x.body, name: x.name ?? "Someone", city: x.city ?? null, pray_count: x.pray_count ?? 0, status: x.status, created_at: iso(x.created_at) ?? new Date(0).toISOString(), contact: x.contact ?? null };
+  return { id: d.id, body: x.body, name: x.name ?? "Someone", city: x.city ?? null, pray_count: x.pray_count ?? 0, status: x.status, created_at: iso(x.created_at) ?? new Date(0).toISOString(), sample: !!x.sample, contact: x.contact ?? null };
 }
 
 const newest = <T extends { published_at?: string | null; created_at: string }>(a: T, b: T) => (b.published_at ?? b.created_at).localeCompare(a.published_at ?? a.created_at);
@@ -152,12 +153,14 @@ export async function getStats(): Promise<Stats> {
       publishedStories(),
       db().collection("prayers").where("status", "in", ["published", "answered"]).get(),
     ]);
-    const prayers = prayerSnap.docs.map((d) => d.data());
+    // Sample (test) entries never count towards the public numbers.
+    const real = stories.filter((s) => !s.sample);
+    const prayers = prayerSnap.docs.map((d) => d.data()).filter((p) => !p.sample);
     return {
-      stories: stories.length,
+      stories: real.length,
       prayers: prayers.reduce((n, p) => n + Number(p.pray_count ?? 0), 0),
       answered: prayers.filter((p) => p.status === "answered").length,
-      cities: new Set(stories.map((s) => s.city.trim().toLowerCase()).filter(Boolean)).size,
+      cities: new Set(real.map((s) => s.city.trim().toLowerCase()).filter(Boolean)).size,
     };
   }, { stories: 0, prayers: 0, answered: 0, cities: 0 });
 }
@@ -231,7 +234,32 @@ export async function createPrayer(input: { body: string; name: string; city: st
 
 export async function prayFor(id: string): Promise<number | null> {
   if (isDemo()) return null;
-  return bump("prayers", id, "pray_count", ["published", "answered"]);
+  const next = await bump("prayers", id, "pray_count", ["published", "answered"]);
+  if (next !== null) {
+    // One row per prayer prayed, for the Live card and the flame field. Holds no personal data
+    // about the person praying; only the public name shown on the request.
+    const req = await db().collection("prayers").doc(id).get();
+    await db().collection("pray_events").add({ prayer_id: id, prayer_name: req.get("name") ?? "Someone", sample: !!req.get("sample"), at: FieldValue.serverTimestamp() }).catch(() => {});
+  }
+  return next;
+}
+
+/** Most recent prayers prayed (newest first), and how many were prayed since midnight Lagos time. */
+export async function prayActivity(limit = 4): Promise<{ recent: PrayEvent[]; today: number }> {
+  if (isDemo()) return demoActivity();
+  return buildSafe(async () => {
+    const now = new Date();
+    const lagos = new Date(now.getTime() + 60 * 60 * 1000);
+    const midnight = new Date(Date.UTC(lagos.getUTCFullYear(), lagos.getUTCMonth(), lagos.getUTCDate()) - 60 * 60 * 1000);
+    const [recent, today] = await Promise.all([
+      db().collection("pray_events").orderBy("at", "desc").limit(limit).get(),
+      db().collection("pray_events").where("at", ">=", midnight).limit(500).get(),
+    ]);
+    return {
+      recent: recent.docs.map((d) => ({ prayer_name: d.get("prayer_name") ?? "Someone", at: iso(d.get("at")) ?? now.toISOString() })),
+      today: today.size,
+    };
+  }, { recent: [], today: 0 });
 }
 
 /* ---------- Email ---------- */
@@ -321,4 +349,44 @@ export async function checkDatabase(): Promise<DbCheck> {
     }
     return { ok: false, mode: "live", problem, fix, settings };
   }
+}
+
+/* ---------- Sample (test) entries, loaded and removed from /admin ---------- */
+
+export async function sampleCount(): Promise<number> {
+  if (isDemo()) return 0;
+  const [a, b] = await Promise.all([db().collection("stories").where("sample", "==", true).get(), db().collection("prayers").where("sample", "==", true).get()]);
+  return a.size + b.size;
+}
+
+export async function loadSamples() {
+  if (isDemo()) return 0;
+  const { sampleStories, samplePrayers } = await import("./samples");
+  const batch = db().batch();
+  const now = Date.now();
+  sampleStories.forEach((st, i) => {
+    const at = new Date(now - (i * 26 + 2) * 3600 * 1000);
+    batch.set(db().collection("stories").doc(), { ...st, slug: `${slugify(st.title)}-sample`, status: "published", sample: true, contact: null, consent: true, admin_note: "Sample entry for testing", created_at: at, published_at: at });
+  });
+  samplePrayers.forEach((pr, i) => {
+    const at = new Date(now - (i * 5 + 1) * 3600 * 1000);
+    batch.set(db().collection("prayers").doc(), { ...pr, sample: true, contact: null, created_at: at });
+  });
+  await batch.commit();
+  return sampleStories.length + samplePrayers.length;
+}
+
+export async function removeSamples() {
+  if (isDemo()) return 0;
+  let n = 0;
+  for (const col of ["stories", "prayers", "pray_events"]) {
+    const snap = await db().collection(col).where("sample", "==", true).get();
+    for (let i = 0; i < snap.docs.length; i += 400) {
+      const batch = db().batch();
+      snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+    }
+    if (col !== "pray_events") n += snap.size;
+  }
+  return n;
 }

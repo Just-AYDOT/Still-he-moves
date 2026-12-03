@@ -1,0 +1,51 @@
+"use client";
+import { useState } from "react";
+
+// Post a request. Every request is read by the team before it appears.
+export default function WallCompose({ demo }: { demo: boolean }) {
+  const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+  const [err, setErr] = useState("");
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setState("sending");
+    setErr("");
+    const res = await fetch("/api/prayers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(f)) }).catch(() => null);
+    const data = await res?.json().catch(() => ({}));
+    if (res?.ok) setState("done");
+    else {
+      setState("idle");
+      setErr(data?.error || "That didn’t go through. Please try again.");
+    }
+  }
+
+  if (state === "done")
+    return (
+      <div className="v3-card compose" role="status">
+        <p className="h-s">Thank you. We are praying with you.</p>
+        <p className="muted">Our team reads every request before it appears on the wall, usually within a day.{demo && " (Preview mode: nothing was saved.)"}</p>
+      </div>
+    );
+
+  return (
+    <form id="post" className="v3-card compose" onSubmit={onSubmit} style={{ scrollMarginTop: 120 }}>
+      <label htmlFor="pr-body" className="sr-only">What should we pray with you about?</label>
+      <textarea id="pr-body" name="body" maxLength={600} required placeholder="What should we pray with you about?" />
+      <div className="row">
+        <label htmlFor="pr-name" className="sr-only">Name to show (optional)</label>
+        <input id="pr-name" name="name" maxLength={40} placeholder="Name to show, or leave blank" />
+        <label htmlFor="pr-city" className="sr-only">City (optional)</label>
+        <input id="pr-city" name="city" maxLength={60} placeholder="City (optional)" />
+      </div>
+      <label htmlFor="pr-contact" className="sr-only">Phone or email (optional, never shown)</label>
+      <input id="pr-contact" name="contact" maxLength={80} placeholder="Phone or email, never shown (so we can follow up)" style={{ borderRadius: 999 }} />
+      <input name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      {err && <p className="field-error" role="alert">{err}</p>}
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <p className="body-s muted" style={{ flex: "1 1 220px" }}>No phone numbers, addresses or other people’s full names in the request, please.</p>
+        <button className="btn btn-secondary btn-sm no-arrow" disabled={state === "sending"}>{state === "sending" ? "Posting…" : "Post"}</button>
+      </div>
+    </form>
+  );
+}

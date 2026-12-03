@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isAdmin } from "@/lib/admin";
-import { adminPrayers, adminStories, isDemo, subscriberCount } from "@/lib/db";
+import { adminPrayers, adminStories, isDemo, sampleCount, subscriberCount } from "@/lib/db";
 import { PARTS } from "@/lib/site";
-import { logoutAction, prayerStatusAction, storyEditAction, storyStatusAction } from "./actions";
+import { loadSamplesAction, logoutAction, prayerStatusAction, removeSamplesAction, storyEditAction, storyStatusAction } from "./actions";
 import LoginForm from "./LoginForm";
 import "./admin.css";
 
 export const metadata: Metadata = { title: "Team", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const tab = (await searchParams).tab ?? "stories";
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string; done?: string }> }) {
+  const sp = await searchParams;
+  const tab = sp.tab ?? "stories";
 
   if (!process.env.ADMIN_PASSWORD) {
     return <Shell><p className="card">Set <code>ADMIN_PASSWORD</code> in the hosting settings to turn on the team page.</p></Shell>;
@@ -23,7 +24,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return <Shell><p className="card">Connect Firebase (see the README) to start reviewing real stories. In preview mode nothing is saved.</p></Shell>;
   }
 
-  const [pending, published, prayers, livePrayers, subs] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount()]);
+  const [pending, published, prayers, livePrayers, subs, samples] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount(), sampleCount()]);
 
   return (
     <Shell>
@@ -32,6 +33,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Link className={`chip ${tab === "stories" ? "chip-soft" : "chip-line"}`} href="/admin?tab=stories">Stories to review · {pending.length}</Link>
           <Link className={`chip ${tab === "prayers" ? "chip-soft" : "chip-line"}`} href="/admin?tab=prayers">Prayers to review · {prayers.length}</Link>
           <Link className={`chip ${tab === "live" ? "chip-soft" : "chip-line"}`} href="/admin?tab=live">Live · {published.length + livePrayers.length}</Link>
+          <Link className={`chip ${tab === "samples" ? "chip-soft" : "chip-line"}`} href="/admin?tab=samples">Sample entries · {samples}</Link>
           <span className="chip chip-line">Sunday email subscribers · {subs}</span>
         </nav>
         <form action={logoutAction}><button className="btn btn-outline btn-sm no-arrow">Sign out</button></form>
@@ -63,6 +65,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               </div>
             </details>
           ))}
+        </div>
+      )}
+
+      {tab === "samples" && (
+        <div className="card" style={{ display: "grid", gap: 14, maxWidth: 680 }}>
+          <p className="h-s">Sample entries for testing</p>
+          <p className="muted">Loads 6 testimonies and 6 prayer requests so you can see the feed and prayer wall full. Each one shows a “Sample” tag on the site and never counts towards the numbers on the home page. Remove them all before you tell people about the site.</p>
+          {sp.done === "loaded" && <p className="ok" role="status">Sample entries loaded. They are live on the site now.</p>}
+          {sp.done === "removed" && <p className="ok" role="status">All sample entries were removed.</p>}
+          <p className="body-s">On the site now: <b>{samples}</b> sample {samples === 1 ? "entry" : "entries"}.</p>
+          <div className="btn-row">
+            <form action={loadSamplesAction}><button className="btn btn-primary btn-sm no-arrow">Load sample entries</button></form>
+            <form action={removeSamplesAction}><button className="btn btn-outline btn-sm no-arrow" disabled={samples === 0}>Remove all samples</button></form>
+          </div>
         </div>
       )}
 

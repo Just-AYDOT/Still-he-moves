@@ -1,6 +1,6 @@
 // Sample content from the Figma design, used only when no database is connected (demo mode).
 // The site shows a "Sample story" label on these so nobody mistakes them for real testimonies.
-import type { Prayer, Story } from "./types";
+import type { PrayEvent, Prayer, Story } from "./types";
 
 const d = (n: number) => new Date(Date.UTC(2026, 10, 26 - n)).toISOString();
 
@@ -63,3 +63,9 @@ export const demoPrayers: Prayer[] = [
   { id: "p3", body: "I have been looking for work for eight months. Please pray for a door to open.", name: "Someone", city: "Port Harcourt", pray_count: 22, status: "published", created_at: d(2) },
   { id: "p4", body: "We have waited five years for a child.", name: "Bisi & Femi", city: "Ibadan", pray_count: 64, status: "answered", created_at: d(9) },
 ];
+
+// Sample activity for preview mode only. The live site reads real "I prayed" taps.
+export function demoActivity(): { recent: PrayEvent[]; today: number } {
+  const t = (min: number) => new Date(Date.now() - min * 60000).toISOString();
+  return { recent: [{ prayer_name: "Mama Tobi", at: t(0) }, { prayer_name: "Chinedu", at: t(1) }, { prayer_name: "Someone", at: t(3) }], today: 23 };
+}

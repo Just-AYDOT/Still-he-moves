@@ -5,6 +5,7 @@ import Nav from "@/components/Nav";
 import { isDemo } from "@/lib/db";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./v3.css";
 
 // Type: "Hymn book". Cormorant Garamond for headings and emphasis, Mulish for text and buttons, EB Garamond for stories.
 const sans = Mulish({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-sans", display: "swap" });
@@ -21,11 +22,24 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
 };
 
-export const viewport: Viewport = { themeColor: "#f6f7f9", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1020" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
+
+// Apply the saved theme before the first paint, so dark-mode readers never see a white flash.
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${body.variable} ${hand.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${body.variable} ${hand.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <a href="#main" className="skip">Skip to content</a>
         {isDemo() && <div className="demo-banner">Preview mode: sample stories are shown and nothing you submit is saved yet.</div>}
