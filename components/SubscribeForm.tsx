@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 export default function SubscribeForm() {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [msg, setMsg] = useState("");
+  const id = useId();
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,9 +23,9 @@ export default function SubscribeForm() {
 
   return (
     <form className="subscribe" onSubmit={onSubmit} noValidate>
-      <label htmlFor="sub-email" className="sr-only">Your email address</label>
+      <label htmlFor={id} className="sr-only">Your email address</label>
       <div className="subscribe-row">
-        <input id="sub-email" name="email" type="email" inputMode="email" autoComplete="email" placeholder="Your email address" required disabled={state === "done"} />
+        <input id={id} name="email" type="email" inputMode="email" autoComplete="email" placeholder="Your email address" required disabled={state === "done"} />
         <input className="hp" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
         <button type="submit" disabled={state === "sending" || state === "done"}>{state === "sending" ? "Sending…" : "Subscribe →"}</button>
       </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMember } from "./useMember";
 
 // Post a request. Every request is read by the team before it appears.
+import { GoogleG } from "./bits";
 export default function WallCompose({ demo }: { demo: boolean }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [err, setErr] = useState("");
@@ -28,7 +29,7 @@ export default function WallCompose({ demo }: { demo: boolean }) {
       <div id="post" className="v3-card compose" style={{ scrollMarginTop: 120 }}>
         <p className="h-s">Join to post a prayer request</p>
         <p className="muted">You can pray for anyone without an account. Posting needs one, so we can keep the wall safe and tell you when people pray.</p>
-        <div><Link href="/join?next=/prayer-wall%23post" className="btn btn-secondary btn-sm no-arrow">Join with Google</Link></div>
+        <div><Link href="/join?next=/prayer-wall%23post" className="btn btn-secondary btn-sm no-arrow g-btn"><GoogleG /> Join with Google</Link></div>
       </div>
     );
 

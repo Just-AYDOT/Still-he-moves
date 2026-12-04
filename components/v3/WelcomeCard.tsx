@@ -7,6 +7,7 @@ import { useMember } from "./useMember";
 // Visitor welcome (Figma: Home signed out 149:1292). Hidden once someone is signed in.
 const FACES = ["portrait-chiamaka", "portrait-okonkwo", "portrait-tolu-ade"];
 
+import { GoogleG } from "./bits";
 export default function WelcomeCard({ today, names }: { today: number; names: string[] }) {
   const me = useMember();
   if (me.loaded && me.signedIn) return null;
@@ -24,7 +25,7 @@ export default function WelcomeCard({ today, names }: { today: number; names: st
       <h1 id="welcome-h">Real people telling what God did.</h1>
       <div className="welcome-actions">
         {me.loaded && me.enabled ? (
-          <Link href="/join" className="w-btn w-btn-light press">Join with Google</Link>
+          <Link href="/join" className="w-btn w-btn-light press g-btn"><GoogleG /> Join with Google</Link>
         ) : (
           <Link href="/share" className="w-btn w-btn-light press">Share what God did</Link>
         )}
