@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { GoogleG } from "./bits";
 
-export default function GoogleButton({ next }: { next: string }) {
+export default function GoogleButton({ next, label = "Continue with Google" }: { next: string; label?: string }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   async function go() {
@@ -23,7 +23,7 @@ export default function GoogleButton({ next }: { next: string }) {
     <div style={{ display: "grid", gap: 10 }}>
       <button className="google-btn press" onClick={go} disabled={busy}>
         <GoogleG size={20} />
-        <span>{busy ? "Signing you in…" : "Continue with Google"}</span>
+        <span>{busy ? "One moment…" : label}</span>
       </button>
       {err && <p className="field-error" role="alert">{err}</p>}
     </div>

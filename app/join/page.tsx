@@ -12,8 +12,11 @@ export const dynamic = "force-dynamic";
 
 const safeNext = (n?: string) => (n && n.startsWith("/") && !n.startsWith("//") ? n : "/stories");
 
-export default async function JoinPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const next = safeNext((await searchParams).next);
+export default async function JoinPage({ searchParams }: { searchParams: Promise<{ next?: string; mode?: string }> }) {
+  const sp = await searchParams;
+  const next = safeNext(sp.next);
+  const signin = sp.mode === "signin";
+  const q = (mode?: string) => { const p = new URLSearchParams(); if (mode) p.set("mode", mode); if (sp.next) p.set("next", next); const s = p.toString(); return s ? `/join?${s}` : "/join"; };
   const me = await currentMember();
   if (me) redirect(me.hasProfile ? next : `/join/profile?next=${encodeURIComponent(next)}`);
   const { quotes, wall } = await joinQuotes();
@@ -21,13 +24,34 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   return (
     <JoinShell quotes={quotes} wall={wall}>
       <span className="logo-mark join-mark" aria-hidden="true">{site.name[0]}</span>
-      <h1>Join or sign in</h1>
-      <p className="muted">Reading and praying are free. Posting needs an account.</p>
-      {authEnabled() ? (
-        <GoogleButton next={next} />
+      <nav className="join-tabs" aria-label="Join or sign in">
+        <Link href={q()} aria-current={!signin ? "page" : undefined} replace scroll={false}>Join</Link>
+        <Link href={q("signin")} aria-current={signin ? "page" : undefined} replace scroll={false}>Sign in</Link>
+      </nav>
+      {signin ? (
+        <>
+          <h1>Welcome back</h1>
+          <p className="muted">Sign in with the Google account you joined with.</p>
+        </>
       ) : (
-        <p className="v3-card" style={{ padding: 18 }}>Sign-in is coming soon. You can still read, pray and share.</p>
+        <>
+          <h1>Join {site.name}</h1>
+          <p className="muted">Free. Takes about a minute. You need an account to share a testimony or ask for prayer.</p>
+          <ol className="join-steps" aria-label="How joining works">
+            <li><span>1</span>Choose your Google account</li>
+            <li><span>2</span>Pick how your name shows</li>
+            <li><span>3</span>Start reading and praying</li>
+          </ol>
+        </>
       )}
+      {authEnabled() ? (
+        <GoogleButton next={next} label={signin ? "Sign in with Google" : "Sign up with Google"} />
+      ) : (
+        <p className="v3-card" style={{ padding: 18 }}>Accounts are coming soon. You can still read, pray and share.</p>
+      )}
+      <p className="body-s muted join-switch">
+        {signin ? <>New here? <Link href={q()} replace scroll={false} className="link-plain">Join for free</Link></> : <>Already a member? <Link href={q("signin")} replace scroll={false} className="link-plain">Sign in</Link></>}
+      </p>
       <ul className="safe-list">
         <li>We never post for you</li>
         <li>No email or photo shown</li>

@@ -51,7 +51,10 @@ export default function Nav() {
                 <Link href="/profile" className="av sm press hide-phone" aria-label="Your profile" style={{ textDecoration: "none" }}>{initials(me.name || "?")}</Link>
               </>
             ) : accounts ? (
-              <Link href="/join" className="top-signin hide-phone">Sign in</Link>
+              <>
+                <Link href="/join?mode=signin" className="top-signin hide-phone">Sign in</Link>
+                <Link href="/join" className="top-signin top-joinlink hide-phone">Join</Link>
+              </>
             ) : null}
             <Link href="/share" className="top-share press hide-phone">Share what God did</Link>
             <PhoneMenu
@@ -59,7 +62,7 @@ export default function Nav() {
                 { name: "Read", links: [{ href: "/", label: "Testimonies" }, { href: "/prayer-wall", label: "Prayer wall" }] },
                 { name: "Share", links: [{ href: "/share", label: "Share what God did" }] },
                 { name: "About", links: [{ href: "/how-we-check", label: "How we check" }, { href: "/about", label: "About us" }, { href: "/privacy", label: "Privacy" }] },
-                ...(accounts ? [{ name: "Account", links: me.signedIn ? [{ href: "/profile", label: "Your profile" }, { href: "/notifications", label: "Notifications" }] : [{ href: "/join", label: "Join with Google" }] }] : []),
+                ...(accounts ? [{ name: "Account", links: me.signedIn ? [{ href: "/profile", label: "Your profile" }, { href: "/notifications", label: "Notifications" }] : [{ href: "/join", label: "Join (sign up)" }, { href: "/join?mode=signin", label: "Sign in" }] }] : []),
               ]}
             />
           </div>
