@@ -67,6 +67,8 @@ function toStory(d: Doc): StoryPrivate {
     status: x.status,
     created_at: iso(x.created_at) ?? new Date(0).toISOString(),
     published_at: iso(x.published_at),
+    prayed_since: x.prayed_since ?? null,
+    answered_on: x.answered_on ?? null,
     sample: !!x.sample,
     contact: x.contact ?? null,
     consent: !!x.consent,
@@ -180,6 +182,8 @@ export type NewStory = {
   prayer: string;
   turning: string;
   now: string;
+  prayed_since: string | null;
+  answered_on: string | null;
   contact: string | null;
   consent: boolean;
   uid?: string | null;

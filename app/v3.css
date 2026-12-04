@@ -1138,3 +1138,21 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .jc-alert { animation-name: join-wall-in; }
   .jc-spin { animation-duration: 1.2s; }
 }
+
+/* ---------- Wait strip: started praying → waited → answered ---------- */
+.wait-strip { display: flex; align-items: center; gap: 10px; background: var(--paper-deep); border-radius: 12px; padding: 8px 12px; font-size: 12px; line-height: 16px; min-width: 0; }
+.ws-end { display: grid; gap: 1px; flex: none; }
+.ws-end.right { text-align: right; }
+.ws-k { color: var(--muted); }
+.ws-end b { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.ws-mid { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ws-line { flex: 1; height: 1px; background: var(--stone); min-width: 8px; }
+.ws-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--accent-soft); color: var(--accent-text); font-weight: 600; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.ws-pill .fire { font-size: 12px; }
+.wait-strip.big { font-size: 14px; line-height: 19px; padding: 12px 16px; }
+.wait-strip.big .ws-pill { padding: 5px 12px; }
+@media (max-width: 400px) { .wait-strip { flex-wrap: wrap; } .ws-mid { order: 3; flex-basis: 100%; } .ws-end.right { margin-left: auto; } }
+.date-row { display: grid; gap: 12px; }
+@media (min-width: 600px) { .date-row { grid-template-columns: 1fr 1fr; } }
+.waited-preview { display: inline-flex; gap: 6px; align-items: center; width: fit-content; background: var(--accent-soft); color: var(--accent-text); font-size: 13px; font-weight: 600; border-radius: 999px; padding: 5px 12px; }
+.sheet .field label .opt { font-weight: 400; }

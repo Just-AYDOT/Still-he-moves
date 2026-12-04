@@ -4,6 +4,7 @@ import { ViewTransition } from "react";
 import { storyPhoto } from "@/lib/photos";
 import type { Story } from "@/lib/types";
 import AmenButton from "./AmenButton";
+import WaitStrip from "./WaitStrip";
 import { ago, Checked, initials, ShareIcon } from "./bits";
 
 function bodyOf(s: Story) {
@@ -34,6 +35,7 @@ export default function FeedPost({ story, demo, i = 0 }: { story: Story; demo: b
         <ViewTransition name={`title-${story.slug}`} share="morph" default="none">
           <Link href={href} className="post-title stretch">{story.title}</Link>
         </ViewTransition>
+        <WaitStrip since={story.prayed_since} answered={story.answered_on} />
         <p className="post-body">{bodyOf(story)}</p>
         <div className="post-actions">
           <AmenButton id={story.id} count={story.amen_count} demo={demo} />

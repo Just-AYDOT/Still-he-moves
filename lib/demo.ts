@@ -13,7 +13,7 @@ export const demoStories: Story[] = [
     prayer: "I told only my sister and my house fellowship. We prayed every night that week, not for a miracle exactly, but for a way. On Thursday I wrote “Jehovah Jireh” on a sticky note and put it on my fridge.",
     turning: "After the Sunday service a woman I had never met pressed an envelope into my hand and walked away before I could ask her name. I opened it in the car. It held ₦350,000. The exact rent, to the naira.",
     now: "I paid the rent the next morning. Two months later I started a new job in Lagos. I still have the envelope. If you are waiting for a way, keep asking. He sees the exact number.",
-    pull_quote: "He sees the exact number.", amen_count: 421, created_at: d(0), published_at: d(0),
+    pull_quote: "He sees the exact number.", prayed_since: "2026-01", answered_on: "2026-03-29", amen_count: 421, created_at: d(0), published_at: d(0),
   },
   {
     ...base, id: "s2", slug: "three-years-of-seizures", title: "Three years of seizures, and the Sunday they stopped", category: "Healing", city: "Abeokuta", paper: "Plain", author_name: "Tunde A.",
@@ -21,7 +21,7 @@ export const demoStories: Story[] = [
     prayer: "My mother gathered a few people from her church in her parlour for a night of prayer. I did not expect much. I was tired of hoping.",
     turning: "Sometime after midnight I felt heat move through my head and down my back. I have not had a seizure since that Sunday.",
     now: "My last two scans were clear and my doctor has reduced my medication. I drive my mother to church now.",
-    amen_count: 312, created_at: d(2), published_at: d(2),
+    prayed_since: "2022-03", answered_on: "2025-11-09", amen_count: 312, created_at: d(2), published_at: d(2),
   },
   {
     ...base, id: "s3", slug: "released-after-41-days", title: "Released after 41 days in captivity", category: "Deliverance", city: "Kaduna", paper: "Adire", author_name: "Anonymous",
