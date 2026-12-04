@@ -25,7 +25,7 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <div className="v3">
-      <div className="page-in">
+      <div className="page-in ab-page">
         <header className="ab-hero rise">
           <Image src="/photos/testimony.jpg" alt="A man smiling as he shares his testimony in church" fill priority sizes="(min-width: 1180px) 1120px, 100vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} />
           <div className="ab-hero-text">
@@ -45,6 +45,7 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
           </div>
         </section>
 
+        <div className="ab-row">
         <section className="ab-team rise" aria-labelledby="team">
           <h2 id="team">Two people in Lagos read every story</h2>
           <ul>
@@ -71,6 +72,7 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
             ))}
           </ul>
         </section>
+        </div>
 
         <section id="contact" className="ab-contact rise" aria-labelledby="contact-h">
           <h2 id="contact-h">{report ? "Report a story" : "Write to us"}</h2>
