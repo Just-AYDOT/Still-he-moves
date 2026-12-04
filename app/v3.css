@@ -934,3 +934,25 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .feed-rail { display: none; }                 /* on phones the rail repeats the prayer wall tab and footer */
   .join-form .safe-list li { font-size: 14px; }
 }
+
+/* Join on desktop: both halves fill the screen, content sits on one shared column line,
+   the carousel stays inside the panel (no half card bleeding off the edge), the form is one card. */
+@media (min-width: 1000px) {
+  .join { min-height: calc(100dvh - 84px); }
+  .join-panel { padding: 56px clamp(40px, 6vw, 96px); justify-items: start; gap: 28px; }
+  .join-panel > * { width: 100%; max-width: 520px; }
+  .join-kicker { font-size: clamp(34px, 3.2vw, 44px); }
+  .join-quotes { margin-inline: 0; max-width: 520px; }
+  .join-track { padding: 6px 0 12px; scroll-padding-inline: 0; -webkit-mask-image: none; mask-image: none; }
+  .join-track .join-quote { flex-basis: 100%; transform-origin: center; }
+  .join-dots { padding-inline: 0; margin-left: -6px; }
+  .join-flames { grid-template-columns: repeat(12, 1fr); gap: 10px 8px; max-width: 520px; }
+  .join-form {
+    align-self: center; max-width: 460px; padding: 40px 40px 36px; gap: 20px;
+    background: var(--white, #fff); border: 1px solid var(--stone); border-radius: 24px;
+    box-shadow: 0 24px 60px -32px rgba(16, 27, 58, 0.25);
+  }
+  .join-form h1 { font-size: 40px; }
+  .join-form .safe-list { padding-top: 18px; border-top: 1px solid var(--stone); }
+  :root[data-theme="dark"] .join-form { background: var(--paper-deep, #141c2e); }
+}
