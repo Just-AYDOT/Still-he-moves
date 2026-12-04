@@ -250,21 +250,24 @@ export async function prayFor(id: string): Promise<number | null> {
 }
 
 /** Most recent prayers prayed (newest first), and how many were prayed since midnight Lagos time. */
-export async function prayActivity(limit = 4): Promise<{ recent: PrayEvent[]; today: number }> {
+export async function prayActivity(limit = 4): Promise<{ recent: PrayEvent[]; today: number; week: number }> {
   if (isDemo()) return demoActivity();
   return buildSafe(async () => {
     const now = new Date();
     const lagos = new Date(now.getTime() + 60 * 60 * 1000);
     const midnight = new Date(Date.UTC(lagos.getUTCFullYear(), lagos.getUTCMonth(), lagos.getUTCDate()) - 60 * 60 * 1000);
-    const [recent, today] = await Promise.all([
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const [recent, today, week] = await Promise.all([
       db().collection("pray_events").orderBy("at", "desc").limit(limit).get(),
       db().collection("pray_events").where("at", ">=", midnight).limit(500).get(),
+      db().collection("pray_events").where("at", ">=", weekAgo).limit(500).get(),
     ]);
     return {
       recent: recent.docs.map((d) => ({ prayer_name: d.get("prayer_name") ?? "Someone", at: iso(d.get("at")) ?? now.toISOString() })),
       today: today.size,
+      week: week.size,
     };
-  }, { recent: [], today: 0 });
+  }, { recent: [], today: 0, week: 0 });
 }
 
 /* ---------- Email ---------- */

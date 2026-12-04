@@ -26,7 +26,7 @@ export default function WallCard({ prayer, max, demo, i = 0 }: { prayer: Prayer;
         <span>{n} prayed</span>
       </div>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <PrayButton id={prayer.id} count={prayer.pray_count} demo={demo} answered={answered} showCount={false} onPrayed={setN} />
+        <PrayButton name={prayer.name} id={prayer.id} count={prayer.pray_count} demo={demo} answered={answered} showCount={false} onPrayed={setN} />
         <Link href={`/report?prayer=${prayer.id}`} className="pill-btn" style={{ fontSize: 13 }}>Report</Link>
       </div>
     </article>

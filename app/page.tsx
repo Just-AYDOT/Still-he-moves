@@ -49,7 +49,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
             <EndCard
               tone="night"
               title="You’re all caught up"
-              text="Spend a minute praying for someone who is still waiting."
               waiting={prayers.filter((p) => p.status === "published").map((p) => p.name)}
               primary={{ href: "/prayer-wall", label: "Pray for them" }}
               secondary={{ href: "/share", label: "Share what God did" }}

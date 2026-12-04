@@ -19,7 +19,7 @@ export default function PrayRail({ prayers, demo }: { prayers: Prayer[]; demo: b
             {(demo || p.sample) && <span className="sample-tag">Sample</span>}
           </p>
           <p>{p.body}</p>
-          <PrayButton id={p.id} count={p.pray_count} demo={demo} />
+          <PrayButton name={p.name} id={p.id} count={p.pray_count} demo={demo} />
         </div>
       ))}
       <Link href="/prayer-wall" className="post-more">Open the prayer wall →</Link>

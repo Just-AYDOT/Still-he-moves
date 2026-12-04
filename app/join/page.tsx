@@ -45,16 +45,16 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
 
       <section className="join-form">
         <h1>Join or sign in</h1>
-        <p className="muted">You can read and pray without an account. You need one to post a testimony or a prayer request, so a real person stands behind every post.</p>
+        <p className="muted">Reading and praying are free. Posting needs an account.</p>
         {authEnabled() ? (
           <GoogleButton next={next} />
         ) : (
-          <p className="v3-card" style={{ padding: 18 }}>Sign-in is being switched on. Until then you can still read, pray and send your testimony as before.</p>
+          <p className="v3-card" style={{ padding: 18 }}>Sign-in is coming soon. You can still read, pray and share.</p>
         )}
         <ul className="safe-list">
-          <li>We only use Google to know you are a real person. We never post anything for you.</li>
-          <li>We keep your Google name to suggest a display name. No email or photo is shown.</li>
-          <li>You choose the name people see, and you can stay anonymous on any post.</li>
+          <li>We never post for you</li>
+          <li>No email or photo shown</li>
+          <li>Stay anonymous on any post</li>
         </ul>
         <p className="body-s muted">By joining you agree to our <Link href="/privacy" className="link-plain">privacy notice</Link>.</p>
       </section>

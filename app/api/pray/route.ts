@@ -1,4 +1,4 @@
-import { prayFor } from "@/lib/db";
+import { prayActivity, prayFor } from "@/lib/db";
 import { json, tooMany } from "@/lib/guard";
 
 export async function POST(req: Request) {
@@ -10,4 +10,10 @@ export async function POST(req: Request) {
   } catch {
     return json({ ok: false }, 500);
   }
+}
+
+// The wall polls this so the Live card and flames move without a reload.
+export async function GET() {
+  const a = await prayActivity(4);
+  return new Response(JSON.stringify(a), { headers: { "content-type": "application/json", "cache-control": "no-store" } });
 }

@@ -893,3 +893,43 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .ab-not { list-style: none; margin: 0; padding: 0; display: grid; }
 .ab-not li { display: flex; }
 .foot-in { padding-bottom: 40px; } @media (min-width: 768px) { .foot-in { padding-bottom: 56px; } }
+
+/* Prayer wall hero: live card beside the title on wider screens; new prayers arrive visibly */
+@media (min-width: 700px) {
+  .wall-hero { grid-template-columns: minmax(0, 1fr) 290px; align-items: start; }
+  .wall-hero > .wall-hero-top { grid-column: 1; grid-row: 1; }
+  .wall-hero > .live-card { grid-column: 2; grid-row: 1; }
+  .wall-hero > .flame-field, .wall-hero > .flame-note { grid-column: 1 / -1; }
+}
+.live-item.is-new { animation: live-in 320ms var(--ease-out) both; background: rgba(255, 140, 40, 0.16); }
+@keyframes live-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.fire.just-lit { animation: lit-pop 420ms var(--ease-out) both; }
+@keyframes lit-pop { from { transform: scale(0.6); opacity: 0.4; } 60% { transform: scale(1.25); } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .live-item.is-new, .fire.just-lit { animation: fade 200ms ease both; } }
+/* About: tighter rhythm, fewer empty areas */
+.ab-page { gap: 20px; padding-top: 20px; }
+@media (min-width: 768px) { .ab-page { gap: 24px; padding-top: 32px; padding-bottom: 56px; } }
+.ab-stones { background: var(--surface); border: 1px solid var(--stone); border-radius: 28px; padding: 24px 20px; gap: 16px; }
+@media (min-width: 900px) { .ab-stones { grid-template-columns: 300px 1fr; gap: 40px; padding: 32px 40px; } }
+.ab-stones blockquote { margin: 6px 0 8px; }
+.ab-row { display: grid; gap: 20px; }
+@media (min-width: 900px) { .ab-row { grid-template-columns: 1fr 1.25fr; gap: 24px; align-items: stretch; } }
+.ab-team { background: var(--surface); border: 1px solid var(--stone); border-radius: 24px; padding: 22px; gap: 14px; align-content: start; }
+.ab-team h2 { font-size: clamp(24px, 2.6vw, 30px); }
+.ab-team ul { grid-template-columns: 1fr; gap: 10px; }
+.ab-team li { grid-template-columns: auto 1fr; justify-items: start; text-align: left; align-items: center; column-gap: 14px; row-gap: 0; padding: 12px 14px; box-shadow: none; background: var(--paper); border: 0; }
+.ab-team li .ab-av { grid-row: span 2; width: 56px; height: 56px; font-size: 22px; margin: 0; box-shadow: 0 0 0 4px var(--accent-soft); }
+.ab-row .promise-never { margin: 0; }
+.ab-row .ab-not { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ab-contact { padding: 28px 22px; }
+@media (min-width: 900px) { .ab-contact { padding: 36px 40px; grid-template-columns: 1fr auto; align-items: center; column-gap: 32px; } .ab-contact h2, .ab-contact p { grid-column: 1; } .ab-contact-actions { grid-column: 2; grid-row: 1 / span 3; margin: 0; } }
+.foot { margin-top: 0; }
+
+/* ---------- Phones: less to read ---------- */
+@media (max-width: 699px) {
+  .post .post-body { display: none; }           /* feed cards: photo, title, who, actions */
+  .feed-rail { display: none; }                 /* rail repeats the prayer wall and footer */
+  .wall-hero p.sub { display: none; }
+  .pv-short { display: none; }                  /* privacy: icon + title; tap for the wording */
+  .join-form .safe-list li { font-size: 14px; }
+}

@@ -65,7 +65,7 @@ export const demoPrayers: Prayer[] = [
 ];
 
 // Sample activity for preview mode only. The live site reads real "I prayed" taps.
-export function demoActivity(): { recent: PrayEvent[]; today: number } {
+export function demoActivity(): { recent: PrayEvent[]; today: number; week: number } {
   const t = (min: number) => new Date(Date.now() - min * 60000).toISOString();
-  return { recent: [{ prayer_name: "Mama Tobi", at: t(0) }, { prayer_name: "Chinedu", at: t(1) }, { prayer_name: "Someone", at: t(3) }], today: 23 };
+  return { recent: [{ prayer_name: "Mama Tobi", at: t(0) }, { prayer_name: "Chinedu", at: t(1) }, { prayer_name: "Someone", at: t(3) }], today: 23, week: 41 };
 }
