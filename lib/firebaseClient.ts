@@ -5,10 +5,19 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from "firebase/
 // Browser side of sign-in. Only used to get a one-time ID token from Google; the server keeps the session.
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  authDomain: authDomain(),
   projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
+
+// Use our own domain for the Google step (proxied in next.config.ts), so the sign-in window and the site share
+// storage. Local development keeps Firebase's own domain.
+function authDomain() {
+  const fallback = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
+  if (typeof window === "undefined" || process.env.NEXT_PUBLIC_AUTH_OWN_DOMAIN === "0") return fallback;
+  const h = window.location.host;
+  return /^(localhost|127\.0\.0\.1)(:|$)/.test(h) ? fallback : h;
+}
 
 export class SignInError extends Error {
   constructor(message: string, public reason: string) { super(message); }
