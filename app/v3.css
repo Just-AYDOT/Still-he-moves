@@ -1032,3 +1032,22 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 @media (max-width: 999px) { .join-logo.join-logo-top { display: none; } }
 @media (min-width: 1000px) { .join-form:has(.pf) h1 { font-size: 34px; } }
 .fv h2:focus { outline: none; }
+
+/* Small phones (320–374px): the header must fit, so the name shrinks and then hides (the mark stays, labelled). */
+@media (max-width: 374px) {
+  .top-right { gap: 0; }
+  .top-right .icon-btn { width: 40px; height: 40px; }
+  .logo .logo-name { font-size: 19px; }
+}
+@media (max-width: 339px) { .logo .logo-name { display: none; } }
+/* Single-column grids sized their track to the widest child, so on 320–360px phones a long title,
+   the search row or the footer pushed the page wider than the screen. Let the track shrink instead. */
+@media (max-width: 959px) { .feed-col, .foot-in, .page-in, .t-layout > div, .t-layout article, .feed-head, .foot-top, .subscribe, .ab-stones, .ab-cairn, article.req { grid-template-columns: minmax(0, 1fr); } }
+.t-author > * { min-width: 0; } .t-author .who .top { flex-wrap: wrap; }
+.feed-search input { min-width: 0; }
+.post-line { min-width: 0; flex-wrap: wrap; row-gap: 0; }
+@media (max-width: 999px) { .join-flames { grid-template-columns: repeat(18, minmax(0, 1fr)); } }
+/* Cairn stones scale with the card instead of fixed widths, so the bottom stone never sticks out on small phones. */
+.ab-stone.s0 { width: min(150px, 56%); } .ab-stone.s1 { width: min(210px, 78%); } .ab-stone.s2 { width: min(270px, 100%); }
+.req-head { flex-wrap: wrap; row-gap: 2px; }
+@media (max-width: 359px) { .tab { font-size: 10px; white-space: nowrap; letter-spacing: -0.01em; } }
