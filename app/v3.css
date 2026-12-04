@@ -941,7 +941,7 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .join-logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 22px; }
 .join-logo .logo-mark { background: #fff; color: var(--navy); }
 .join { min-height: 100dvh; }
-@media (min-width: 1000px) {
+@media (min-width: 0px) { /* every width: phones get the same floating card (person asked 2026-12-04) */
   .join { position: relative; display: grid; place-items: center; grid-template-columns: minmax(0, 1fr) !important;
     min-height: 100dvh; padding: 96px 24px 56px; background: var(--navy); overflow: hidden; isolation: isolate; }
   .join-panel { display: none; }
@@ -974,25 +974,23 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 @keyframes join-card-in { from { opacity: 0; transform: scale(0.98); } }
 @media (prefers-reduced-motion: reduce) { .join-col { animation: none; } .join-form { animation-name: join-wall-in; } }
 
-/* Join on phones (Figma iPhone Join 147:1738): one navy testimony card on top, the step below on paper. */
-@media (max-width: 999px) {
-  .join { background: var(--paper); align-content: start; }
-  .join-panel { margin: 12px 12px 0; border-radius: 24px; padding: 18px 18px 16px; gap: 14px;
-    background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 70%, #2a1f2b 100%); }
-  .join-panel .join-logo { font-size: 18px; }
-  .join-panel .join-logo .logo-mark { width: 28px; height: 28px; font-size: 17px; }
-  .join-kicker, .flame-note { display: none; }
-  .join-quotes { margin-inline: -18px; gap: 6px; }
-  .join-track { padding: 2px 18px 4px; scroll-padding-inline: 18px; }
-  .join-track .join-quote { min-height: 0; padding: 4px 0; background: none !important; border: 0; box-shadow: none !important; flex-basis: 100%; }
-  .join-quote blockquote { font-size: 21px; }
-  .join-dots { padding-inline: 5px; }
-  .join-flames { grid-template-columns: repeat(18, 1fr); gap: 4px; font-size: 14px; }
-  .join-flames > :nth-child(n+19) { display: none; }
-  .join-form { padding: 24px 20px 48px; }
-  .join-form h1 { font-size: 34px; }
+/* Join on phones: same floating card over drifting testimonies, sized down. */
+@media (max-width: 699px) {
+  .join { padding: 84px 14px 32px; align-content: center; }
+  .join::before { height: 110px; }
+  .join-logo-top { top: 22px; left: 20px; font-size: 19px; }
+  .join-logo-top .logo-mark { width: 30px; height: 30px; font-size: 17px; }
+  .join-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; inset: -40px -40px; }
+  .join-wall .join-col:nth-child(3) { display: none; }
+  .join-col { gap: 12px; }
+  .join-tile { padding: 16px; border-radius: 14px; gap: 10px; }
+  .join-tile blockquote { font-size: 19px; }
+  .join-tile figcaption > span:last-child { display: none; }
+  .join::after { background: radial-gradient(ellipse 70% 50% at 50% 52%, rgba(13, 26, 56, 0.9), rgba(13, 26, 56, 0.45) 75%, rgba(13, 26, 56, 0.65)); }
+  .join-form { padding: 28px 22px 24px; border-radius: 22px; gap: 14px; }
+  .join-mark { width: 42px !important; height: 42px; font-size: 22px; border-radius: 12px; }
+  .join-form h1 { font-size: 30px; }
 }
-
 /* "How should people see you?" form */
 .pf { display: grid; gap: 16px; text-align: left; }
 .pf-who { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
@@ -1005,7 +1003,7 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .pf-opt[data-on="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .pf-opt input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
 .pf-go { width: 100%; justify-content: center; }
-@media (min-width: 1000px) { .join-form:has(.pf) { max-width: 460px; text-align: left; justify-items: stretch; } }
+@media (min-width: 0px) { .join-form:has(.pf) { max-width: 460px; text-align: left; justify-items: stretch; } }
 
 /* Welcome card over the feed (Figma 169:2520). Modal: centred origin, 240ms ease-out in, backdrop fades. */
 .fv { border: 0; padding: 0; background: none; max-width: min(600px, calc(100vw - 24px)); width: 100%; overflow: visible; }
@@ -1029,8 +1027,7 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 @keyframes fv-in { from { opacity: 0; transform: scale(0.96); } }
 @keyframes fv-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .fv[open] .fv-card { animation-name: fv-fade; } }
-@media (max-width: 999px) { .join-logo.join-logo-top { display: none; } }
-@media (min-width: 1000px) { .join-form:has(.pf) h1 { font-size: 34px; } }
+@media (min-width: 700px) { .join-form:has(.pf) h1 { font-size: 34px; } }
 .fv h2:focus { outline: none; }
 
 /* Small phones (320–374px): the header must fit, so the name shrinks and then hides (the mark stays, labelled). */
@@ -1131,7 +1128,6 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .jc-trust li { display: inline-flex; align-items: center; gap: 6px; }
 .jc-trust li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); }
 .jc-legal { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
-@media (max-width: 999px) { .jc { text-align: left; } .jc-trust, .jc-legal { justify-content: flex-start; text-align: left; } }
 @media (prefers-reduced-motion: reduce) {
   .jc-thumb { transition: none; }
   .jc-copy, .jc-label { animation-name: join-wall-in; }
