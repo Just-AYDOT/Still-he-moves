@@ -21,7 +21,7 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
       <div className="page-in narrow">
         <header className="page-head rise">
           <h1>So the next home remembers</h1>
-          <p>Every church has a testimony time, and every family has a story they still tell. Most of them are never written down. {site.name} is a place to keep them, first-hand and checked with care, so that what God did in one home can reach the next one.</p>
+          <p>Most testimonies are told once and never written down. We keep them, checked with care, so what God did in one home reaches the next.</p>
         </header>
 
         <section className="v3-card about-stone rise" style={{ ["--i" as string]: 1 }} aria-labelledby="stones">
@@ -31,7 +31,7 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
           <div className="about-text">
             <h2 id="stones">Why we call them stones</h2>
             <p className="about-verse">“Thus far the Lord has helped us.” <span>1 Samuel 7:12</span></p>
-            <p>After a victory, Samuel set up a stone and named it Ebenezer, the stone of help. It was there so the next generation would ask what it meant. Each testimony here is a stone like that: a marker that says God moved here, for these people, at this time.</p>
+            <p>Samuel set up a stone so the next generation would ask what it meant. Each testimony here is a stone like that.</p>
           </div>
         </section>
 

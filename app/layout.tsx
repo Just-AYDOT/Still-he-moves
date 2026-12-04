@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, EB_Garamond, Kalam, Mulish } from "next/font/google";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
+import Reveal from "@/components/v3/Reveal";
 import { isDemo } from "@/lib/db";
 import { site } from "@/lib/site";
 import "./globals.css";
@@ -32,7 +33,8 @@ export const viewport: Viewport = {
 };
 
 // Apply the saved theme before the first paint, so dark-mode readers never see a white flash.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
+// Also arm the scroll reveal before first paint (so cards don't flash in and then hide), with a fallback if the app never starts.
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}if("IntersectionObserver"in window){var r=document.documentElement;r.classList.add("reveal-ready");setTimeout(function(){if(!window.__reveal)r.classList.remove("reveal-ready")},3000)}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -46,6 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main id="main">{children}</main>
         <Footer />
+        <Reveal />
       </body>
     </html>
   );

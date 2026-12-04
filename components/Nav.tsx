@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./ui";
+import Glide from "./v3/Glide";
+import PhoneMenu from "./v3/PhoneMenu";
 import { initials } from "./v3/bits";
 import ThemeToggle from "./v3/ThemeToggle";
 import { useMember } from "./v3/useMember";
@@ -29,13 +31,13 @@ export default function Nav() {
       <header className="topbar">
         <div className="topbar-in">
           <Logo />
-          <nav className="top-links" aria-label="Main">
+          <Glide className="top-links" label="Main" mode="hover">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} aria-current={isCurrent(path, l.href) ? "page" : undefined}>
                 {l.label}
               </Link>
             ))}
-          </nav>
+          </Glide>
           <div className="top-right">
             <Link href="/stories" className="icon-btn press only-phone" aria-label="Search testimonies">
               <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.8" /><path d="M13.2 13.2L17 17" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
@@ -55,6 +57,14 @@ export default function Nav() {
               </>
             ) : null}
             <Link href="/share" className="top-share press hide-phone">Share what God did</Link>
+            <PhoneMenu
+              groups={[
+                { name: "Read", links: [{ href: "/", label: "Testimonies" }, { href: "/prayer-wall", label: "Prayer wall" }] },
+                { name: "Share", links: [{ href: "/share", label: "Share what God did" }] },
+                { name: "About", links: [{ href: "/how-we-check", label: "How we check" }, { href: "/about", label: "About us" }, { href: "/privacy", label: "Privacy" }] },
+                ...(accounts ? [{ name: "Account", links: me.signedIn ? [{ href: "/profile", label: "Your profile" }, { href: "/notifications", label: "Notifications" }] : [{ href: "/join", label: "Join with Google" }] }] : []),
+              ]}
+            />
           </div>
         </div>
       </header>
