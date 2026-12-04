@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Fire from "@/components/v3/Fire";
+import LiveWall from "@/components/v3/LiveWall";
 import WallCard from "@/components/v3/WallCard";
 import WallCompose from "@/components/v3/WallCompose";
 import SideNav from "@/components/v3/SideNav";
@@ -27,8 +28,6 @@ export default async function PrayerWallPage({ searchParams }: { searchParams: P
     tab === "answered" ? prayers.filter((p) => p.status === "answered")
     : tab === "needs" ? prayers.filter((p) => p.status === "published").sort((a, b) => a.pray_count - b.pray_count)
     : prayers;
-  const flames = 48;
-  const lit = Math.min(flames, activity.today);
 
   return (
     <div className="v3">
@@ -41,22 +40,8 @@ export default async function PrayerWallPage({ searchParams }: { searchParams: P
                 <h1 id="wall-title">Prayer wall</h1>
                 <p className="sub">Post what you need. Every time someone prays, your flame grows and you get a note.</p>
               </div>
-              <div className="live-card" aria-live="polite">
-                <div className="live-head"><span className="live-dot" aria-hidden="true" /><b>Live</b> · prayers on the wall right now</div>
-                {activity.recent.length === 0 && <p className="live-item">Nobody has prayed yet today. Be the first.</p>}
-                {activity.recent.map((e, i) => (
-                  <p key={i} className="live-item">
-                    <Fire seed={i + 1} />
-                    <span>Someone prayed for {e.prayer_name === "Someone" ? "a" : `${e.prayer_name}’s`} request</span>
-                    <span className="t">{ago(e.at)}</span>
-                  </p>
-                ))}
-              </div>
             </div>
-            <div className="flame-field" aria-hidden="true">
-              {Array.from({ length: flames }, (_, i) => <Fire key={i} seed={i} lit={i < lit} />)}
-            </div>
-            <p className="flame-note">{activity.today === 0 ? "Each flame lights when someone prays today." : `${activity.today} ${activity.today === 1 ? "prayer" : "prayers"} prayed today. Each flame is one of them.`}</p>
+            <LiveWall initial={activity} demo={demo} />
           </section>
 
           <WallCompose demo={demo} />

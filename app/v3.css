@@ -893,3 +893,16 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .ab-not { list-style: none; margin: 0; padding: 0; display: grid; }
 .ab-not li { display: flex; }
 .foot-in { padding-bottom: 40px; } @media (min-width: 768px) { .foot-in { padding-bottom: 56px; } }
+
+/* Prayer wall hero: live card beside the title on wider screens; new prayers arrive visibly */
+@media (min-width: 700px) {
+  .wall-hero { grid-template-columns: minmax(0, 1fr) 290px; align-items: start; }
+  .wall-hero > .wall-hero-top { grid-column: 1; grid-row: 1; }
+  .wall-hero > .live-card { grid-column: 2; grid-row: 1; }
+  .wall-hero > .flame-field, .wall-hero > .flame-note { grid-column: 1 / -1; }
+}
+.live-item.is-new { animation: live-in 320ms var(--ease-out) both; background: rgba(255, 140, 40, 0.16); }
+@keyframes live-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.fire.just-lit { animation: lit-pop 420ms var(--ease-out) both; }
+@keyframes lit-pop { from { transform: scale(0.6); opacity: 0.4; } 60% { transform: scale(1.25); } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .live-item.is-new, .fire.just-lit { animation: fade 200ms ease both; } }
