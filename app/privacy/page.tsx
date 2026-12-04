@@ -4,32 +4,46 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy", description: "What we collect, why, and how to have it removed." };
 
-const ITEMS: [string, React.ReactNode][] = [
-  ["What we collect", "When you share a testimony we keep your story, the name you choose to show (or “Anonymous”), your city, and a phone number or email. When you post a prayer request we keep the request and, if you give them, a name, city and contact. When you subscribe we keep your email address."],
-  ["Accounts", "If you join with Google, we keep your Google account ID and your Google name (only to suggest a display name), plus the name and city you choose. We do not keep your Google email or photo. When you tap “I prayed”, we record that a prayer was prayed for that request and when, but not who prayed."],
-  ["Why", "We use your contact details only to check your story with you before it goes live, to follow up on prayer requests, and to send the Sunday email if you asked for it. We never show them on the site, never sell them, and never share them."],
-  ["What is public", "Only what you approve: your story, the name you chose, and your city. The number of Amens and prayers is public; who said them is not."],
-  ["On your device", "Drafts of your story are saved in your browser so you don’t lose them. We also remember which stories you said Amen to. We don’t use advertising trackers."],
-  ["Removing your data", "Ask at any time and we will withdraw your story or prayer request and delete your contact details within two days. Every Sunday email has a one-tap unsubscribe link."],
+// At a glance first: one icon and one line each. The full wording opens underneath.
+const ITEMS: { h: string; short: string; icon: React.ReactNode; full: React.ReactNode }[] = [
+  { h: "What we keep", short: "Your story, the name you pick, your city, one contact.", icon: <path d="M5 3h7l3 3v11H5zM8 9h4M8 12h4" />,
+    full: "When you share a testimony we keep your story, the name you choose to show (or “Anonymous”), your city, and a phone number or email. When you post a prayer request we keep the request and, if you give them, a name, city and contact. When you subscribe we keep your email address." },
+  { h: "Google sign-in", short: "An account ID and a name. Not your email or photo.", icon: <><circle cx="10" cy="7" r="3" /><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" /></>,
+    full: "If you join with Google, we keep your Google account ID and your Google name (only to suggest a display name), plus the name and city you choose. We do not keep your Google email or photo. When you tap “I prayed”, we record that a prayer was prayed for that request and when, but not who prayed." },
+  { h: "Why", short: "Only to check your story with you, and the Sunday email.", icon: <path d="M10 3a7 7 0 100 14 7 7 0 000-14zM10 9v5M10 6.5v.5" />,
+    full: "We use your contact details only to check your story with you before it goes live, to follow up on prayer requests, and to send the Sunday email if you asked for it." },
+  { h: "Never sold", short: "Never shown, never sold, never shared.", icon: <><rect x="4" y="9" width="12" height="8" rx="1.5" /><path d="M7 9V6.5a3 3 0 016 0V9" /></>,
+    full: "We never show your contact details on the site, never sell them, and never share them." },
+  { h: "What is public", short: "Only what you approve. Counts, never who.", icon: <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.5" /></>,
+    full: "Only what you approve: your story, the name you chose, and your city. The number of Amens and prayers is public; who said them is not." },
+  { h: "Delete anytime", short: "Ask, and it’s gone within two days.", icon: <path d="M5 6h10M8 6V4h4v2M6.5 6l.8 10h5.4l.8-10" />,
+    full: "Ask at any time and we will withdraw your story or prayer request and delete your contact details within two days. Every Sunday email has a one-tap unsubscribe link. Drafts are saved only in your own browser, and we don’t use advertising trackers." },
 ];
 
 export default function Privacy() {
   return (
     <div className="v3">
-      <div className="page-in narrow">
+      <div className="page-in">
         <header className="page-head rise">
           <h1>Your story, your say</h1>
-          <p>What we keep, why we keep it, and how to have it removed.</p>
+          <p>The short version. Tap any card for the full wording.</p>
         </header>
-        <div className="v3-card prose-card">
-          {ITEMS.map(([h, t]) => (
-            <section key={h}>
-              <h2>{h}</h2>
-              <p>{t}</p>
-            </section>
+        <ul className="pv-grid">
+          {ITEMS.map((it, i) => (
+            <li key={it.h} className="rise" style={{ ["--i" as string]: i }}>
+              <details className="pv-card">
+                <summary>
+                  <span className="pv-ic" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{it.icon}</svg></span>
+                  <b>{it.h}</b>
+                  <span className="pv-short">{it.short}</span>
+                  <span className="pv-more" aria-hidden="true">Full wording</span>
+                </summary>
+                <p>{it.full}</p>
+              </details>
+            </li>
           ))}
-          <p>Questions? <Link href="/about#contact" className="post-more">Contact {site.name}</Link></p>
-        </div>
+        </ul>
+        <p className="muted">Questions? <Link href="/about#contact" className="post-more">Contact {site.name}</Link></p>
       </div>
     </div>
   );

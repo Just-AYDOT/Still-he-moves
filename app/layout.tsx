@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, EB_Garamond, Kalam, Mulish } from "next/font/google";
 import Footer from "@/components/Footer";
+import FooterGate from "@/components/FooterGate";
 import Nav from "@/components/Nav";
 import Reveal from "@/components/v3/Reveal";
 import { isDemo } from "@/lib/db";
@@ -48,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {isDemo() && <div className="demo-banner">Preview mode: sample stories are shown and nothing you submit is saved yet.</div>}
         <Nav />
         <main id="main">{children}</main>
-        <Footer />
+        <FooterGate><Footer /></FooterGate>
         <Reveal />
       </body>
     </html>
