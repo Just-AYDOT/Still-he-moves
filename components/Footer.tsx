@@ -1,17 +1,15 @@
 import Link from "next/link";
 import SubscribeForm from "./SubscribeForm";
-import Fire from "./v3/Fire";
 import { site } from "@/lib/site";
 import { Logo } from "./ui";
 
 // A real closing section: one last invitation, the site map in columns, the Sunday email,
-// a horizon of flames (one for each prayer, like the wall), and the name set large.
+// and the legal row.
 const COLS = [
   { h: "Read", links: [["Feed", "/"], ["All testimonies", "/stories"], ["Prayer wall", "/prayer-wall"]] },
   { h: "Take part", links: [["Share a testimony", "/share"], ["Post a prayer request", "/prayer-wall#post"], ["Sign in", "/join"]] },
   { h: "Trust", links: [["How we check", "/how-we-check"], ["About us", "/about"], ["Privacy", "/privacy"], ["Contact", "/about#contact"]] },
 ];
-const FLAMES = 36;
 
 export default function Footer() {
   return (
@@ -50,14 +48,6 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="foot-horizon" aria-hidden="true">
-        <div className="foot-flames">
-          {Array.from({ length: FLAMES }, (_, i) => (
-            <span key={i} style={{ ["--h" as string]: `${0.55 + (((i * 47) % 11) / 10) * 0.6}` }}><Fire seed={i + 21} /></span>
-          ))}
-        </div>
-        <p className="foot-word">{site.name}</p>
-      </div>
     </footer>
   );
 }
