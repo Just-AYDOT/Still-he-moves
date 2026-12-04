@@ -10,9 +10,6 @@
   --live: #3ddc84;
   --danger: #a3261b;
   --shadow-card: 0 1px 2px rgba(14, 27, 61, 0.05), 0 8px 24px -12px rgba(14, 27, 61, 0.12);
-  --flame-outer: #ff7a1a;
-  --flame-inner: #ffb02e;
-  --flame-core: #fff2b0;
 }
 
 /* ---------- Dark mode: same token names, dark values (Figma variable mode "Dark") ---------- */
@@ -58,23 +55,41 @@
   .btn-outline:hover { background: transparent; }
 }
 
-/* ---------- Fire (Figma: Fire component set) ---------- */
-.fire { display: inline-block; width: 1em; height: 1.25em; flex: none; vertical-align: -0.2em; }
-.fire svg { width: 100%; height: 100%; overflow: visible; }
-.fire .f-outer { fill: var(--flame-outer); }
-.fire .f-inner { fill: var(--flame-inner); }
-.fire .f-core { fill: var(--flame-core); }
-.fire g { transform-origin: 50% 100%; transform-box: fill-box; }
-.fire.lit .g-outer { animation: flicker var(--fd, 2s) ease-in-out var(--fdl, 0s) infinite; }
-.fire.lit .g-inner { animation: flicker calc(var(--fd, 2s) * 0.8) ease-in-out var(--fdl, 0s) infinite reverse; }
-.fire.lit .g-core { animation: flicker calc(var(--fd, 2s) * 0.6) ease-in-out var(--fdl, 0s) infinite; }
-.fire.waiting .f-outer, .fire.waiting .f-inner, .fire.waiting .f-core { fill: currentColor; opacity: 0.28; }
-.fire.waiting .f-inner, .fire.waiting .f-core { opacity: 0; }
-@keyframes flicker {
-  0%, 100% { transform: scaleY(1) skewX(-2deg); }
-  33% { transform: scaleY(1.06) skewX(2deg); }
-  66% { transform: scaleY(0.97) skewX(-1deg); }
+/* ---------- Fire (Figma: Fire component set) ----------
+   Layered masked gradients: glow, red-orange body (tip darker, licks and sways), yellow heart, white-hot base. */
+.fire { --flame-shape: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 20%27%3E%3Cpath d=%27M8%200.5C9.6%203.4%2013.8%206.4%2013.8%2011.6%2013.8%2015.8%2011.2%2019.5%208%2019.5S2.2%2015.8%202.2%2011.6C2.2%208.9%203.6%207%204.8%205.8%204.9%207.9%205.7%209.1%206.7%209.5%206.3%206.2%206.9%203.1%208%200.5Z%27/%3E%3C/svg%3E"); --heart-shape: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 20%27%3E%3Cpath d=%27M8%206.6C9.4%209%2011.6%2010.9%2011.6%2014%2011.6%2016.6%2010%2018.6%208%2018.6S4.4%2016.6%204.4%2014C4.4%2012.3%205.2%2011%206.1%2010.3%206.3%2011.7%206.9%2012.5%207.4%2012.7%207.2%2010.6%207.3%208.4%208%206.6Z%27/%3E%3C/svg%3E");
+  position: relative; display: inline-block; width: 1em; height: 1.25em; flex: none; vertical-align: -0.2em; }
+.fire .fl { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.fire .fl-body, .fire .fl-heart { -webkit-mask: var(--flame-shape) center / contain no-repeat; mask: var(--flame-shape) center / contain no-repeat; }
+.fire.lit .fl-body { background:
+    radial-gradient(120% 70% at 50% 100%, #ffe08a 0%, #ffb22e 28%, rgba(255, 140, 30, 0) 60%),
+    linear-gradient(to top, #ff9a1f 0%, #ff6a13 40%, #e8401a 72%, #b8240f 100%); }
+.fire .fl-heart { -webkit-mask-image: var(--heart-shape); mask-image: var(--heart-shape); inset: 12% 14% 0;
+  background: radial-gradient(90% 75% at 50% 88%, #fffdf2 0%, #fff0b3 30%, #ffd04a 62%, #ffad2e 100%); }
+.fire .fl-base { inset: auto 30% 2% 30%; height: 28%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 245, 0.95), rgba(255, 236, 170, 0.6) 55%, rgba(255, 220, 140, 0)); }
+.fire .fl-glow { inset: 10% -45% -20%; border-radius: 50%; transform-origin: 50% 70%;
+  background: radial-gradient(closest-side, rgba(255, 150, 40, var(--glow, 0.2)), rgba(255, 110, 30, calc(var(--glow, 0.2) * 0.33)) 55%, rgba(255, 90, 20, 0)); }
+/* glow reads as light on dark surfaces, as a smudge on light ones */
+.v3-dark .fire, .wall-hero .fire, .end-night .fire, .join .fire, :root[data-theme="dark"] .fire { --glow: 0.45; }
+.fire.waiting .fl-body { background: currentColor; opacity: 0.28; }
+.fire.lit .fl-body { animation: flame-lick var(--fd, 1.4s) ease-in-out var(--fdl, 0s) infinite; }
+.fire.lit .fl-heart { animation: flame-heart calc(var(--fd, 1.4s) * 0.73) ease-in-out var(--fdl, 0s) infinite; }
+.fire.lit .fl-glow { animation: flame-glow calc(var(--fd, 1.4s) * 1.6) ease-in-out var(--fdl, 0s) infinite; }
+.fire.lit .fl-base { animation: flame-glow calc(var(--fd, 1.4s) * 0.9) ease-in-out var(--fdl, 0s) infinite; }
+@keyframes flame-lick {
+  0%, 100% { transform: scale(1, 1) skewX(-2deg); }
+  18% { transform: scale(0.95, 1.07) skewX(3deg); }
+  37% { transform: scale(1.03, 0.96) skewX(-1deg); }
+  56% { transform: scale(0.97, 1.1) skewX(4deg); }
+  78% { transform: scale(1.02, 0.98) skewX(-3deg); }
 }
+@keyframes flame-heart {
+  0%, 100% { transform: scale(1, 1) skewX(1deg); }
+  30% { transform: scale(0.93, 1.1) skewX(-3deg); }
+  65% { transform: scale(1.04, 0.95) skewX(2deg); }
+}
+@keyframes flame-glow { 0%, 100% { opacity: 0.85; transform: scale(1); } 40% { opacity: 1; transform: scale(1.08); } 70% { opacity: 0.75; transform: scale(0.96); } }
 .fire.lift { animation: lift 420ms var(--ease-out); }
 @keyframes lift { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
 
@@ -238,7 +253,7 @@
 
 /* Reduced motion: no movement, keep gentle fades; fire and live dot hold still */
 @media (prefers-reduced-motion: reduce) {
-  .fire.lit g, .live-dot, .live-dot::after, .meter .fill { animation: none !important; }
+  .fire.lit .fl, .live-dot, .live-dot::after, .meter .fill { animation: none !important; }
   .rise { animation: fade 200ms ease both !important; }
 }
 @keyframes fade { from { opacity: 0; } }
@@ -1134,3 +1149,7 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .jc-alert { animation-name: join-wall-in; }
   .jc-spin { animation-duration: 1.2s; }
 }
+
+/* Header avatar: .hide-phone forces inline-flex, so centre the initials explicitly. */
+.av.hide-phone { justify-content: center; align-items: center; }
+.top-share { white-space: nowrap; }
