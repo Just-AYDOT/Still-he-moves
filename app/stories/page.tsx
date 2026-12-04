@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import EndCard from "@/components/v3/EndCard";
 import FeedPost from "@/components/v3/FeedPost";
+import FirstVisit from "@/components/v3/FirstVisit";
 import KindMenu from "@/components/v3/KindMenu";
 import PrayRail from "@/components/v3/PrayRail";
 import SideNav from "@/components/v3/SideNav";
@@ -11,7 +12,7 @@ import { CATEGORIES } from "@/lib/site";
 export const metadata: Metadata = { title: "Stories", description: "Read first-hand testimonies of healing, provision, marriage, deliverance and salvation." };
 export const revalidate = 120;
 
-export default async function StoriesPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string }> }) {
+export default async function StoriesPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string; welcome?: string }> }) {
   const sp = await searchParams;
   const category = CATEGORIES.find((c) => c === sp.category);
   const q = (sp.q ?? "").slice(0, 80);
@@ -27,6 +28,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="v3">
+      {sp.welcome === "1" && <FirstVisit />}
       <div className="shell">
         <SideNav />
         <div className="feed-col">
