@@ -51,10 +51,7 @@ export default function Nav() {
                 <Link href="/profile" className="av sm press hide-phone" aria-label="Your profile" style={{ textDecoration: "none" }}>{initials(me.name || "?")}</Link>
               </>
             ) : accounts ? (
-              <>
-                <Link href="/join" className="top-signin hide-phone">Sign in</Link>
-                <Link href="/join" className="top-join press">Join</Link>
-              </>
+              <Link href="/join" className="top-signin hide-phone">Sign in</Link>
             ) : null}
             <Link href="/share" className="top-share press hide-phone">Share what God did</Link>
             <PhoneMenu
