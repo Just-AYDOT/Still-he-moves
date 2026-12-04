@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import Fire from "@/components/v3/Fire";
 import GoogleButton from "@/components/v3/GoogleButton";
 import JoinQuotes, { type JoinQuote } from "@/components/v3/JoinQuotes";
+import JoinWall from "@/components/v3/JoinWall";
+import { site } from "@/lib/site";
 import { authEnabled, currentMember } from "@/lib/auth";
 import { isDemo, listStories } from "@/lib/db";
 import { demoStories } from "@/lib/demo";
@@ -32,8 +34,13 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   // Until there are enough real testimonies, fill the panel with the design's sample stories, labelled Sample.
   const quotes = real.length >= 3 ? real : [...real, ...demoStories.filter((d) => d.status === "published").map((d) => toQuote(d, true))].slice(0, 4);
 
+  // The desktop backdrop wants a few more cards than the carousel.
+  const wall = [...quotes, ...demoStories.filter((d) => d.status === "published").map((d) => toQuote(d, true))]
+    .filter((q, i, all) => all.findIndex((o) => o.quote === q.quote) === i).slice(0, 8);
+
   return (
     <div className="join">
+      <JoinWall quotes={wall} />
       <section className="join-panel" aria-label="A testimony from the community">
         <p className="join-kicker">People are telling what God did, today.</p>
         <JoinQuotes quotes={quotes} />
@@ -44,6 +51,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
       </section>
 
       <section className="join-form">
+        <span className="logo-mark join-mark" aria-hidden="true">{site.name[0]}</span>
         <h1>Join or sign in</h1>
         <p className="muted">Reading and praying are free. Posting needs an account.</p>
         {authEnabled() ? (
