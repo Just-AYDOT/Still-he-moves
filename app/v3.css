@@ -1032,3 +1032,61 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 @media (max-width: 999px) { .join-logo.join-logo-top { display: none; } }
 @media (min-width: 1000px) { .join-form:has(.pf) h1 { font-size: 34px; } }
 .fv h2:focus { outline: none; }
+
+/* Small phones (320–374px): the header must fit, so the name shrinks and then hides (the mark stays, labelled). */
+@media (max-width: 374px) {
+  .top-right { gap: 0; }
+  .top-right .icon-btn { width: 40px; height: 40px; }
+  .logo .logo-name { font-size: 19px; }
+}
+@media (max-width: 339px) { .logo .logo-name { display: none; } }
+/* Single-column grids sized their track to the widest child, so on 320–360px phones a long title,
+   the search row or the footer pushed the page wider than the screen. Let the track shrink instead. */
+@media (max-width: 959px) { .feed-col, .foot-in, .page-in, .t-layout > div, .t-layout article, .feed-head, .foot-top, .subscribe, .ab-stones, .ab-cairn, article.req { grid-template-columns: minmax(0, 1fr); } }
+.t-author > * { min-width: 0; } .t-author .who .top { flex-wrap: wrap; }
+.feed-search input { min-width: 0; }
+@media (max-width: 359px) { .post-line .sample-tag { display: none; } }
+@media (max-width: 999px) { .join-flames { grid-template-columns: repeat(18, minmax(0, 1fr)); } }
+/* Cairn stones scale with the card instead of fixed widths, so the bottom stone never sticks out on small phones. */
+.ab-stone.s0 { width: min(150px, 56%); } .ab-stone.s1 { width: min(210px, 78%); } .ab-stone.s2 { width: min(270px, 100%); }
+.req-head { flex-wrap: wrap; row-gap: 2px; }
+@media (max-width: 359px) { .tab { font-size: 10px; white-space: nowrap; letter-spacing: -0.01em; } }
+
+/* ---------- Design pass (2026-12-04): less "template", more ours ----------
+   1. Hairlines, not shadows (pewbeam rule): cards keep a border, lose the soft drop shadow.
+      Only things that float (sheets, dialogs, the join card) keep a shadow.
+   2. Flat, edge-to-edge moments on phones: feed posts and the testimony run to the screen edge like a timeline.
+   3. One warm accent, the ember of the flames, used only where something was just prayed / lit.
+   4. Sample labels go quiet. */
+:root { --ember: #e8692c; --ember-soft: #fce9df; --ember-text: #b4471a; }
+:root[data-theme="dark"] { --ember-soft: #3a2218; --ember-text: #ffb08a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ember-soft: #3a2218; --ember-text: #ffb08a; } }
+.v3-card { box-shadow: none; }
+
+@media (max-width: 699px) {
+  .feed-col { gap: 8px; }
+  .feed-col > .post, .feed-col .post.v3-card { margin-inline: -12px; border-radius: 0; border-inline: 0; }
+  .t-layout { padding-top: 0; }
+  .t-layout article.v3-card { margin-inline: -20px; border: 0; border-radius: 0; background: transparent; }
+  .t-layout article.v3-card .t-photo { border-radius: 0; }
+  .t-back { padding-top: 16px; }
+}
+
+/* Ember: the one warm moment. */
+.pray-btn[aria-pressed="true"] { background: var(--ember-soft); color: var(--ember-text); }
+.fv-lit { color: var(--ember-text); }
+.live-item.is-new { background: var(--ember-soft); }
+
+/* Sample: an honest whisper, not a yellow badge. */
+.sample-tag { background: none; color: var(--muted); border: 1px solid var(--stone); font-size: 10px; padding: 1px 6px; }
+
+/* Join vs Sign in: two clearly separate modes of the same card (segmented control). */
+.join-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--paper-deep); }
+.join-tabs a { display: grid; place-items: center; min-height: 40px; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 15px; transition: background-color 160ms ease, color 160ms ease; }
+.join-tabs a[aria-current="page"] { background: var(--white); color: var(--ink); box-shadow: 0 1px 2px rgba(14, 27, 61, 0.12); }
+.join-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; text-align: left; }
+.join-steps li { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.join-steps li span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; font-size: 13px; }
+.join-switch { text-align: center; }
+.top-joinlink { color: var(--accent-text); }
+@media (max-width: 999px) { .join-tabs { margin-bottom: 4px; } }
