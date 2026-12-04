@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { signInWithGoogle } from "@/lib/firebaseClient";
 
 export default function GoogleButton({ next }: { next: string }) {
   const [busy, setBusy] = useState(false);
@@ -9,6 +8,8 @@ export default function GoogleButton({ next }: { next: string }) {
     setBusy(true);
     setErr("");
     try {
+      // Loaded on tap, so the Firebase browser SDK never runs during server rendering or slows the first paint.
+      const { signInWithGoogle } = await import("@/lib/firebaseClient");
       const { hasProfile } = await signInWithGoogle();
       window.location.href = hasProfile ? next : `/join/profile?next=${encodeURIComponent(next)}`;
     } catch (e) {
