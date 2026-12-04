@@ -349,7 +349,6 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .side-trust-h { display: flex; gap: 6px; align-items: center; color: var(--ink); font-weight: 700; font-size: 14px; }
 .side-trust-h svg { width: 16px; height: 16px; color: var(--leaf); }
 .side-trust a { color: var(--accent-text); font-weight: 600; text-decoration: none; }
-.caught-up { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 32px 24px; }
 .feed-rail .subscribe-row { border-bottom-color: var(--stone); }
 .feed-rail .subscribe-row input { font-size: 16px; }
 .feed-rail .subscribe-row button { font-size: 15px; }
@@ -625,3 +624,93 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .never-ic svg { width: 22px; height: 22px; }
 .never-ic .slash { stroke: var(--danger); stroke-width: 2; }
 .promise-never { padding: 20px; }
+
+/* Join screen: rotating testimony */
+.join-quotes { display: grid; max-width: 520px; gap: 14px; }
+.join-quotes .join-quote { grid-area: 1 / 1; opacity: 0; transform: translateY(6px); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); pointer-events: none; }
+.join-quotes .join-quote[data-on="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.join-sample { margin-left: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(255, 255, 255, 0.14); color: #fff; padding: 2px 8px; border-radius: 999px; }
+.join-dots { display: flex; gap: 6px; }
+.join-dots span { width: 6px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.3); transition: width 300ms var(--ease-out), background-color 300ms ease; }
+.join-dots span[data-on="true"] { width: 18px; background: #fff; }
+/* Phone header: Join lives in the tab bar, so the top bar doesn't overflow */
+@media (max-width: 899px) { .top-join { display: none; } }
+
+/* ---------- End card: end of a feed, empty states, 404 (components/v3/EndCard.tsx) ---------- */
+.end-card { position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; padding: 28px 22px 26px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+@media (min-width: 700px) { .end-card { padding: 36px 32px 32px; } }
+.end-title { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 4.4vw, 36px); line-height: 1.05; letter-spacing: -0.01em; max-width: 18ch; text-wrap: balance; }
+.end-text { font-size: 16px; line-height: 24px; max-width: 40ch; text-wrap: pretty; }
+.end-actions { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: center; margin-top: 8px; }
+.end-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 15px; }
+.end-link { font-weight: 600; font-size: 15px; text-underline-offset: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+.end-art { position: relative; margin-bottom: 6px; }
+
+/* night: navy with an ember glow rising from the bottom */
+.end-night { background: var(--navy); color: #fff; }
+.end-night::before { content: ""; position: absolute; inset: auto -10% -40% -10%; height: 90%; background: radial-gradient(closest-side, rgba(255, 122, 26, 0.28), transparent 75%); z-index: -1; pointer-events: none; }
+.end-night .end-title { color: #fff; }
+.end-night .end-text, .end-night .end-waiting { color: #dce7f5; }
+.end-night .end-btn { background: #fff; color: #0e1b3d; }
+.end-night .end-link { color: #fff; }
+:root[data-theme="dark"] .end-night { border: 1px solid var(--stone); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .end-night { border: 1px solid var(--stone); } }
+@media (hover: hover) and (pointer: fine) { .end-night .end-btn:hover { background: #eef3fa; } }
+
+/* paper: soft tinted card with a dashed inner line, like a page left for the next story */
+.end-paper { background: var(--paper-deep); color: var(--ink); }
+.end-paper::after { content: ""; position: absolute; inset: 8px; border: 1.5px dashed var(--stone); border-radius: 18px; pointer-events: none; }
+.end-paper .end-text { color: var(--muted); }
+.end-paper .end-btn { background: var(--navy); color: #fff; }
+.end-paper .end-link { color: var(--accent-text); }
+.end-paper > * { position: relative; z-index: 1; }
+:root[data-theme="dark"] .end-paper .end-btn { background: #fff; color: #0e1b3d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .end-paper .end-btn { background: #fff; color: #0e1b3d; } }
+
+/* waiting faces */
+.end-waiting { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; margin-top: 2px; }
+.end-faces { display: flex; }
+.end-face { width: 28px; height: 28px; border-radius: 50%; background: #dce7f5; color: #0e1b3d; font-size: 11px; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--navy); }
+.end-face + .end-face { margin-left: -8px; }
+
+/* flame arc + check seal */
+.end-arc { width: 240px; height: 104px; }
+.end-arc-f { position: absolute; left: 50%; top: 0; font-size: 22px; transform: translate(calc(-50% + var(--x)), var(--y)); }
+.end-arc-f .fire { filter: drop-shadow(0 0 6px rgba(255, 140, 40, 0.55)); }
+.end-seal { position: absolute; left: 50%; bottom: 0; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.28); display: grid; place-items: center; }
+.end-seal svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 0; }
+
+/* stones + flame */
+.end-stones { width: 120px; height: 92px; }
+.end-stone-svg { position: absolute; inset: auto 0 0 0; width: 120px; height: 80px; }
+.end-stone-svg .s-shadow { fill: rgba(14, 27, 61, 0.08); }
+.end-stone-svg .s1 { fill: #b9c6d8; } .end-stone-svg .s2 { fill: #cfd8e5; } .end-stone-svg .s3 { fill: #e2e8f1; }
+:root[data-theme="dark"] .end-stone-svg .s1 { fill: #3a4866; } :root[data-theme="dark"] .end-stone-svg .s2 { fill: #4a5a7c; } :root[data-theme="dark"] .end-stone-svg .s3 { fill: #5d6e92; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .end-stone-svg .s1 { fill: #3a4866; } :root:not([data-theme="light"]) .end-stone-svg .s2 { fill: #4a5a7c; } :root:not([data-theme="light"]) .end-stone-svg .s3 { fill: #5d6e92; } }
+.end-stone-fire { position: absolute; left: 50%; top: 0; font-size: 26px; transform: translateX(-50%); filter: drop-shadow(0 0 8px rgba(255, 140, 40, 0.45)); }
+
+/* bell */
+.end-bell { width: 72px; height: 72px; border-radius: 50%; background: var(--accent-soft); display: grid; place-items: center; }
+.end-bell svg { width: 32px; height: 32px; fill: none; stroke: var(--accent-text); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.end-bell-fire { position: absolute; right: -2px; top: -4px; font-size: 18px; }
+
+/* Motion: as the card scrolls into view, flames light one by one and the check draws. Stones float gently. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .end-arc-f { animation: end-light linear both; animation-timeline: view(); animation-range: entry calc(var(--k) * 6% + 10%) entry calc(var(--k) * 6% + 40%); }
+    .end-seal svg { animation: end-draw linear both; animation-timeline: view(); animation-range: entry 45% entry 90%; }
+  }
+}
+@keyframes end-light { from { opacity: 0; translate: 0 10px; scale: 0.6; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes end-draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .end-stone-fire { animation: end-float 4s ease-in-out infinite; }
+  .end-bell svg { animation: end-ring 5s var(--ease-out) infinite; transform-origin: 50% 10%; }
+}
+@keyframes end-float { 50% { translate: 0 -3px; } }
+@keyframes end-ring { 0%, 84%, 100% { rotate: 0deg; } 88% { rotate: 12deg; } 92% { rotate: -9deg; } 96% { rotate: 4deg; } }
+.join { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1000px) { .join { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.join-quotes { grid-template-columns: minmax(0, 1fr); }
+.join-panel, .join-form { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 520px) { .end-waiting { flex-direction: column; gap: 6px; } }

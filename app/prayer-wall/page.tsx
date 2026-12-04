@@ -6,6 +6,7 @@ import WallCompose from "@/components/v3/WallCompose";
 import SideNav from "@/components/v3/SideNav";
 import { ago } from "@/components/v3/bits";
 import { isDemo, listPrayers, prayActivity } from "@/lib/db";
+import EndCard from "@/components/v3/EndCard";
 
 export const metadata: Metadata = { title: "Prayer wall", description: "Post what you are trusting God for, and pray for others. Nobody prays alone here." };
 export const revalidate = 60;
@@ -66,7 +67,9 @@ export default async function PrayerWallPage({ searchParams }: { searchParams: P
             ))}
           </nav>
 
-          {shown.length === 0 && <p className="v3-card muted" style={{ padding: 24 }}>{tab === "answered" ? "No answered prayers yet. They will show here when people tell us." : "No requests yet. Be the first to post one."}</p>}
+          {shown.length === 0 && (tab === "answered"
+            ? <EndCard title="No answered prayers yet" text="They show here when someone marks theirs answered." secondary={{ href: "/prayer-wall", label: "See open requests" }} />
+            : <EndCard tone="night" title="The wall is quiet" text="Be the first to post a request. Our team reads it before it goes up." primary={{ href: "#post", label: "Post a prayer request" }} />)}
           {shown.map((p, i) => <WallCard key={p.id} prayer={p} max={max} demo={demo} i={i} />)}
         </div>
 

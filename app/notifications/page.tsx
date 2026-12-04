@@ -5,6 +5,7 @@ import Fire from "@/components/v3/Fire";
 import { ago } from "@/components/v3/bits";
 import { currentMember } from "@/lib/auth";
 import { notesFor } from "@/lib/db";
+import EndCard from "@/components/v3/EndCard";
 
 export const metadata: Metadata = { title: "Notifications", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -20,10 +21,7 @@ export default async function Notifications() {
       <div className="wrap" style={{ maxWidth: 640, paddingBlock: "32px 80px", display: "grid", gap: 12 }}>
         <h1 className="t-title" style={{ fontSize: 38 }}>Notifications</h1>
         {notes.length === 0 && (
-          <div className="v3-card" style={{ padding: 24, display: "grid", gap: 8 }}>
-            <p className="h-s">Nothing yet</p>
-            <p className="muted">When someone prays for your request, or your testimony goes live, you will see it here.</p>
-          </div>
+          <EndCard art="bell" title="Nothing yet" text="When someone prays for your request, or your testimony goes live, it shows here." primary={{ href: "/prayer-wall", label: "Pray for someone" }} />
         )}
         {notes.map((n, i) => (
           <Link key={i} href={n.href} className={`v3-card note rise note-${n.kind}`} style={{ ["--i" as string]: Math.min(i, 6) }}>
