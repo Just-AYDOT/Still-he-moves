@@ -625,3 +625,14 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .never-ic svg { width: 22px; height: 22px; }
 .never-ic .slash { stroke: var(--danger); stroke-width: 2; }
 .promise-never { padding: 20px; }
+
+/* Join screen: rotating testimony */
+.join-quotes { display: grid; max-width: 520px; gap: 14px; }
+.join-quotes .join-quote { grid-area: 1 / 1; opacity: 0; transform: translateY(6px); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); pointer-events: none; }
+.join-quotes .join-quote[data-on="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.join-sample { margin-left: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(255, 255, 255, 0.14); color: #fff; padding: 2px 8px; border-radius: 999px; }
+.join-dots { display: flex; gap: 6px; }
+.join-dots span { width: 6px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.3); transition: width 300ms var(--ease-out), background-color 300ms ease; }
+.join-dots span[data-on="true"] { width: 18px; background: #fff; }
+/* Phone header: Join lives in the tab bar, so the top bar doesn't overflow */
+@media (max-width: 899px) { .top-join { display: none; } }
