@@ -926,10 +926,11 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .foot { margin-top: 0; }
 
 /* ---------- Phones: less to read ---------- */
+/* Every size: feed cards are photo + title, no excerpt; the wall hero has no sub-line; privacy cards are icon + title */
+.post .post-body { display: none; }
+.wall-hero p.sub { display: none; }
+.pv-short { display: none; }
 @media (max-width: 699px) {
-  .post .post-body { display: none; }           /* feed cards: photo, title, who, actions */
-  .feed-rail { display: none; }                 /* rail repeats the prayer wall and footer */
-  .wall-hero p.sub { display: none; }
-  .pv-short { display: none; }                  /* privacy: icon + title; tap for the wording */
+  .feed-rail { display: none; }                 /* on phones the rail repeats the prayer wall tab and footer */
   .join-form .safe-list li { font-size: 14px; }
 }
