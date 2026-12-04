@@ -601,3 +601,27 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 /* Welcome card, shorter */
 .welcome-actions { align-items: center; gap: 16px; }
 .w-link { color: #dce7f5; font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* How we check, lighter: swipe the four steps on phones, icon tiles for what we never publish */
+.page-head .sample-tag { vertical-align: 2px; }
+.j-steps { display: none; }
+@media (max-width: 899px) {
+  .j-rail { display: grid; gap: 16px; margin-inline: -16px; }
+  .j-steps { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; padding-inline: 16px; }
+  .j-steps::before, .j-fill { content: ""; position: absolute; top: 21px; left: calc(16px + 12.5% - 0px); right: calc(16px + 12.5%); height: 2px; background: var(--stone); }
+  .j-fill { background: var(--accent); transform-origin: left; transition: transform 300ms var(--ease-out); }
+  .j-steps button { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; border: 0; background: none; padding: 0; min-height: 64px; cursor: pointer; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; }
+  .j-steps .dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--stone); color: var(--muted); transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+  .j-steps button.on .dot { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .j-steps button[aria-current="step"] { color: var(--ink); }
+  .journey { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px 8px; scroll-padding-inline: 16px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .journey::-webkit-scrollbar { display: none; }
+  .journey li { flex: 0 0 86%; scroll-snap-align: start; }
+  .journey .j-n { display: none; }
+}
+.never-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px !important; }
+.never-grid li { flex-direction: column; gap: 10px !important; background: var(--paper); border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 600; line-height: 20px; }
+.never-ic { width: 40px; height: 40px; border-radius: 50%; background: var(--surface); border: 1px solid var(--stone); display: grid; place-items: center; color: var(--ink); }
+.never-ic svg { width: 22px; height: 22px; }
+.never-ic .slash { stroke: var(--danger); stroke-width: 2; }
+.promise-never { padding: 20px; }
