@@ -44,7 +44,6 @@ export default function Footer() {
 
         <div className="foot-legal">
           <span>© {new Date().getFullYear()} {site.name}. Free to read, free to share.</span>
-          <span>Made in Lagos</span>
         </div>
       </div>
 
