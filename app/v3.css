@@ -924,3 +924,12 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .ab-contact { padding: 28px 22px; }
 @media (min-width: 900px) { .ab-contact { padding: 36px 40px; grid-template-columns: 1fr auto; align-items: center; column-gap: 32px; } .ab-contact h2, .ab-contact p { grid-column: 1; } .ab-contact-actions { grid-column: 2; grid-row: 1 / span 3; margin: 0; } }
 .foot { margin-top: 0; }
+
+/* ---------- Phones: less to read ---------- */
+@media (max-width: 699px) {
+  .post .post-body { display: none; }           /* feed cards: photo, title, who, actions */
+  .feed-rail { display: none; }                 /* rail repeats the prayer wall and footer */
+  .wall-hero p.sub { display: none; }
+  .pv-short { display: none; }                  /* privacy: icon + title; tap for the wording */
+  .join-form .safe-list li { font-size: 14px; }
+}

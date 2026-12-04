@@ -91,15 +91,15 @@ export default async function StoryPage({ params }: Props) {
             </div>
           </article>
           <div className="join-nudge">
-            <p>Still waiting for your own answer?<span>Post a prayer request. Others will pray with you.</span></p>
-            <Link href="/prayer-wall#post" className="btn btn-light btn-sm no-arrow">Post a prayer request</Link>
+            <p>Still waiting for your answer?</p>
+            <Link href="/prayer-wall#post" className="btn btn-light btn-sm no-arrow">Ask for prayer</Link>
           </div>
         </div>
 
         <aside className="t-rail" style={{ display: "grid", gap: 16 }}>
           <section className="v3-card share-card" aria-labelledby="share-img">
             <h2 id="share-img">Share as an image</h2>
-            <p className="body-s muted">Sized for WhatsApp Status. Names that were hidden stay hidden.</p>
+            <p className="body-s muted">For WhatsApp Status.</p>
             <div className="share-preview">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={`/stories/${story.slug}/image`} alt={`Share image for “${story.title}”`} loading="lazy" width={220} height={391} />
@@ -120,10 +120,9 @@ export default async function StoryPage({ params }: Props) {
             </section>
           )}
           <section className="v3-card share-card">
-            <h2>How we checked this story</h2>
-            <p className="body-s muted">A member of our team spoke with the storyteller and confirmed the details before publishing. Names are hidden on request.</p>
-            <Link href="/how-we-check" className="post-more">Read how we check →</Link>
-            <p className="body-s muted">Something wrong with this story? <Link href={`/report?story=${story.slug}`} className="link-plain">Report it</Link></p>
+            <h2>Checked with the storyteller</h2>
+            <Link href="/how-we-check" className="post-more">How we check →</Link>
+            <Link href={`/report?story=${story.slug}`} className="link-plain body-s">Report this story</Link>
           </section>
         </aside>
       </div>

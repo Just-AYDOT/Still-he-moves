@@ -38,7 +38,7 @@ export default async function PrayerWallPage({ searchParams }: { searchParams: P
             <div className="wall-hero-top">
               <div>
                 <h1 id="wall-title">Prayer wall</h1>
-                <p className="sub">Post what you need. Every time someone prays, your flame grows and you get a note.</p>
+                <p className="sub">Every prayer lights a flame.</p>
               </div>
             </div>
             <LiveWall initial={activity} demo={demo} />

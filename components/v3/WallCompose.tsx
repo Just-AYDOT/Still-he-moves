@@ -27,8 +27,8 @@ export default function WallCompose({ demo }: { demo: boolean }) {
   if (me.loaded && me.enabled && !me.signedIn)
     return (
       <div id="post" className="v3-card compose" style={{ scrollMarginTop: 120 }}>
-        <p className="h-s">Join to post a prayer request</p>
-        <p className="muted">You can pray for anyone without an account. Posting needs one, so we can keep the wall safe and tell you when people pray.</p>
+        <p className="h-s">Ask for prayer</p>
+        <p className="muted">Praying is free. Posting needs an account.</p>
         <div><Link href="/join?next=/prayer-wall%23post" className="btn btn-secondary btn-sm no-arrow g-btn"><GoogleG /> Join with Google</Link></div>
       </div>
     );
@@ -37,26 +37,26 @@ export default function WallCompose({ demo }: { demo: boolean }) {
     return (
       <div className="v3-card compose" role="status">
         <p className="h-s">Thank you. We are praying with you.</p>
-        <p className="muted">Our team reads every request before it appears on the wall, usually within a day.{demo && " (Preview mode: nothing was saved.)"}</p>
+        <p className="muted">We read it first. It goes up within a day.{demo && " (Preview mode: nothing was saved.)"}</p>
       </div>
     );
 
   return (
     <form id="post" className="v3-card compose" onSubmit={onSubmit} style={{ scrollMarginTop: 120 }}>
       <label htmlFor="pr-body" className="sr-only">What should we pray with you about?</label>
-      <textarea id="pr-body" name="body" maxLength={600} required placeholder="What should we pray with you about?" />
+      <textarea id="pr-body" name="body" maxLength={600} required placeholder="What should we pray for?" />
       <div className="row">
         <label htmlFor="pr-name" className="sr-only">Name to show (optional)</label>
-        <input id="pr-name" name="name" maxLength={40} placeholder={me.name ? `Show as ${me.name}, or type “Anonymous”` : "Name to show, or leave blank"} />
+        <input id="pr-name" name="name" maxLength={40} placeholder={me.name ? `Show as ${me.name}` : "Your name (optional)"} />
         <label htmlFor="pr-city" className="sr-only">City (optional)</label>
         <input id="pr-city" name="city" maxLength={60} placeholder="City (optional)" />
       </div>
       <label htmlFor="pr-contact" className="sr-only">Phone or email (optional, never shown)</label>
-      <input id="pr-contact" name="contact" maxLength={80} placeholder="Phone or email, never shown (so we can follow up)" style={{ borderRadius: 999 }} />
+      <input id="pr-contact" name="contact" maxLength={80} placeholder="Phone or email (private)" style={{ borderRadius: 999 }} />
       <input name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       {err && <p className="field-error" role="alert">{err}</p>}
       <div className="row" style={{ justifyContent: "space-between" }}>
-        <p className="body-s muted" style={{ flex: "1 1 220px" }}>No phone numbers, addresses or other people’s full names in the request, please.</p>
+        <p className="body-s muted" style={{ flex: "1 1 220px" }}>No phone numbers or full names, please.</p>
         <button className="btn btn-secondary btn-sm no-arrow" disabled={state === "sending"}>{state === "sending" ? "Posting…" : "Post"}</button>
       </div>
     </form>
