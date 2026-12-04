@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, PARTS, type Category, type PartKey } from "@/lib/site";
 import { Checked, initials } from "./v3/bits";
 import { useMember } from "./v3/useMember";
+import WaitStrip from "./v3/WaitStrip";
+import { waitedLabel } from "@/lib/waited";
 
 // v3 write sheet (Figma: Write sheet 150:1152). One page: title, four parts as an accordion, kind, name, contact.
 type Draft = {
@@ -15,13 +17,15 @@ type Draft = {
   turning: string;
   now: string;
   title: string;
+  prayed_since: string;
+  answered_on: string;
   anonymous: boolean;
   name: string;
   contact: string;
   consent: boolean;
 };
 
-const EMPTY: Draft = { category: "", city: "", language: "English", struggle: "", prayer: "", turning: "", now: "", title: "", anonymous: true, name: "", contact: "", consent: false };
+const EMPTY: Draft = { category: "", city: "", language: "English", struggle: "", prayer: "", turning: "", now: "", title: "", prayed_since: "", answered_on: "", anonymous: true, name: "", contact: "", consent: false };
 const KEY = "testimony-draft-v1";
 const LANGS = ["English", "Yorùbá", "Igbo", "Hausa", "Pidgin", "Other"];
 const ASK: Record<PartKey, string> = {
@@ -80,6 +84,9 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
     });
   };
 
+  const today = new Date().toISOString().slice(0, 10);
+  const waited = waitedLabel(d.prayed_since, d.answered_on);
+
   const autoTitle = useMemo(() => {
     const src = d.turning || d.struggle;
     const first = src.split(/(?<=[.!?])\s/)[0] ?? "";
@@ -98,6 +105,7 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
     if ((d.title || autoTitle).trim().length < 3) e.title = "Give your testimony a short title.";
     if (!d.anonymous && !d.name.trim()) e.name = "Add the name you want shown, or choose Anonymous.";
     if (!d.contact.trim()) e.contact = "We need a phone number or email to check details with you. It is never shown.";
+    if (d.prayed_since && d.answered_on && d.answered_on.slice(0, 7) < d.prayed_since) e.dates = "The answer date is before you started praying. Please check both dates.";
     if (!d.consent) e.consent = "Please confirm before you send.";
     setErrors(e);
     const firstPart = PARTS.find((p) => e[p.key]);
@@ -187,6 +195,22 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
             <input id="title" className="title-input" value={d.title} onChange={(e) => set("title", e.target.value)} placeholder={autoTitle || "Give it a title, e.g. It held the exact rent"} maxLength={120} aria-invalid={!!errors.title} />
             {errors.title && <p className="field-error">{errors.title}</p>}
           </div>
+
+          <div className="date-row" id="f-dates">
+            <div className="field">
+              <label htmlFor="since">Started praying <span className="opt">(optional)</span></label>
+              <input id="since" type="month" className="soft-input" value={d.prayed_since} max={today.slice(0, 7)} onChange={(e) => set("prayed_since", e.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="answered">Answered <span className="opt">(optional)</span></label>
+              <input id="answered" type="date" className="soft-input" value={d.answered_on} max={today} min={d.prayed_since ? `${d.prayed_since}-01` : undefined} onChange={(e) => set("answered_on", e.target.value)} />
+            </div>
+          </div>
+          {waited ? (
+            <p className="waited-preview" aria-live="polite">Your post will show “{waited}”</p>
+          ) : errors.dates ? (
+            <p className="field-error">{errors.dates}</p>
+          ) : null}
 
           <div className="parts">
             {PARTS.map((p, i) => (
@@ -286,6 +310,7 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
                   <span className="meta">· {[d.city, "now", d.category].filter(Boolean).join(" · ")}</span>
                 </div>
                 <p className="post-title">{d.title.trim() || autoTitle || "Your title"}</p>
+                <WaitStrip since={d.prayed_since} answered={d.answered_on} />
                 <p className="post-body">{(d.turning || d.struggle || "Your words will show here.").trim()}</p>
               </div>
             </article>

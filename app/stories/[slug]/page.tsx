@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import WaitStrip from "@/components/v3/WaitStrip";
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
@@ -74,6 +75,7 @@ export default async function StoryPage({ params }: Props) {
             <ViewTransition name={`title-${story.slug}`} share="morph" default="none">
               <h1 className="t-title">{story.title}</h1>
             </ViewTransition>
+            <WaitStrip since={story.prayed_since} answered={story.answered_on} big />
             {PARTS.map((p) =>
               story[p.key] ? (
                 <section key={p.key} className="t-part">

@@ -1,6 +1,7 @@
 import { authEnabled, currentMember } from "@/lib/auth";
 import { createStory } from "@/lib/db";
 import { clean, json, tooMany } from "@/lib/guard";
+import { cleanDate } from "@/lib/waited";
 import { CATEGORIES, PAPERS, type Category, type Paper } from "@/lib/site";
 
 export async function POST(req: Request) {
@@ -16,6 +17,9 @@ export async function POST(req: Request) {
   const parts = { struggle: clean(b.struggle, 4000), prayer: clean(b.prayer, 4000), turning: clean(b.turning, 4000), now: clean(b.now, 4000) };
   const title = clean(b.title, 140);
   const contact = clean(b.contact, 80);
+  const prayed_since = cleanDate(b.prayed_since, "month");
+  let answered_on = cleanDate(b.answered_on, "day");
+  if (prayed_since && answered_on && answered_on.slice(0, 7) < prayed_since) answered_on = null;
   const anonymous = b.anonymous !== false;
   const name = anonymous ? "Anonymous" : clean(b.name, 40) || me?.name || "Anonymous";
 
@@ -26,7 +30,7 @@ export async function POST(req: Request) {
   if (b.consent !== true) return json({ error: "Please confirm the consent box." }, 400);
 
   try {
-    const r = await createStory({ title, category, city: clean(b.city, 60), paper, author_name: name, language: clean(b.language, 20) || "English", ...parts, contact, consent: true, uid: me?.uid ?? null });
+    const r = await createStory({ title, category, city: clean(b.city, 60), paper, author_name: name, language: clean(b.language, 20) || "English", ...parts, prayed_since, answered_on, contact, consent: true, uid: me?.uid ?? null });
     return json(r);
   } catch (e) {
     console.error("createStory", e);

@@ -3,8 +3,8 @@
 // deleted in one step with "Remove all samples".
 import { demoStories } from "./demo";
 
-export const sampleStories = demoStories.map(({ title, category, city, paper, author_name, language, struggle, prayer, turning, now, pull_quote, amen_count }) => ({
-  title, category, city, paper, author_name, language, struggle, prayer, turning, now, pull_quote, amen_count,
+export const sampleStories = demoStories.map(({ title, category, city, paper, author_name, language, struggle, prayer, turning, now, pull_quote, amen_count, prayed_since, answered_on }) => ({
+  title, category, city, paper, author_name, language, struggle, prayer, turning, now, pull_quote, amen_count, prayed_since: prayed_since ?? null, answered_on: answered_on ?? null,
 }));
 
 export const samplePrayers = [

@@ -20,6 +20,8 @@ export type Story = {
   status: StoryStatus;
   created_at: string;
   published_at: string | null;
+  prayed_since?: string | null; // YYYY-MM, when they started praying
+  answered_on?: string | null; // YYYY-MM or YYYY-MM-DD, when the answer came
   sample?: boolean; // test entry loaded from /admin; shown with a "Sample" tag
 };
 
