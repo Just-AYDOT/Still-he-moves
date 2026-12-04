@@ -1,6 +1,6 @@
 import Link from "next/link";
 import SubscribeForm from "@/components/SubscribeForm";
-import { ButtonLink, StoneStack } from "@/components/ui";
+import EndCard from "@/components/v3/EndCard";
 import FeedPost from "@/components/v3/FeedPost";
 import Glide from "@/components/v3/Glide";
 import PrayRail from "@/components/v3/PrayRail";
@@ -46,11 +46,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
             ))}
 
           {(tab === "for-you" ? stories.length : answered.length) > 0 && (
-            <div className="v3-card caught-up">
-              <p className="h-s">You are all caught up</p>
-              <p className="muted">Spend a minute praying for someone who is still waiting.</p>
-              <ButtonLink href="/prayer-wall" kind="secondary" arrow={false} small>Go to the prayer wall</ButtonLink>
-            </div>
+            <EndCard
+              tone="night"
+              title="You’re all caught up"
+              text="Spend a minute praying for someone who is still waiting."
+              waiting={prayers.filter((p) => p.status === "published").map((p) => p.name)}
+              primary={{ href: "/prayer-wall", label: "Pray for them" }}
+              secondary={{ href: "/share", label: "Share what God did" }}
+            />
           )}
         </div>
         <aside className="feed-rail">
@@ -74,10 +77,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
 
 function Empty({ text }: { text: string }) {
   return (
-    <div className="v3-card caught-up">
-      <StoneStack size={56} />
-      <p className="h-s">{text}</p>
-      <ButtonLink href="/share" small>Share what God did</ButtonLink>
-    </div>
+    <EndCard title="Nothing here yet" text={text} primary={{ href: "/share", label: "Share what God did" }} />
   );
 }

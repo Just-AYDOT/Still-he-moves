@@ -5,6 +5,7 @@ import SignOutButton from "@/components/v3/SignOutButton";
 import { initials } from "@/components/v3/bits";
 import { currentMember } from "@/lib/auth";
 import { myPrayers, myStories } from "@/lib/db";
+import EndCard from "@/components/v3/EndCard";
 
 export const metadata: Metadata = { title: "Your profile", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -41,11 +42,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         </nav>
 
         {tab === "testimonies" && (stories.length === 0 ? (
-          <div className="v3-card" style={{ padding: 24, display: "grid", gap: 10 }}>
-            <p className="h-s">No testimonies yet</p>
-            <p className="muted">When you share one, you can follow it here from “Sent in” to “On the feed”.</p>
-            <div><Link href="/share" className="btn btn-primary btn-sm no-arrow">Share your testimony</Link></div>
-          </div>
+          <EndCard title="No testimonies yet" text="Share one and follow it here from “Sent in” to “On the feed”." primary={{ href: "/share", label: "Share your testimony" }} />
         ) : stories.map((s) => (
           <article key={s.id} className="v3-card" style={{ padding: 20, display: "grid", gap: 14 }}>
             <p className="body-s muted">{s.status === "published" ? "Live" : s.status === "pending" ? "In review" : s.status === "withdrawn" ? "Withdrawn" : "Not published"} · {new Date(s.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</p>
@@ -60,11 +57,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         )))}
 
         {tab === "prayers" && (prayers.length === 0 ? (
-          <div className="v3-card" style={{ padding: 24, display: "grid", gap: 10 }}>
-            <p className="h-s">No prayer requests yet</p>
-            <p className="muted">Post one and people will pray with you. You will see each prayer in your notifications.</p>
-            <div><Link href="/prayer-wall#post" className="btn btn-primary btn-sm no-arrow">Post a prayer request</Link></div>
-          </div>
+          <EndCard art="flames" tone="night" title="No prayer requests yet" text="Post one and people will pray with you. Each prayer shows in your notifications." primary={{ href: "/prayer-wall#post", label: "Post a prayer request" }} />
         ) : prayers.map((p) => (
           <article key={p.id} className="v3-card req">
             <p className="body-s muted">{p.status === "pending" ? "Waiting for review" : p.status === "answered" ? "Answered" : p.status === "hidden" ? "Hidden by our team" : "On the wall"}</p>

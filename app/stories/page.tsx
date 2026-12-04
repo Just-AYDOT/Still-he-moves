@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EndCard from "@/components/v3/EndCard";
 import FeedPost from "@/components/v3/FeedPost";
 import KindMenu from "@/components/v3/KindMenu";
 import PrayRail from "@/components/v3/PrayRail";
 import SideNav from "@/components/v3/SideNav";
-import { ButtonLink, StoneStack } from "@/components/ui";
 import { categoryCounts, isDemo, listPrayers, listStories } from "@/lib/db";
 import { CATEGORIES } from "@/lib/site";
 
@@ -49,23 +49,23 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
           {stories.length ? (
             stories.map((s, i) => <FeedPost key={s.id} story={s} demo={demo} i={i} />)
           ) : (
-            <div className="v3-card" style={{ textAlign: "center", display: "grid", gap: 14, justifyItems: "center", padding: 40 }}>
-              <StoneStack size={56} />
-              <p className="h-s">{q ? `No testimonies match “${q}” yet.` : "No testimonies here yet."}</p>
-              <p className="muted">Try another word or kind, or be the first to share one.</p>
-              <div className="btn-row" style={{ justifyContent: "center" }}>
-                {(q || category) && <ButtonLink href="/stories" kind="outline" arrow={false} small>Clear search</ButtonLink>}
-                <ButtonLink href="/share" small>Share your testimony</ButtonLink>
-              </div>
-            </div>
+            <EndCard
+              title={q ? `No testimonies match “${q}” yet` : "No testimonies here yet"}
+              text="Try another word or kind, or be the first to share one."
+              primary={{ href: "/share", label: "Share your testimony" }}
+              secondary={q || category ? { href: "/stories", label: "Clear search" } : undefined}
+            />
           )}
 
           {stories.length > 0 && (
-            <div className="v3-card caught-up">
-              <p className="h-s">You are all caught up</p>
-              <p className="muted">Spend a minute praying for someone who is still waiting.</p>
-              <ButtonLink href="/prayer-wall" kind="secondary" arrow={false} small>Go to the prayer wall</ButtonLink>
-            </div>
+            <EndCard
+              tone="night"
+              title="You’re all caught up"
+              text="Spend a minute praying for someone who is still waiting."
+              waiting={prayers.filter((p) => p.status === "published").map((p) => p.name)}
+              primary={{ href: "/prayer-wall", label: "Pray for them" }}
+              secondary={{ href: "/share", label: "Share what God did" }}
+            />
           )}
         </div>
         <aside className="feed-rail">
