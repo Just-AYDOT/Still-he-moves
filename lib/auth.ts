@@ -1,5 +1,4 @@
 import "server-only";
-import { getAuth } from "firebase-admin/auth";
 import { FieldValue } from "firebase-admin/firestore";
 import { cookies } from "next/headers";
 import { adminApp, db, isDemo } from "./db";
@@ -9,6 +8,12 @@ import { adminApp, db, isDemo } from "./db";
 // From then on the server knows who is signed in; the browser never talks to Firestore directly.
 
 const COOKIE = "session";
+
+// Loaded only when needed, so a problem loading Firebase Auth can never take down the pages that just ask "who is this?".
+async function adminAuth() {
+  const { getAuth } = await import("firebase-admin/auth");
+  return getAuth(adminApp());
+}
 const DAYS = 14;
 
 /** Sign-in is on once the Firebase web settings are in the hosting environment (see README). */
@@ -19,7 +24,7 @@ export function authEnabled() {
 export type Member = { uid: string; name: string; city: string; joined: string; hasProfile: boolean; googleName: string };
 
 export async function startSession(idToken: string) {
-  const auth = getAuth(adminApp());
+  const auth = await adminAuth();
   const decoded = await auth.verifyIdToken(idToken);
   if (Date.now() / 1000 - decoded.auth_time > 5 * 60) throw new Error("Sign-in is too old, please sign in again");
   const cookie = await auth.createSessionCookie(idToken, { expiresIn: DAYS * 24 * 3600 * 1000 });
@@ -39,8 +44,9 @@ export async function endSession() {
   jar.delete(COOKIE);
   if (c && authEnabled()) {
     try {
-      const d = await getAuth(adminApp()).verifySessionCookie(c);
-      await getAuth(adminApp()).revokeRefreshTokens(d.sub);
+      const auth = await adminAuth();
+      const d = await auth.verifySessionCookie(c);
+      await auth.revokeRefreshTokens(d.sub);
     } catch {}
   }
 }
@@ -50,7 +56,7 @@ export async function currentMember(): Promise<Member | null> {
   const c = (await cookies()).get(COOKIE)?.value;
   if (!c) return null;
   try {
-    const d = await getAuth(adminApp()).verifySessionCookie(c, true);
+    const d = await (await adminAuth()).verifySessionCookie(c, true);
     const snap = await db().collection("users").doc(d.uid).get();
     const x = snap.data() ?? {};
     const created = x.created_at?.toDate?.() as Date | undefined;

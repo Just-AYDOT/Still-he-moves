@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { excerptOf } from "@/components/PaperCard";
 import AmenButton from "@/components/v3/AmenButton";
 import { Checked, initials } from "@/components/v3/bits";
 import { ImageCardButtons, WhatsAppButton } from "@/components/v3/ShareTools";
 import { getStory, isDemo, relatedStories } from "@/lib/db";
+import { storyPhoto } from "@/lib/photos";
 import { PARTS, site } from "@/lib/site";
 
 export const revalidate = 600;
@@ -36,6 +39,7 @@ export default async function StoryPage({ params }: Props) {
   const minutes = Math.max(1, Math.round(words / 200));
   const shared = story.published_at ? new Date(story.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
   const url = `${site.url}/stories/${story.slug}`;
+  const photo = storyPhoto(story);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -54,6 +58,12 @@ export default async function StoryPage({ params }: Props) {
         <div style={{ display: "grid", gap: 16, alignContent: "start", minWidth: 0 }}>
           <Link href="/stories" className="t-back">← Back to the feed</Link>
           <article className="v3-card t-article">
+            <div className="t-photo">
+              <ViewTransition name={`photo-${story.slug}`} share="morph" default="none">
+                <Image src={photo.src} alt="" fill sizes="(min-width: 1100px) 720px, 100vw" style={{ objectPosition: photo.focus }} priority />
+              </ViewTransition>
+              <span className="post-kind">{story.category}</span>
+            </div>
             <div className="t-author">
               <span className="av" aria-hidden="true">{initials(story.author_name)}</span>
               <div className="who">
@@ -61,7 +71,9 @@ export default async function StoryPage({ params }: Props) {
                 <p className="sub">{[story.city, shared, story.category, `${minutes} min read`, story.language !== "English" ? `In ${story.language}` : ""].filter(Boolean).join(" · ")}</p>
               </div>
             </div>
-            <h1 className="t-title">{story.title}</h1>
+            <ViewTransition name={`title-${story.slug}`} share="morph" default="none">
+              <h1 className="t-title">{story.title}</h1>
+            </ViewTransition>
             {PARTS.map((p) =>
               story[p.key] ? (
                 <section key={p.key} className="t-part">

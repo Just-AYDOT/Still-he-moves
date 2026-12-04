@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FeedPost from "@/components/v3/FeedPost";
+import KindMenu from "@/components/v3/KindMenu";
 import PrayRail from "@/components/v3/PrayRail";
 import SideNav from "@/components/v3/SideNav";
 import { ButtonLink, StoneStack } from "@/components/ui";
@@ -37,14 +38,12 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
               <input id="q" name="q" defaultValue={q} placeholder="Search a city, a word, a need" />
               <button className="btn btn-primary btn-sm no-arrow" type="submit">Search</button>
             </form>
-            <nav className="tabs" aria-label="Kind of testimony">
-              <Link href={link()} aria-current={!category ? "page" : undefined}>All</Link>
-              {CATEGORIES.map((c) => (
-                <Link key={c} href={link(c)} aria-current={category === c ? "page" : undefined}>
-                  {c} <span className="muted">{counts[c] ?? 0}</span>
-                </Link>
-              ))}
-            </nav>
+            <KindMenu
+              options={[
+                { label: "All", href: link(), count: CATEGORIES.reduce((n, c) => n + (counts[c] ?? 0), 0), current: !category },
+                ...CATEGORIES.map((c) => ({ label: c, href: link(c), count: counts[c] ?? 0, current: category === c })),
+              ]}
+            />
           </div>
 
           {stories.length ? (

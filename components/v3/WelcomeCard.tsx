@@ -22,22 +22,18 @@ export default function WelcomeCard({ today, names }: { today: number; names: st
         {who}
       </p>
       <h1 id="welcome-h">Real people telling what God did.</h1>
-      <p className="welcome-sub">Read testimonies from Nigeria and beyond. Pray for someone. When your answer comes, tell it here.</p>
       <div className="welcome-actions">
         {me.loaded && me.enabled ? (
           <Link href="/join" className="w-btn w-btn-light press">Join with Google</Link>
         ) : (
           <Link href="/share" className="w-btn w-btn-light press">Share what God did</Link>
         )}
-        <Link href="/how-we-check" className="w-btn w-btn-ghost press">How we check stories</Link>
+        <Link href="/how-we-check" className="w-link">How we check</Link>
       </div>
       <div className="welcome-flames" aria-hidden="true">
         {Array.from({ length: flames }, (_, i) => <Fire key={i} seed={i + 5} lit={i < lit} />)}
       </div>
-      <p className="welcome-note">
-        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.2 2.2 4.8-4.9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        {today > 0 ? `${today} ${today === 1 ? "prayer" : "prayers"} prayed today. Every story is read by a person first.` : "Each flame is a prayer prayed today. Every story is read by a person first."}
-      </p>
+      <p className="welcome-note">{today > 0 ? `${today} ${today === 1 ? "prayer" : "prayers"} prayed today` : "Each flame is a prayer prayed today"}</p>
     </section>
   );
 }

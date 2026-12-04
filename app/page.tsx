@@ -2,6 +2,7 @@ import Link from "next/link";
 import SubscribeForm from "@/components/SubscribeForm";
 import { ButtonLink, StoneStack } from "@/components/ui";
 import FeedPost from "@/components/v3/FeedPost";
+import Glide from "@/components/v3/Glide";
 import PrayRail from "@/components/v3/PrayRail";
 import SideNav from "@/components/v3/SideNav";
 import WallCard from "@/components/v3/WallCard";
@@ -26,10 +27,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <SideNav />
         <div className="feed-col">
           <WelcomeCard today={activity.today} names={names} />
-          <nav className="tabs" aria-label="Feed">
-            <Link href="/" aria-current={tab === "for-you" ? "page" : undefined}>For you</Link>
-            <Link href="/?tab=answered" aria-current={tab === "answered" ? "page" : undefined}>Answered prayers</Link>
-          </nav>
+          <Glide className="tabs" label="Feed" watch={tab}>
+            <Link href="/" scroll={false} aria-current={tab === "for-you" ? "page" : undefined}>For you</Link>
+            <Link href="/?tab=answered" scroll={false} aria-current={tab === "answered" ? "page" : undefined}>Answered prayers</Link>
+          </Glide>
 
           {tab === "for-you" &&
             (stories.length ? (

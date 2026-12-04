@@ -1,18 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
+import { currentTheme, nextSwitch } from "@/lib/daylight";
 
-// Light / dark switch. Follows the phone's setting until the person picks one.
+// Light / dark switch. The site follows the time of day (dark 7pm to 6am, see lib/daylight.ts).
+// A tap overrides it until the next switch time.
 export default function ThemeToggle() {
   const [dark, setDark] = useState<boolean | null>(null);
   useEffect(() => {
-    const t = document.documentElement.dataset.theme;
-    setDark(t ? t === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const apply = () => {
+      const t = currentTheme();
+      document.documentElement.dataset.theme = t;
+      setDark(t === "dark");
+    };
+    apply();
+    const tick = setInterval(apply, 60_000);
+    const back = () => document.visibilityState === "visible" && apply();
+    document.addEventListener("visibilitychange", back);
+    return () => { clearInterval(tick); document.removeEventListener("visibilitychange", back); };
   }, []);
   function toggle() {
     const next = !dark;
     setDark(next);
     document.documentElement.dataset.theme = next ? "dark" : "light";
-    try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
+    try { localStorage.setItem("theme-pick", JSON.stringify({ t: next ? "dark" : "light", until: nextSwitch() })); } catch {}
   }
   return (
     <button className="theme-btn press" onClick={toggle} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}>
