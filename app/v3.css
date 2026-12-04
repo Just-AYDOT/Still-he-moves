@@ -1090,3 +1090,51 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .join-switch { text-align: center; }
 .top-joinlink { color: var(--accent-text); }
 @media (max-width: 999px) { .join-tabs { margin-bottom: 4px; } }
+
+/* Join / sign-in card (JoinCard). Emil pass: one gliding thumb, instant tab switch, copy cross-fade with a 2px blur,
+   staged button feedback, a calm inline error instead of bare red text. */
+.jc { display: grid; gap: 16px; width: 100%; }
+.jc-tabs { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--paper-deep); isolation: isolate; }
+.jc-thumb { position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--white);
+  box-shadow: 0 1px 2px rgba(14, 27, 61, 0.14); transition: transform 240ms cubic-bezier(0.77, 0, 0.175, 1); }
+.jc[data-mode="signin"] .jc-thumb { transform: translateX(100%); }
+.jc-tabs button { min-height: 40px; border: 0; background: none; border-radius: 999px; font: inherit; font-weight: 600; font-size: 15px; color: var(--muted); cursor: pointer; transition: color 160ms ease; }
+.jc-tabs button[aria-selected="true"] { color: var(--ink); }
+.jc-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
+:root[data-theme="dark"] .jc-thumb { background: var(--surface, #121a2e); }
+.jc-copy { display: grid; gap: 8px; animation: jc-swap 200ms var(--ease-out) both; }
+.jc-copy h1 { margin: 6px 0 0; }
+.jc-copy .muted { margin: 0; }
+@keyframes jc-swap { from { opacity: 0; filter: blur(2px); transform: translateY(3px); } }
+.jc-steps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: relative; }
+.jc-steps::before { content: ""; position: absolute; top: 18px; left: 16.6%; right: 16.6%; border-top: 1px dashed var(--stone); }
+.jc-steps li { position: relative; display: grid; justify-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; }
+.jc-ic { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--white); border: 1px solid var(--stone); color: var(--ink);
+  font-family: var(--display); font-weight: 700; font-size: 15px; }
+.jc-ic-flame { color: var(--ember, #e8692c); }
+.jc-action { display: grid; gap: 10px; }
+.jc-btn { transition: transform 160ms var(--ease-out), border-color 160ms ease, background-color 160ms ease; }
+.jc-btn:active:not([disabled]) { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .jc-btn:hover:not([disabled]) { border-color: var(--muted); } }
+.jc-btn[disabled] { opacity: 1; cursor: progress; color: var(--muted); }
+.jc-label { animation: jc-swap 180ms var(--ease-out) both; }
+.jc-spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--stone); border-top-color: var(--accent); animation: jc-rot 600ms linear infinite; }
+@keyframes jc-rot { to { transform: rotate(360deg); } }
+.jc-alert { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 12px 14px; border-radius: 14px;
+  background: color-mix(in srgb, var(--danger) 8%, var(--white)); border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+  color: var(--danger); animation: jc-alert-in 220ms var(--ease-out) both; }
+.jc-alert svg { flex: none; margin-top: 1px; }
+.jc-alert p { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.45; display: grid; gap: 2px; }
+.jc-alert small { color: var(--muted); font-size: 12px; }
+@keyframes jc-alert-in { from { opacity: 0; transform: translateY(-4px); } }
+.jc-trust { list-style: none; margin: 4px 0 0; padding: 14px 0 0; border-top: 1px solid var(--stone); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.jc-trust li { display: inline-flex; align-items: center; gap: 6px; }
+.jc-trust li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--leaf); }
+.jc-legal { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
+@media (max-width: 999px) { .jc { text-align: left; } .jc-trust, .jc-legal { justify-content: flex-start; text-align: left; } }
+@media (prefers-reduced-motion: reduce) {
+  .jc-thumb { transition: none; }
+  .jc-copy, .jc-label { animation-name: join-wall-in; }
+  .jc-alert { animation-name: join-wall-in; }
+  .jc-spin { animation-duration: 1.2s; }
+}
