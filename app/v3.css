@@ -1051,3 +1051,31 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 .ab-stone.s0 { width: min(150px, 56%); } .ab-stone.s1 { width: min(210px, 78%); } .ab-stone.s2 { width: min(270px, 100%); }
 .req-head { flex-wrap: wrap; row-gap: 2px; }
 @media (max-width: 359px) { .tab { font-size: 10px; white-space: nowrap; letter-spacing: -0.01em; } }
+
+/* ---------- Design pass (2026-12-04): less "template", more ours ----------
+   1. Hairlines, not shadows (pewbeam rule): cards keep a border, lose the soft drop shadow.
+      Only things that float (sheets, dialogs, the join card) keep a shadow.
+   2. Flat, edge-to-edge moments on phones: feed posts and the testimony run to the screen edge like a timeline.
+   3. One warm accent, the ember of the flames, used only where something was just prayed / lit.
+   4. Sample labels go quiet. */
+:root { --ember: #e8692c; --ember-soft: #fce9df; --ember-text: #b4471a; }
+:root[data-theme="dark"] { --ember-soft: #3a2218; --ember-text: #ffb08a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ember-soft: #3a2218; --ember-text: #ffb08a; } }
+.v3-card { box-shadow: none; }
+
+@media (max-width: 699px) {
+  .feed-col { gap: 8px; }
+  .feed-col > .post, .feed-col .post.v3-card { margin-inline: -12px; border-radius: 0; border-inline: 0; }
+  .t-layout { padding-top: 0; }
+  .t-layout article.v3-card { margin-inline: -20px; border: 0; border-radius: 0; background: transparent; }
+  .t-layout article.v3-card .t-photo { border-radius: 0; }
+  .t-back { padding-top: 16px; }
+}
+
+/* Ember: the one warm moment. */
+.pray-btn[aria-pressed="true"] { background: var(--ember-soft); color: var(--ember-text); }
+.fv-lit { color: var(--ember-text); }
+.live-item.is-new { background: var(--ember-soft); }
+
+/* Sample: an honest whisper, not a yellow badge. */
+.sample-tag { background: none; color: var(--muted); border: 1px solid var(--stone); font-size: 10px; padding: 1px 6px; }
