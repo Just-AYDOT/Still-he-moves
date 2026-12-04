@@ -935,36 +935,26 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .join-form .safe-list li { font-size: 14px; }
 }
 
-/* Join on desktop (Inspora's sign-in pattern): the community's testimonies drift behind,
-   one small centred card in front. Phones keep the stacked panel + form. */
-.join-wall, .join-mark { display: none; }
+/* Join (matches the Figma "Join" frame): no site nav, two clearly separate halves.
+   Left = navy story panel with the logo, one testimony at a time and the flame field at the foot; right = the form. */
+.join-logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 22px; }
+.join-logo .logo-mark { background: #fff; color: var(--navy); }
+.join { min-height: 100dvh; }
 @media (min-width: 1000px) {
-  .join { position: relative; display: grid; place-items: center; grid-template-columns: minmax(0, 1fr) !important;
-    min-height: calc(100dvh - 64px); padding: 56px 24px; background: var(--navy); overflow: hidden; isolation: isolate; }
-  .join-panel { display: none; }
-  .join-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; position: absolute; inset: -40px -20px;
-    z-index: -1; opacity: 0.55; animation: join-wall-in 600ms ease-out both; }
-  /* vignette: quotes stay readable at the edges, quiet behind the card */
-  .join::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(ellipse 34% 52% at 50% 50%, rgba(13, 26, 56, 0.92), rgba(13, 26, 56, 0.35) 70%, rgba(13, 26, 56, 0.6)); }
-  .join-col { display: grid; gap: 20px; align-content: start; animation: join-drift var(--dur) linear infinite var(--dir); }
-  .join-tile { margin: 0; padding: 22px; border-radius: 18px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
-    display: grid; gap: 14px; color: #fff; }
-  .join-tile blockquote { margin: 0; font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.2; }
-  .join-tile figcaption { display: flex; justify-content: space-between; gap: 10px; color: #c9d6ea; font-size: 13px; }
-  .join-tile .hand { font-size: 17px; color: #fff; }
-  .join-form { position: relative; max-width: 420px; width: 100%; padding: 44px 40px 36px; gap: 16px; justify-items: center; text-align: center;
-    background: var(--white); border-radius: 24px; border: 0; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55);
-    animation: join-card-in 240ms var(--ease-out) both; }
-  .join-form > * { width: 100%; }
-  .join-mark { display: grid; place-items: center; width: 48px !important; height: 48px; border-radius: 14px; font-size: 26px; }
-  .join-form h1 { font-size: 36px; }
-  .join-form .muted { font-size: 15px; }
-  .join-form .safe-list { justify-items: center; gap: 6px; padding-top: 16px; border-top: 1px solid var(--stone); }
-  .join-form .safe-list li { font-size: 13px; }
-  :root[data-theme="dark"] .join-form { background: var(--paper-deep); }
+  .join { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .join-panel { position: relative; padding: 40px clamp(40px, 5vw, 72px) 44px; align-content: stretch; grid-template-rows: auto 1fr auto auto; gap: 24px;
+    background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 62%, #2a1f2b 100%); }
+  .join-panel > * { max-width: 560px; }
+  .join-kicker { align-self: end; font-size: clamp(36px, 3.4vw, 48px); }
+  .join-quotes { margin-inline: 0; align-self: start; }
+  .join-track { padding: 6px 0 12px; scroll-padding-inline: 0; -webkit-mask-image: none; mask-image: none; }
+  .join-track .join-quote { flex-basis: 100%; transform-origin: center; }
+  .join-dots { padding-inline: 0; margin-left: -6px; }
+  .join-flames { grid-template-columns: repeat(18, 1fr); gap: 10px 6px; max-width: 560px; }
+  .join-form { align-self: center; max-width: 460px; padding: 48px 32px; gap: 18px; }
+  .join-form h1 { font-size: 44px; }
+  .join-form .safe-list { padding-top: 18px; border-top: 1px solid var(--stone); }
 }
-@keyframes join-drift { to { transform: translateY(-50%); } }
-@keyframes join-wall-in { from { opacity: 0; } }
-@keyframes join-card-in { from { opacity: 0; transform: scale(0.98); } }
-@media (prefers-reduced-motion: reduce) { .join-col { animation: none; } .join-form { animation-name: join-wall-in; } }
+@media (max-width: 999px) {
+  .join-panel { padding-top: 24px; }
+}

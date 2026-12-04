@@ -3,6 +3,7 @@ import { Cormorant_Garamond, EB_Garamond, Kalam, Mulish } from "next/font/google
 import Footer from "@/components/Footer";
 import FooterGate from "@/components/FooterGate";
 import Nav from "@/components/Nav";
+import NavGate from "@/components/NavGate";
 import Reveal from "@/components/v3/Reveal";
 import { isDemo } from "@/lib/db";
 import { themeHeadScript } from "@/lib/daylight";
@@ -47,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a href="#main" className="skip">Skip to content</a>
         {isDemo() && <div className="demo-banner">Preview mode: sample stories are shown and nothing you submit is saved yet.</div>}
-        <Nav />
+        <NavGate><Nav /></NavGate>
         <main id="main">{children}</main>
         <FooterGate><Footer /></FooterGate>
         <Reveal />
