@@ -1153,3 +1153,78 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 /* Header avatar: .hide-phone forces inline-flex, so centre the initials explicitly. */
 .av.hide-phone { justify-content: center; align-items: center; }
 .top-share { white-space: nowrap; }
+
+/* ---------- Tester fixes (5 Dec 2026) ---------- */
+/* iOS: taps on header icons only landed below the icon. WebKit mis-hit-tests inside a sticky bar that has
+   backdrop-filter, so the blur moves to a pseudo-element behind the bar, and icons can't swallow the tap. */
+@media (max-width: 899px) { .topbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); } }
+.icon-btn, .theme-btn, .tab, .tab-plus, .av.sm { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.icon-btn svg, .theme-btn svg, .tab svg, .tab-plus svg { pointer-events: none; }
+@media (max-width: 899px) { .top-right .icon-btn, .top-right .theme-btn { width: 44px; height: 44px; } }
+/* Feed cards: testers didn't know a card opened the full testimony. One short line + "Read more", like a social post. */
+.post-teaser { margin: 0; font-family: var(--body); font-size: 17px; line-height: 25px; color: var(--muted); }
+.post-readmore { color: var(--accent-text); font-family: var(--sans, inherit); font-weight: 600; font-size: 15px; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .post:hover .post-readmore { text-decoration: underline; text-underline-offset: 3px; } }
+/* Testimony: two actions only (Amen, Share). Trust + report become one quiet line. */
+.t-foot { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 14px; color: var(--muted); }
+.t-foot .link-plain { font-size: 14px; }
+.share-open { min-height: 44px; }
+
+/* Share sheet: bottom sheet on phones, small centred dialog on desktop. */
+.ss { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; width: 100%; color: var(--ink); }
+.ss::backdrop { background: rgba(8, 14, 30, 0.45); animation: fade 200ms ease both; }
+.ss-in { background: var(--white); padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 16px; position: relative; }
+.ss-grab { justify-self: center; width: 40px; height: 4px; border-radius: 999px; background: var(--stone); }
+.ss h2 { margin: 0; font-size: 17px; font-weight: 700; text-align: center; }
+.ss-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ss-opt { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 10px 4px; border: 0; background: none; border-radius: 14px; color: var(--ink);
+  font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; text-align: center; transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.ss-opt:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .ss-opt:hover { background: var(--paper-deep); } }
+.ss-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-deep); }
+.ss-ic svg { width: 22px; height: 22px; }
+.ss-wa { background: #25d366; color: #fff; }
+.ss-wa svg { width: 26px; height: 26px; }
+.ss-thumb { width: 30px; height: 52px; object-fit: cover; border-radius: 6px; background: var(--navy); outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); margin-inline: 11px; }
+.ss-close { min-height: 48px; border-radius: 999px; border: 1px solid var(--stone); background: var(--white); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.ss-toast { position: absolute; left: 50%; top: -52px; translate: -50% 0; margin: 0; background: var(--ink); color: var(--white); padding: 8px 14px; border-radius: 999px; font-size: 14px; white-space: nowrap; animation: fade 160ms ease both; }
+@media (max-width: 699px) {
+  .ss { margin: auto 0 0; }
+  .ss-in { border-radius: 22px 22px 0 0; }
+  .ss[open] .ss-in { animation: ss-up 300ms cubic-bezier(0.32, 0.72, 0, 1) both; }
+  .ss[data-closing] .ss-in { animation: ss-down 200ms ease-in both; }
+}
+@media (min-width: 700px) {
+  .ss { width: min(420px, calc(100% - 32px)); margin: auto; }
+  .ss-in { border-radius: 22px; padding: 22px; }
+  .ss-grab { display: none; }
+  .ss[open] .ss-in { animation: ss-pop 220ms var(--ease-out) both; }
+  .ss[data-closing] .ss-in { animation: ss-unpop 160ms ease-in both; }
+}
+.ss[data-closing]::backdrop { opacity: 0; transition: opacity 180ms ease; }
+@keyframes ss-up { from { transform: translateY(100%); } }
+@keyframes ss-down { to { transform: translateY(100%); } }
+@keyframes ss-pop { from { opacity: 0; transform: scale(0.97); } }
+@keyframes ss-unpop { to { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .ss .ss-in { animation: fade 160ms ease both !important; } }
+:root[data-theme="dark"] .ss-in { background: var(--paper-deep); }
+/* Prayer wall: the live card's first row looked like a link. Only a brand-new prayer is highlighted, briefly. */
+.live-item:first-of-type { background: none; }
+.compose-done { justify-items: center; text-align: center; gap: 8px; animation: fade 220ms ease both; }
+.compose-done:focus { outline: none; }
+.compose-check { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ember-soft, #fce9df); }
+.compose-check svg { width: 22px; height: 22px; fill: none; stroke: var(--ember-text, #b4471a); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.live-item.is-new { animation: live-in 320ms var(--ease-out) both, new-settle 600ms ease 2.4s forwards; }
+@keyframes new-settle { to { background: transparent; } }
+/* Write sheet: Testimony / Prayer request switch in place (testers got lost on the prayer wall). */
+.kind-tabs { position: relative; display: grid !important; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: var(--paper-deep); isolation: isolate; gap: 0; border: 0; }
+.kind-thumb { position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--white);
+  box-shadow: 0 1px 2px rgba(14, 27, 61, 0.14); transition: transform 240ms cubic-bezier(0.77, 0, 0.175, 1); }
+.kind-tabs[data-kind="prayer"] .kind-thumb { transform: translateX(100%); }
+.kind-tabs button { min-height: 40px; border: 0; background: none; border-radius: 999px; font: inherit; font-weight: 600; font-size: 15px; color: var(--muted); cursor: pointer; transition: color 160ms ease; }
+.kind-tabs button[aria-selected="true"] { color: var(--ink); }
+.kind-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: -2px; }
+.sheet .compose { box-shadow: none; border: 0; padding: 0; background: none; }
+.sheet .compose-done { padding: 24px 0; }
+@media (prefers-reduced-motion: reduce) { .kind-thumb { transition: none; } }
+@media (max-width: 899px) { .tabbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--surface); } }

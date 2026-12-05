@@ -7,7 +7,14 @@ import AmenButton from "./AmenButton";
 import { ago, Checked, initials, ShareIcon } from "./bits";
 
 function bodyOf(s: Story) {
-  return (s.turning || s.struggle || "").trim();
+  return (s.struggle || s.turning || "").trim().replace(/\s+/g, " ");
+}
+
+// A short opening line, cut on a word, so the card reads like a post with more behind it.
+function teaser(s: Story, max = 110) {
+  const b = bodyOf(s);
+  if (b.length <= max) return b;
+  return b.slice(0, b.lastIndexOf(" ", max)).replace(/[,;:.!?-]+$/, "") + "…";
 }
 
 // Photo-led testimony card. The whole card opens the story, and the photo and title travel with you into it.
@@ -34,7 +41,9 @@ export default function FeedPost({ story, demo, i = 0 }: { story: Story; demo: b
         <ViewTransition name={`title-${story.slug}`} share="morph" default="none">
           <Link href={href} className="post-title stretch">{story.title}</Link>
         </ViewTransition>
-        <p className="post-body">{bodyOf(story)}</p>
+        <p className="post-teaser">
+          {teaser(story)} <span className="post-readmore" aria-hidden="true">Read more</span>
+        </p>
         <div className="post-actions">
           <AmenButton id={story.id} count={story.amen_count} demo={demo} />
           <Link href={`${href}#share`} className="pill-btn press" aria-label={`Share “${story.title}”`}>
