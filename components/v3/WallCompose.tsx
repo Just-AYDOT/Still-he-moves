@@ -1,14 +1,23 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMember } from "./useMember";
 
 // Post a request. Every request is read by the team before it appears.
 import { GoogleG } from "./bits";
-export default function WallCompose({ demo }: { demo: boolean }) {
+export default function WallCompose({ demo, next = "/prayer-wall#post", onDone }: { demo: boolean; next?: string; onDone?: React.ReactNode }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [err, setErr] = useState("");
   const me = useMember();
+  const doneRef = useRef<HTMLDivElement>(null);
+
+  // Testers had to scroll to find the confirmation: bring it into view and give it focus.
+  useEffect(() => {
+    if (state !== "done") return;
+    const el = doneRef.current;
+    el?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    el?.focus({ preventScroll: true });
+  }, [state]);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -29,15 +38,17 @@ export default function WallCompose({ demo }: { demo: boolean }) {
       <div id="post" className="v3-card compose" style={{ scrollMarginTop: 120 }}>
         <p className="h-s">Ask for prayer</p>
         <p className="muted">Praying is free. Posting needs an account.</p>
-        <div><Link href="/join?next=/prayer-wall%23post" className="btn btn-secondary btn-sm no-arrow g-btn"><GoogleG /> Join with Google</Link></div>
+        <div><Link href={`/join?next=${encodeURIComponent(next)}`} className="btn btn-secondary btn-sm no-arrow g-btn"><GoogleG /> Join with Google</Link></div>
       </div>
     );
 
   if (state === "done")
     return (
-      <div className="v3-card compose" role="status">
+      <div ref={doneRef} tabIndex={-1} className="v3-card compose compose-done" role="status">
+        <span className="compose-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
         <p className="h-s">Thank you. We are praying with you.</p>
         <p className="muted">We read it first. It goes up within a day.{demo && " (Preview mode: nothing was saved.)"}</p>
+        {onDone}
       </div>
     );
 

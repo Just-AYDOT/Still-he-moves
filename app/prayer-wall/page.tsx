@@ -46,9 +46,9 @@ export default async function PrayerWallPage({ searchParams }: { searchParams: P
 
           <WallCompose demo={demo} />
 
-          <nav className="tabs" aria-label="Filter requests">
+          <nav id="requests" className="tabs" aria-label="Filter requests" style={{ scrollMarginTop: 84 }}>
             {TABS.map((t) => (
-              <Link key={t.key} href={t.key === "newest" ? "/prayer-wall" : `/prayer-wall?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined}>{t.label}</Link>
+              <Link key={t.key} href={t.key === "newest" ? "/prayer-wall#requests" : `/prayer-wall?tab=${t.key}#requests`} aria-current={tab === t.key ? "page" : undefined}>{t.label}</Link>
             ))}
           </nav>
 

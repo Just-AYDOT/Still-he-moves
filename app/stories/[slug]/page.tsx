@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { excerptOf } from "@/components/PaperCard";
 import AmenButton from "@/components/v3/AmenButton";
 import { Checked, initials } from "@/components/v3/bits";
-import { ImageCardButtons, WhatsAppButton } from "@/components/v3/ShareTools";
+import ShareSheet from "@/components/v3/ShareSheet";
 import { getStory, isDemo, relatedStories } from "@/lib/db";
 import { storyPhoto } from "@/lib/photos";
 import { PARTS, site } from "@/lib/site";
@@ -87,28 +87,20 @@ export default async function StoryPage({ params }: Props) {
             {story.pull_quote && <blockquote className="t-hand" style={{ margin: 0 }}>“{story.pull_quote}”</blockquote>}
             <div id="share" className="t-actions" style={{ scrollMarginTop: 120 }}>
               <AmenButton id={story.id} count={story.amen_count} demo={demo} variant="solid" />
-              <WhatsAppButton title={story.title} url={url} />
+              <ShareSheet slug={story.slug} title={story.title} url={url} />
             </div>
+            <p className="t-foot">
+              Checked with the storyteller. <Link href="/how-we-check" className="link-plain">How we check</Link>
+              <span aria-hidden="true"> · </span>
+              <Link href={`/report?story=${story.slug}`} className="link-plain">Report</Link>
+            </p>
           </article>
-          <div className="join-nudge">
-            <p>Still waiting for your answer?</p>
-            <Link href="/prayer-wall#post" className="btn btn-light btn-sm no-arrow">Ask for prayer</Link>
-          </div>
         </div>
 
         <aside className="t-rail" style={{ display: "grid", gap: 16 }}>
-          <section className="v3-card share-card" aria-labelledby="share-img">
-            <h2 id="share-img">Share as an image</h2>
-            <p className="body-s muted">For WhatsApp Status.</p>
-            <div className="share-preview">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/stories/${story.slug}/image`} alt={`Share image for “${story.title}”`} loading="lazy" width={220} height={391} />
-            </div>
-            <ImageCardButtons slug={story.slug} title={story.title} url={url} />
-          </section>
           {related.length > 0 && (
             <section className="v3-card share-card" aria-labelledby="more">
-              <h2 id="more">More {story.category.toLowerCase()} testimonies</h2>
+              <h2 id="more">Read next</h2>
               <div className="more-list">
                 {related.map((r) => (
                   <Link key={r.id} href={`/stories/${r.slug}`}>
@@ -119,11 +111,6 @@ export default async function StoryPage({ params }: Props) {
               </div>
             </section>
           )}
-          <section className="v3-card share-card">
-            <h2>Checked with the storyteller</h2>
-            <Link href="/how-we-check" className="post-more">How we check →</Link>
-            <Link href={`/report?story=${story.slug}`} className="link-plain body-s">Report this story</Link>
-          </section>
         </aside>
       </div>
     </div>

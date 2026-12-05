@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, PARTS, type Category, type PartKey } from "@/lib/site";
 import { Checked, initials } from "./v3/bits";
 import { useMember } from "./v3/useMember";
+import WallCompose from "./v3/WallCompose";
 
 // v3 write sheet (Figma: Write sheet 150:1152). One page: title, four parts as an accordion, kind, name, contact.
 type Draft = {
@@ -43,6 +44,24 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
   const [done, setDone] = useState<null | { demo: boolean }>(null);
   const [serverError, setServerError] = useState("");
   const [preview, setPreview] = useState(false);
+  // Testimony or prayer request, switched in place so nobody is sent off to another page.
+  const [kind, setKind] = useState<"testimony" | "prayer">("testimony");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("kind") === "prayer") setKind("prayer");
+  }, []);
+  function pickKind(k: "testimony" | "prayer") {
+    setKind(k);
+    const u = new URL(window.location.href);
+    if (k === "prayer") u.searchParams.set("kind", "prayer"); else u.searchParams.delete("kind");
+    window.history.replaceState(null, "", u.pathname + u.search);
+  }
+  const kindTabs = (
+    <div className="tabs kind-tabs" role="tablist" aria-label="What are you sharing?" data-kind={kind}>
+      <span className="kind-thumb" aria-hidden="true" />
+      <button type="button" role="tab" aria-selected={kind === "testimony"} onClick={() => pickKind("testimony")}>Testimony</button>
+      <button type="button" role="tab" aria-selected={kind === "prayer"} onClick={() => pickKind("prayer")}>Prayer request</button>
+    </div>
+  );
   const doneRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -160,6 +179,25 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
       </div>
     );
 
+  if (kind === "prayer")
+    return (
+      <div className="sheet-page">
+        <div className="sheet" aria-labelledby="sheet-title">
+          <div className="sheet-top">
+            <h1 id="sheet-title">Ask for prayer</h1>
+            <Link href="/" className="icon-btn press" aria-label="Close">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            </Link>
+          </div>
+          <div className="sheet-body">
+            {kindTabs}
+            <p className="muted" style={{ margin: 0 }}>Your testimony draft stays saved. Switch back any time.</p>
+            <WallCompose demo={demo} next="/share?kind=prayer" onDone={<Link href="/prayer-wall" className="ghost-btn">See the prayer wall</Link>} />
+          </div>
+        </div>
+      </div>
+    );
+
   return (
     <div className="sheet-page">
       <div className="sheet" role="form" aria-labelledby="sheet-title">
@@ -171,10 +209,7 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
         </div>
 
         <div className="sheet-body">
-          <nav className="tabs" aria-label="What are you sharing?">
-            <Link href="/share" aria-current="page">Testimony</Link>
-            <Link href="/prayer-wall#post">Prayer request</Link>
-          </nav>
+          {kindTabs}
 
           {restored && (
             <p className="restored-line" role="status">
