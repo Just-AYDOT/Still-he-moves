@@ -71,7 +71,7 @@ export default async function StoryPage({ params }: Props) {
       headline: story.title,
       description: storyDescription(story),
       articleSection: story.category,
-      inLanguage: story.language === "English" ? "en-NG" : undefined,
+      inLanguage: story.language === "English" ? "en" : undefined,
       datePublished: story.published_at,
       image: `${url}/opengraph-image`,
       author: { "@type": "Person", name: story.author_name, ...(story.city ? { homeLocation: { "@type": "Place", name: story.city } } : {}) },

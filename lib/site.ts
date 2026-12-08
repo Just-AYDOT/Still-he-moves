@@ -3,7 +3,7 @@
 export const site = {
   name: "Still He Moves",
   logo: { before: "Still ", em: "He", after: " Moves" },
-  tagline: "First-hand stories of healing, provision, rescue and salvation from Nigeria and beyond.",
+  tagline: "First-hand stories of healing, provision, rescue and salvation from all over the world.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   verse: "“Thus far the Lord has helped us.”  1 Samuel 7:12",
 };

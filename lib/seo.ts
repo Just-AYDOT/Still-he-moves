@@ -36,7 +36,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
 export const categoryPage = (slug: string) => CATEGORY_PAGES.find((c) => c.slug === slug.toLowerCase()) ?? null;
 export const categoryHref = (category: string) => `/stories/${category.toLowerCase()}`;
 export const categoryDescription = (c: CategoryPage) =>
-  `Read first-hand ${c.category.toLowerCase()} testimonies from Nigeria and beyond. Each story is read by a person before it is published.`;
+  `Read first-hand ${c.category.toLowerCase()} testimonies from all over the world. Each story is read by a person before it is published.`;
 
 /* ---------- Descriptions ---------- */
 
@@ -64,7 +64,7 @@ export const organizationLd = {
   name: site.name,
   url: site.url,
   logo: `${site.url}/icon.svg`,
-  description: "A Christian testimony site started in Lagos, Nigeria. First-hand stories of what God has done, read by a person before they are published.",
+  description: "A Christian testimony site for people everywhere, started in Lagos, Nigeria. First-hand stories of what God has done, read by a person before they are published.",
   foundingLocation: { "@type": "Place", name: "Lagos, Nigeria" },
   founder: [
     { "@type": "Person", name: "Abu Emmanuel", jobTitle: "Co-Founder" },
@@ -78,7 +78,7 @@ export const websiteLd = {
   "@id": `${site.url}/#website`,
   name: site.name,
   url: site.url,
-  inLanguage: "en-NG",
+  inLanguage: "en",
   publisher: { "@id": `${site.url}/#organization` },
   potentialAction: { "@type": "SearchAction", target: `${site.url}/stories?q={search_term_string}`, "query-input": "required name=search_term_string" },
 };
