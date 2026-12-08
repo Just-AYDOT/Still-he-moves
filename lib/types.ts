@@ -16,6 +16,7 @@ export type Story = {
   turning: string;
   now: string;
   pull_quote: string | null;
+  summary?: string | null; // short editor-written line for search results and link previews
   amen_count: number;
   status: StoryStatus;
   created_at: string;

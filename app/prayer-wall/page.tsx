@@ -9,7 +9,11 @@ import { ago } from "@/components/v3/bits";
 import { isDemo, listPrayers, prayActivity } from "@/lib/db";
 import EndCard from "@/components/v3/EndCard";
 
-export const metadata: Metadata = { title: "Prayer wall", description: "Post what you are trusting God for, and pray for others. Nobody prays alone here." };
+export const metadata: Metadata = {
+  title: { absolute: "Prayer Wall: Ask for Prayer, Pray for Others | Still He Moves" },
+  description: "Post a prayer request or pray for someone else today. Come back to tell us when God answers.",
+  alternates: { canonical: "/prayer-wall" },
+};
 export const revalidate = 60;
 
 const TABS = [

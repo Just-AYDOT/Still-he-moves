@@ -2,6 +2,7 @@ import "server-only";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
 import { demoActivity, demoPrayers, demoStories } from "./demo";
+import { isTestPrayer, isTestStory } from "./seo";
 import type { Category, Paper } from "./site";
 import type { PrayEvent, Prayer, PrayerStatus, Stats, Story, StoryPrivate, StoryStatus } from "./types";
 
@@ -63,6 +64,7 @@ function toStory(d: Doc): StoryPrivate {
     turning: x.turning ?? "",
     now: x.now ?? "",
     pull_quote: x.pull_quote ?? null,
+    summary: x.summary ?? null,
     amen_count: x.amen_count ?? 0,
     status: x.status,
     created_at: iso(x.created_at) ?? new Date(0).toISOString(),
@@ -106,7 +108,8 @@ async function buildSafe<T>(read: () => Promise<T>, empty: T): Promise<T> {
 async function publishedStories(): Promise<Story[]> {
   return buildSafe(async () => {
     const snap = await db().collection("stories").where("status", "==", "published").get();
-    return snap.docs.map((d) => toPublic(toStory(d))).sort(newest);
+    // Entries made while testing the form stay off every list (they can still be withdrawn in /admin).
+    return snap.docs.map((d) => toPublic(toStory(d))).filter((s) => !isTestStory(s)).sort(newest);
   }, []);
 }
 
@@ -227,7 +230,7 @@ export async function listPrayers(limit = 60): Promise<Prayer[]> {
   return buildSafe(async () => {
     const snap = await db().collection("prayers").where("status", "in", ["published", "answered"]).get();
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    return snap.docs.map(toPrayer).map(({ contact, ...p }) => p).sort(newest).slice(0, limit);
+    return snap.docs.map(toPrayer).map(({ contact, ...p }) => p).filter((p) => !isTestPrayer(p)).sort(newest).slice(0, limit);
   }, [] as Prayer[]);
 }
 
@@ -300,7 +303,7 @@ export async function setStoryStatus(id: string, status: StoryStatus) {
   await db().collection("stories").doc(id).update(patch);
 }
 
-export async function updateStoryText(id: string, fields: Partial<Pick<StoryPrivate, "title" | "struggle" | "prayer" | "turning" | "now" | "pull_quote" | "admin_note">>) {
+export async function updateStoryText(id: string, fields: Partial<Pick<StoryPrivate, "title" | "summary" | "struggle" | "prayer" | "turning" | "now" | "pull_quote" | "admin_note">>) {
   await db().collection("stories").doc(id).update(fields);
 }
 

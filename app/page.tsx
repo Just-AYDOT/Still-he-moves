@@ -8,7 +8,12 @@ import SideNav from "@/components/v3/SideNav";
 import WallCard from "@/components/v3/WallCard";
 import WelcomeCard from "@/components/v3/WelcomeCard";
 import { isDemo, listPrayers, listStories, prayActivity } from "@/lib/db";
+import type { Metadata } from "next";
+import { categoryHref, ld, organizationLd, websiteLd } from "@/lib/seo";
 import { CATEGORIES } from "@/lib/site";
+
+// Title and description come from the root layout's defaults.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // v3 home: the feed itself, with a welcome card for visitors (Figma: Home signed out 149:1292).
 export const revalidate = 120;
@@ -23,6 +28,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
 
   return (
     <div className="v3">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld([organizationLd, websiteLd]) }} />
       <div className="shell">
         <SideNav />
         <div className="feed-col">
@@ -60,7 +66,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
           <section className="v3-card rail-card" aria-labelledby="browse">
             <h2 id="browse">Browse by what God did</h2>
             <div className="cat-chips">
-              {CATEGORIES.map((c) => <Link key={c} href={`/stories?category=${c}`}>{c}</Link>)}
+              {CATEGORIES.map((c) => <Link key={c} href={categoryHref(c)}>{c}</Link>)}
             </div>
             <Link href="/stories" className="post-more">Search all testimonies →</Link>
           </section>

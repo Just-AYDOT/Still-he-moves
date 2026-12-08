@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CheckStage from "@/components/v3/CheckStage";
 
-export const metadata: Metadata = { title: "How we check stories", description: "Every testimony is read by a person, checked with the storyteller, and only published with their approval." };
+export const metadata: Metadata = {
+  title: { absolute: "How We Check Every Testimony | Still He Moves" },
+  description: "See how Still He Moves reads and checks each testimony before it goes up, and how contributors can stay anonymous or withdraw their story.",
+  alternates: { canonical: "/how-we-check" },
+};
 
 // v3 · How we check (Figma 144:1125): one story followed through four hands.
 const NEVER: { label: string; icon: React.ReactNode }[] = [
