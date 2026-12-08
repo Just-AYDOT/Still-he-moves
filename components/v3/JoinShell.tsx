@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandMark from "@/components/BrandMark";
 import Fire from "./Fire";
 import JoinQuotes, { type JoinQuote } from "./JoinQuotes";
 import JoinWall from "./JoinWall";
@@ -9,7 +10,7 @@ import { site } from "@/lib/site";
 export default function JoinShell({ quotes, wall, children }: { quotes: JoinQuote[]; wall: JoinQuote[]; children: React.ReactNode }) {
   const logo = (cls: string) => (
     <Link href="/" className={cls} aria-label={`${site.name}, home`}>
-      <span className="logo-mark" aria-hidden="true">{site.name[0]}</span>
+      <span className="logo-mark" aria-hidden="true"><BrandMark /></span>
       <span>{site.name}</span>
     </Link>
   );

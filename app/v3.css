@@ -300,9 +300,19 @@
 
 /* ---------- Top bar (Figma: Feed v3 header) ---------- */
 .logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: -0.01em; text-decoration: none; color: var(--ink); white-space: nowrap; }
-.logo-mark { width: 32px; height: 32px; border-radius: 9px; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 20px; line-height: 1; }
-:root[data-theme="dark"] .logo-mark { background: var(--accent); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-mark { background: var(--accent); } }
+/* Logo: the cairn and flame (lib/mark.ts). Stones = testimonies set up; flame = prayer kept lit. */
+.logo-mark { display: inline-grid; place-items: center; line-height: 0; flex: none;
+  --mark-s1: #1b4a9e; --mark-s2: #4a84d6; --mark-s3: #a9ccf5; --mark-flame: #ff6b3d; --mark-heart: #ffb08a; }
+.brand-mark { display: block; overflow: visible; }
+.bm-s1 { fill: var(--mark-s1); } .bm-s2 { fill: var(--mark-s2); } .bm-s3 { fill: var(--mark-s3); }
+.bm-flame { fill: var(--mark-flame); } .bm-heart { fill: var(--mark-heart); }
+/* Seen on every page, so it stays still; the flame only stirs under a mouse pointer (Emil: frequent = near-imperceptible). */
+.bm-fire { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 200ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .logo:hover .bm-fire, .join-logo:hover .bm-fire { transform: scale(1.08, 1.14); } }
+@media (prefers-reduced-motion: reduce) { .bm-fire { transition: none; } }
+ .foot .logo-mark, .join-logo .logo-mark,
+:root[data-theme="dark"] .logo-mark { --mark-s1: #8db4ea; --mark-s2: #c3d9f6; --mark-s3: #eef5fd; --mark-flame: #ff7a3d; --mark-heart: #ffc29a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo-mark { --mark-s1: #8db4ea; --mark-s2: #c3d9f6; --mark-s3: #eef5fd; --mark-flame: #ff7a3d; --mark-heart: #ffc29a; } }
 .topbar { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid var(--stone); }
 .topbar-in { max-width: 1320px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; min-height: 64px; }
 @media (min-width: 768px) { .topbar-in { padding-inline: 32px; } }
@@ -748,7 +758,6 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
 @media (min-width: 960px) { .foot-brand { grid-column: auto; } }
 .foot-brand p { font-size: 15px; line-height: 23px; color: #c9d6ea; }
 .foot .logo { color: #fff; font-size: 22px; }
-.foot .logo-mark { background: #fff; color: #0e1b3d; }
 .foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .foot-col a { color: #dce7f5; text-decoration: none; font-size: 15px; display: inline-flex; min-height: 36px; align-items: center; position: relative; }
 .foot-col a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 220ms var(--ease-out); }
@@ -954,7 +963,6 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
    one small centred card in front. Phones keep the stacked panel + form. */
 .join-wall, .join-mark, .join-logo-top { display: none; }
 .join-logo { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 22px; }
-.join-logo .logo-mark { background: #fff; color: var(--navy); }
 .join { min-height: 100dvh; }
 @media (min-width: 0px) { /* every width: phones get the same floating card (person asked 2026-12-04) */
   .join { position: relative; display: grid; place-items: center; grid-template-columns: minmax(0, 1fr) !important;
@@ -977,7 +985,8 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
     background: var(--white); border-radius: 24px; border: 0; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.55);
     animation: join-card-in 240ms var(--ease-out) both; }
   .join-form > * { width: 100%; }
-  .join-mark { display: grid; place-items: center; width: 48px !important; height: 48px; border-radius: 14px; font-size: 26px; }
+  .join-mark { display: grid; place-items: center; width: 48px !important; height: 52px; }
+  .join-mark .brand-mark { width: 40px; height: auto; }
   .join-form h1 { font-size: 36px; }
   .join-form .muted { font-size: 15px; }
   .join-form .safe-list { justify-items: center; gap: 6px; padding-top: 16px; border-top: 1px solid var(--stone); }
@@ -994,7 +1003,6 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   .join { padding: 84px 14px 32px; align-content: center; }
   .join::before { height: 110px; }
   .join-logo-top { top: 22px; left: 20px; font-size: 19px; }
-  .join-logo-top .logo-mark { width: 30px; height: 30px; font-size: 17px; }
   .join-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; inset: -40px -40px; }
   .join-wall .join-col:nth-child(3) { display: none; }
   .join-col { gap: 12px; }
