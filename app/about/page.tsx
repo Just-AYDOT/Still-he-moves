@@ -26,12 +26,15 @@ const STONES = ["Healing", "Provision", "Deliverance"];
 const FAQ: { q: string; a: React.ReactNode; text: string }[] = [
   {
     q: "Are these testimonies real?",
-    a: <>Every story is written by the person who lived it, and a person on our team reads it before it appears. <Link href="/how-we-check">See how we check</Link>.</>,
-    text: "Every story is written by the person who lived it, and a person on our team reads it before it appears. See how we check.",
+    a: <>Every story is written by the person who lived it, and someone on our team reads it before it appears. <Link href="/how-we-check">See how we check</Link>.</>,
+    text: "Every story is written by the person who lived it, and someone on our team reads it before it appears. See how we check.",
   },
-  { q: "Can I share mine without my name?", a: "Yes. You can share under your name or anonymously.", text: "Yes. You can share under your name or anonymously." },
-  { q: "Does it cost anything?", a: "No. Reading and sharing are free.", text: "No. Reading and sharing are free." },
-  { q: "Can I take my story down?", a: <>Yes. <a href="#contact">Write to us</a> and we will remove it.</>, text: "Yes. Write to us and we will remove it." },
+  { q: "Can I share mine without my name?", a: "Yes. Share under your name, a short form of it, or as Anonymous.", text: "Yes. Share under your name, a short form of it, or as Anonymous." },
+  { q: "Who sees my phone number or email?", a: "Only our team, and only to check your story with you. It is never shown on the site.", text: "Only our team, and only to check your story with you. It is never shown on the site." },
+  { q: "Can I write in my own language?", a: "Yes. Write in English, Yorùbá, Igbo, Hausa, Pidgin or any other language.", text: "Yes. Write in English, Yorùbá, Igbo, Hausa, Pidgin or any other language." },
+  { q: "Who sees my prayer request?", a: "Someone on our team reads it first. Then it goes on the prayer wall so others can pray for you.", text: "Someone on our team reads it first. Then it goes on the prayer wall so others can pray for you." },
+  { q: "Does it cost anything?", a: "No. Reading, sharing and praying are free. We never ask for money.", text: "No. Reading, sharing and praying are free. We never ask for money." },
+  { q: "Can I take my story down?", a: <>Yes, any time. <a href="#contact">Write to us</a> and we will remove it.</>, text: "Yes, any time. Write to us and we will remove it." },
 ];
 
 export default async function About({ searchParams }: { searchParams: Promise<{ report?: string }> }) {
@@ -133,12 +136,20 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
         </div>
 
         <section className="ab-faq rise" aria-labelledby="faq">
-          <h2 id="faq">Questions people ask</h2>
+          <div className="ab-faq-head">
+            <h2 id="faq">Questions people ask</h2>
+            <p>Can’t find yours? <a href="#contact">Write to us</a>.</p>
+          </div>
           <div className="ab-faq-list">
-            {FAQ.map((f) => (
-              <details key={f.q} className="v3-card">
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
+            {FAQ.map((f, i) => (
+              /* name="faq" makes it an exclusive accordion: opening one closes the last. */
+              <details key={f.q} name="faq" className="faq-item" open={i === 0}>
+                <summary>
+                  <span className="faq-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="faq-q">{f.q}</span>
+                  <span className="faq-ic" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M8 3v10M3 8h10" /></svg></span>
+                </summary>
+                <div className="faq-a"><p>{f.a}</p></div>
               </details>
             ))}
           </div>
