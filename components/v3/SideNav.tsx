@@ -9,7 +9,7 @@ export default function SideNav() {
   return (
     <aside className="side-nav" aria-label="Sections">
       <nav>
-        <Link href="/" aria-current={isCurrent(path, "/") ? "page" : undefined}><HomeIcon /> Feed</Link>
+        <Link href="/" aria-current={isCurrent(path, "/") ? "page" : undefined}><HomeIcon /> Testimonies</Link>
         <Link href="/prayer-wall" aria-current={isCurrent(path, "/prayer-wall") ? "page" : undefined}><FlameIcon /> Prayer wall</Link>
       </nav>
       <div className="side-trust">

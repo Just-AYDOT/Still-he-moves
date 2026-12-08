@@ -19,9 +19,10 @@ const hand = Kalam({ subsets: ["latin", "latin-ext"], weight: "400", variable: "
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} · Testimonies of what God did`, template: `%s · ${site.name}` },
-  description: site.tagline + " Read one, then write yours.",
-  openGraph: { siteName: site.name, type: "website", locale: "en_NG" },
+  title: { default: `${site.name} | Real Christian Stories from All Over the World`, template: `%s | ${site.name}` },
+  description: "Read first-hand Christian testimonies of healing, provision, deliverance and salvation from all over the world. Checked by a person. Share yours free.",
+  applicationName: site.name,
+  openGraph: { siteName: site.name, type: "website" },
   twitter: { card: "summary_large_image" },
   manifest: "/manifest.webmanifest",
 };

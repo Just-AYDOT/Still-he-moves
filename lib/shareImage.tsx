@@ -95,3 +95,29 @@ export async function storyImage(story: Story, format: "og" | "status") {
     { ...size, fonts: await fonts() }
   );
 }
+
+/** 1200×630 link preview for the site and its category pages: navy, the name, one plain line, a field of fire. */
+export async function siteImage(title: string, line: string) {
+  const field = (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {Array.from({ length: 6 }, (_, r) => (
+        <div key={r} style={{ display: "flex", gap: 24 }}>
+          {Array.from({ length: 5 }, (_, c) => <Flame key={c} size={34} dim={(r * 7 + c * 3) % 4 === 0} />)}
+        </div>
+      ))}
+    </div>
+  );
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0e1b3d", padding: 72, gap: 56, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 24 }}>
+          <div style={{ fontFamily: "Sans", fontSize: 24, color: "#c9d6ea", letterSpacing: 0.5 }}>{site.name}</div>
+          <div style={{ fontFamily: "Serif", fontSize: title.length > 34 ? 64 : 76, lineHeight: 1.02, color: "#ffffff", letterSpacing: -1 }}>{title}</div>
+          <div style={{ fontFamily: "Sans", fontSize: 26, lineHeight: 1.4, color: "#dce7f5" }}>{clip(line, 120)}</div>
+        </div>
+        {field}
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: await fonts() }
+  );
+}

@@ -27,7 +27,7 @@ export default function FirstVisit() {
     if (done.current) return;
     done.current = true;
     ref.current?.close();
-    router.replace(pick ? `/stories?category=${encodeURIComponent(pick)}` : "/stories", { scroll: false });
+    router.replace(pick ? `/stories/${pick.toLowerCase()}` : "/stories", { scroll: false });
   };
 
   return (

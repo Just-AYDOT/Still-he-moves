@@ -3,7 +3,7 @@ import Link from "next/link";
 import { isAdmin } from "@/lib/admin";
 import { adminPrayers, adminStories, isDemo, openReports, sampleCount, subscriberCount } from "@/lib/db";
 import { PARTS } from "@/lib/site";
-import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, removeSamplesAction, storyEditAction, storyStatusAction } from "./actions";
+import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, removeSamplesAction, storyEditAction, storyHeadlineAction, storyStatusAction } from "./actions";
 import LoginForm from "./LoginForm";
 import "./admin.css";
 
@@ -52,7 +52,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <p className="body-s"><b>Contact (private):</b> {s.contact} {s.consent ? "· consent given" : "· NO consent"}</p>
               <form action={storyEditAction} className="admin-form">
                 <input type="hidden" name="id" value={s.id} />
-                <label>Title<input name="title" className="input" defaultValue={s.title} /></label>
+                <label>Title (a clear headline: what God did, e.g. “Healed of seizures after three years”)<input name="title" className="input" defaultValue={s.title} /></label>
+                <label>Summary for Google and link previews (optional, one or two sentences, about 150 characters)<textarea name="summary" className="textarea" defaultValue={s.summary ?? ""} rows={2} maxLength={200} /></label>
                 {PARTS.map((p) => (
                   <label key={p.key}>{p.title}<textarea name={p.key} className="textarea" defaultValue={s[p.key]} rows={5} /></label>
                 ))}
@@ -124,6 +125,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <Link href={`/stories/${s.slug}`} className="link-plain">{s.title}</Link>
               <span className="muted body-s">{s.amen_count} Amen · {s.contact}</span>
               <form action={storyStatusAction}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="status" value="withdrawn" /><button className="btn btn-outline btn-sm no-arrow">Withdraw</button></form>
+              <details style={{ flexBasis: "100%" }}>
+                <summary className="body-s">Edit headline and summary</summary>
+                <form action={storyHeadlineAction} className="admin-form">
+                  <input type="hidden" name="id" value={s.id} />
+                  <label>Headline<input name="title" className="input" defaultValue={s.title} required /></label>
+                  <label>Summary for Google and link previews (about 150 characters)<textarea name="summary" className="textarea" defaultValue={s.summary ?? ""} rows={2} maxLength={200} /></label>
+                  <button className="btn btn-outline btn-sm no-arrow">Save</button>
+                </form>
+              </details>
             </div>
           ))}
           <h2 className="h-s" style={{ marginTop: 24 }}>Prayers on the wall</h2>

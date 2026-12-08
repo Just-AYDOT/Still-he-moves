@@ -2,12 +2,13 @@ import type { Story } from "./types";
 
 // Until storytellers send their own photos (with consent), each kind of testimony leads with a scene photo.
 // The crop shifts per story so a feed of the same kind doesn't repeat the exact same picture.
-const SCENES: Record<string, { src: string; focus: string[] }> = {
-  Healing: { src: "/photos/bedside-prayer.jpg", focus: ["50% 30%", "50% 55%", "40% 40%"] },
-  Provision: { src: "/photos/envelope.jpg", focus: ["50% 45%", "50% 25%", "50% 65%"] },
-  Marriage: { src: "/photos/worship.jpg", focus: ["35% 35%", "60% 30%", "50% 50%"] },
-  Deliverance: { src: "/photos/testimony.jpg", focus: ["50% 35%", "40% 30%", "60% 40%"] },
-  Salvation: { src: "/photos/worship.jpg", focus: ["50% 25%", "30% 40%", "65% 45%"] },
+// alt describes the scene photo only: it is not a picture of the storyteller.
+const SCENES: Record<string, { src: string; focus: string[]; alt: string }> = {
+  Healing: { src: "/photos/bedside-prayer.jpg", focus: ["50% 30%", "50% 55%", "40% 40%"], alt: "A family praying at a bedside" },
+  Provision: { src: "/photos/envelope.jpg", focus: ["50% 45%", "50% 25%", "50% 65%"], alt: "Hands holding an envelope" },
+  Marriage: { src: "/photos/worship.jpg", focus: ["35% 35%", "60% 30%", "50% 50%"], alt: "A congregation worshipping in church" },
+  Deliverance: { src: "/photos/testimony.jpg", focus: ["50% 35%", "40% 30%", "60% 40%"], alt: "A man giving thanks at the front of a church" },
+  Salvation: { src: "/photos/worship.jpg", focus: ["50% 25%", "30% 40%", "65% 45%"], alt: "A congregation worshipping in church" },
 };
 
 function hash(s: string) {
@@ -18,5 +19,5 @@ function hash(s: string) {
 
 export function storyPhoto(story: Pick<Story, "slug" | "category">) {
   const scene = SCENES[story.category] ?? SCENES.Salvation;
-  return { src: scene.src, focus: scene.focus[hash(story.slug) % scene.focus.length] };
+  return { src: scene.src, alt: scene.alt, focus: scene.focus[hash(story.slug) % scene.focus.length] };
 }

@@ -34,8 +34,8 @@ export default function FeedPost({ story, demo, i = 0 }: { story: Story; demo: b
         <div className="post-line">
           <span className="av xs" aria-hidden="true">{initials(story.author_name)}</span>
           <span className="name">{story.author_name}</span>
-          <Checked />
-          {(demo || story.sample) && <span className="sample-tag">Sample</span>}
+          {/* "Checked" is only ever shown on a story a person on the team actually read. */}
+          {demo || story.sample ? <span className="sample-tag">Sample</span> : <Checked />}
           <span className="meta">· {meta}</span>
         </div>
         <ViewTransition name={`title-${story.slug}`} share="morph" default="none">

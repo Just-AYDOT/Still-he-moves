@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { categoryHref, ld, organizationLd } from "@/lib/seo";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "About", description: `Why ${site.name} exists, and who is behind it.` };
+export const metadata: Metadata = {
+  title: { absolute: "About Still He Moves | Real Christian Stories from All Over the World" },
+  description: "Still He Moves is a Christian testimony site for people everywhere, started in Lagos. Real stories of what God has done, read and checked by a person. No ads, no asking for money.",
+  alternates: { canonical: "/about" },
+};
 
 const TEAM = [
   { name: "Abu Emmanuel", role: "Co-Founder", initials: "AE" },
@@ -17,14 +22,43 @@ const NOT: { label: string; icon: React.ReactNode }[] = [
 ];
 const STONES = ["Healing", "Provision", "Deliverance"];
 
+// Keep every answer true to how the team actually works.
+const FAQ: { q: string; a: React.ReactNode; text: string }[] = [
+  {
+    q: "Are these testimonies real?",
+    a: <>Every story is written by the person who lived it, and a person on our team reads it before it appears. <Link href="/how-we-check">See how we check</Link>.</>,
+    text: "Every story is written by the person who lived it, and a person on our team reads it before it appears. See how we check.",
+  },
+  { q: "Can I share mine without my name?", a: "Yes. You can share under your name or anonymously.", text: "Yes. You can share under your name or anonymously." },
+  { q: "Does it cost anything?", a: "No. Reading and sharing are free.", text: "No. Reading and sharing are free." },
+  { q: "Can I take my story down?", a: <>Yes. <a href="#contact">Write to us</a> and we will remove it.</>, text: "Yes. Write to us and we will remove it." },
+];
+
 export default async function About({ searchParams }: { searchParams: Promise<{ report?: string }> }) {
   const { report } = await searchParams;
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   const wa = process.env.NEXT_PUBLIC_CONTACT_WHATSAPP?.replace(/[^0-9]/g, "");
   const subject = report ? `Report: ${report}` : "Hello";
 
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "AboutPage",
+      name: `About ${site.name}`,
+      url: `${site.url}/about`,
+      inLanguage: "en",
+      about: { ...organizationLd, "@context": undefined },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.text } })),
+    },
+  ];
+
   return (
     <div className="v3">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLd) }} />
       <div className="page-in ab-page">
         <header className="ab-hero rise">
           <Image src="/photos/testimony.jpg" alt="A man smiling as he shares his testimony in church" fill priority sizes="(min-width: 1180px) 1120px, 100vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} />
@@ -34,16 +68,40 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
           </div>
         </header>
 
+        <p className="ab-intro rise">
+          {site.name} is a Christian testimony site, started in Lagos. We collect first-hand stories of healing, provision, deliverance and salvation from all over the world, and every one is read by a person before it goes up.
+        </p>
+
         <section className="ab-stones rise" aria-labelledby="stones">
-          <div className="ab-cairn" aria-hidden="true">
-            {STONES.map((s, i) => <span key={s} className={`ab-stone s${i}`}>{s}</span>)}
-          </div>
+          <nav className="ab-cairn" aria-label="Testimonies by kind">
+            {STONES.map((s, i) => <Link key={s} href={categoryHref(s)} className={`ab-stone s${i}`}>{s}</Link>)}
+          </nav>
           <div className="ab-stones-text">
             <p className="ab-eyebrow" id="stones">Why we call them stones</p>
             <blockquote>“Thus far the Lord has helped us.”</blockquote>
             <p className="muted">1 Samuel 7:12. Samuel set up a stone so the next generation would ask what it meant. Each testimony here is one.</p>
           </div>
         </section>
+
+        <div className="ab-row ab-why">
+          <section className="v3-card rise" aria-labelledby="why">
+            <h2 id="why">Why testimony matters</h2>
+            <p>
+              Revelation 12:11 says believers overcame “by the word of their testimony.” We built this place because many people have seen God move and never had anywhere to say so.
+              A story that stays in one house helps one house. A story kept here can reach someone who is praying tonight and needs to know God still answers.
+            </p>
+          </section>
+          <section className="v3-card rise" aria-labelledby="read">
+            <h2 id="read">What you can read here</h2>
+            <p>
+              Testimonies of <Link href={categoryHref("Healing")}>healing</Link>, <Link href={categoryHref("Provision")}>provision</Link>, <Link href={categoryHref("Marriage")}>marriage</Link>, <Link href={categoryHref("Deliverance")}>deliverance</Link> and <Link href={categoryHref("Salvation")}>salvation</Link>, plus a <Link href="/prayer-wall">prayer wall</Link> where you can ask for prayer and tell us when it is answered.
+            </p>
+            <p className="ab-links">
+              <Link href="/stories" className="btn btn-primary btn-sm no-arrow">Browse all testimonies</Link>
+              <Link href="/how-we-check" className="link-plain">Read how we check</Link>
+            </p>
+          </section>
+        </div>
 
         <div className="ab-row">
         <section className="ab-team rise" aria-labelledby="team">
@@ -73,6 +131,18 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
           </ul>
         </section>
         </div>
+
+        <section className="ab-faq rise" aria-labelledby="faq">
+          <h2 id="faq">Questions people ask</h2>
+          <div className="ab-faq-list">
+            {FAQ.map((f) => (
+              <details key={f.q} className="v3-card">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
 
         <section id="contact" className="ab-contact rise" aria-labelledby="contact-h">
           <h2 id="contact-h">{report ? "Report a story" : "Write to us"}</h2>

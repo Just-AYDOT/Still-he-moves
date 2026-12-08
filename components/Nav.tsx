@@ -10,7 +10,7 @@ import { useMember } from "./v3/useMember";
 
 // v3 header (Figma: Feed v3 top bar) and the phone tab bar (Figma: iPhone · Feed v3).
 const LINKS = [
-  { href: "/", label: "Feed" },
+  { href: "/", label: "Testimonies" },
   { href: "/prayer-wall", label: "Prayer wall" },
   { href: "/how-we-check", label: "How we check" },
   { href: "/about", label: "About" },
@@ -70,7 +70,7 @@ export default function Nav() {
       </header>
 
       <nav className="tabbar" aria-label="Main">
-        <TabLink href="/" label="Feed" path={path}><HomeIcon /></TabLink>
+        <TabLink href="/" label="Stories" path={path}><HomeIcon /></TabLink>
         <TabLink href="/prayer-wall" label="Prayer wall" path={path}><FlameIcon /></TabLink>
         <Link href="/share" className="tab-plus press" aria-label="Share what God did">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>

@@ -38,7 +38,17 @@ export async function storyStatusAction(form: FormData) {
 export async function storyEditAction(form: FormData) {
   await guard();
   const get = (k: string) => String(form.get(k) ?? "").trim();
-  await updateStoryText(get("id"), { title: get("title"), struggle: get("struggle"), prayer: get("prayer"), turning: get("turning"), now: get("now"), pull_quote: get("pull_quote") || null, admin_note: get("admin_note") || null });
+  await updateStoryText(get("id"), { title: get("title"), summary: get("summary") || null, struggle: get("struggle"), prayer: get("prayer"), turning: get("turning"), now: get("now"), pull_quote: get("pull_quote") || null, admin_note: get("admin_note") || null });
+  refresh();
+}
+
+/** Live stories: fix the headline and the search-result summary without touching the story itself. */
+export async function storyHeadlineAction(form: FormData) {
+  await guard();
+  const get = (k: string) => String(form.get(k) ?? "").trim();
+  const title = get("title");
+  if (!title) return;
+  await updateStoryText(get("id"), { title, summary: get("summary").slice(0, 200) || null });
   refresh();
 }
 

@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Privacy", description: "What we collect, why, and how to have it removed." };
+export const metadata: Metadata = {
+  title: { absolute: "Privacy Policy | Still He Moves" },
+  description: "How Still He Moves handles your personal details, anonymous testimonies, and email address.",
+  alternates: { canonical: "/privacy" },
+};
 
 // At a glance first: one icon and one line each. The full wording opens underneath.
 const ITEMS: { h: string; short: string; icon: React.ReactNode; full: React.ReactNode }[] = [

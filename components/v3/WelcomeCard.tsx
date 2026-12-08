@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Fire from "./Fire";
 import { useMember } from "./useMember";
+import { site } from "@/lib/site";
 
 // Visitor welcome (Figma: Home signed out 149:1292). Hidden once someone is signed in.
 const FACES = ["portrait-chiamaka", "portrait-okonkwo", "portrait-tolu-ade"];
@@ -23,6 +24,10 @@ export default function WelcomeCard({ today, names }: { today: number; names: st
         {who}
       </p>
       <h1 id="welcome-h">Real people telling what God did.</h1>
+      {/* The one-line definition search engines and AI answers quote. Keep it plain and factual. */}
+      <p className="welcome-sub">
+        {site.name} is a Christian testimony site. We share first-hand stories of healing, provision, deliverance and salvation from all over the world, and every one is read by a person before it goes up.
+      </p>
       <div className="welcome-actions">
         {me.loaded && me.enabled ? (
           <Link href="/join" className="w-btn w-btn-light press g-btn"><GoogleG /> Join with Google</Link>
