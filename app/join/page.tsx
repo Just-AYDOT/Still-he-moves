@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import JoinCard from "@/components/v3/JoinCard";
 import { AltarMark } from "@/components/Mark";
 import JoinShell from "@/components/v3/JoinShell";
-import { authEnabled, currentMember } from "@/lib/auth";
+import { authEnabled, currentMember, phoneEnabled } from "@/lib/auth";
 import { joinQuotes } from "@/lib/joinQuotes";
 import { site } from "@/lib/site";
 
@@ -22,7 +22,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   return (
     <JoinShell quotes={quotes} wall={wall}>
       <span className="join-mark" aria-hidden="true"><AltarMark size={26} /></span>
-      <JoinCard next={next} initialMode={sp.mode === "signin" ? "signin" : "join"} enabled={authEnabled()} siteName={site.name} />
+      <JoinCard next={next} initialMode={sp.mode === "signin" ? "signin" : "join"} enabled={authEnabled()} phone={phoneEnabled()} siteName={site.name} />
     </JoinShell>
   );
 }
