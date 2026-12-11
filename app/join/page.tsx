@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import JoinCard from "@/components/v3/JoinCard";
+import { AltarMark } from "@/components/Mark";
 import JoinShell from "@/components/v3/JoinShell";
 import { authEnabled, currentMember } from "@/lib/auth";
 import { joinQuotes } from "@/lib/joinQuotes";
@@ -20,7 +21,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
 
   return (
     <JoinShell quotes={quotes} wall={wall}>
-      <span className="logo-mark join-mark" aria-hidden="true">{site.name[0]}</span>
+      <span className="join-mark" aria-hidden="true"><AltarMark size={26} /></span>
       <JoinCard next={next} initialMode={sp.mode === "signin" ? "signin" : "join"} enabled={authEnabled()} siteName={site.name} />
     </JoinShell>
   );

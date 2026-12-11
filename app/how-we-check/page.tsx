@@ -56,7 +56,7 @@ export default function HowWeCheck() {
                 </li>
               ))}
             </ul>
-            <Link href="/share" className="w-btn w-btn-light press">Share what God did</Link>
+            <Link href="/share" className="w-btn w-btn-primary press">Share what God did</Link>
           </section>
         </div>
       </div>

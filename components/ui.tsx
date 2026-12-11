@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { site } from "@/lib/site";
+import { AltarMark } from "./Mark";
 
 export function ArrowIcon() {
   return (
@@ -28,8 +29,8 @@ export function ButtonLink({ href, children, kind = "primary", arrow = true, sma
 export function Logo() {
   return (
     <Link href="/" className="logo" aria-label={`${site.name}, home`}>
-      <span className="logo-mark" aria-hidden="true">{site.name[0]}</span>
-      <span className="logo-name">{site.name}</span>
+      <AltarMark size={30} className="logo-mark" />
+      <span className="logo-name" aria-hidden="true">{site.name.replace(/\s+/g, "")}</span>
     </Link>
   );
 }
@@ -41,10 +42,10 @@ export function Eyebrow({ children, plain = false }: { children: ReactNode; plai
 export function StoneStack({ size = 64 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <ellipse cx="32" cy="52" rx="24" ry="9" fill="#b9c6d8" />
-      <ellipse cx="31" cy="37" rx="18" ry="8" fill="#d3d9e2" />
-      <ellipse cx="33" cy="24" rx="13" ry="6.5" fill="#8fa3c0" />
-      <ellipse cx="32" cy="13" rx="8" ry="4.5" fill="#2f5d9e" />
+      <ellipse cx="32" cy="52" rx="24" ry="9" fill="#d7cfcd" />
+      <ellipse cx="31" cy="37" rx="18" ry="8" fill="#eae3e0" />
+      <ellipse cx="33" cy="24" rx="13" ry="6.5" fill="#aaa3a0" />
+      <ellipse cx="32" cy="13" rx="8" ry="4.5" fill="#6e1a37" />
     </svg>
   );
 }
@@ -52,10 +53,10 @@ export function StoneStack({ size = 64 }: { size?: number }) {
 // Stones for the four parts: one more stone per step, like the Figma "Raise your stone" row
 export function Stones({ count }: { count: number }) {
   const stones = [
-    { cx: 85, cy: 128, rx: 62, ry: 17, fill: "#b9c6d8" },
-    { cx: 82, cy: 98, rx: 46, ry: 14, fill: "#d3d9e2" },
-    { cx: 88, cy: 72, rx: 33, ry: 11, fill: "#8fa3c0" },
-    { cx: 85, cy: 50, rx: 20, ry: 8, fill: "#2f5d9e" },
+    { cx: 85, cy: 128, rx: 62, ry: 17, fill: "#d7cfcd" },
+    { cx: 82, cy: 98, rx: 46, ry: 14, fill: "#eae3e0" },
+    { cx: 88, cy: 72, rx: 33, ry: 11, fill: "#aaa3a0" },
+    { cx: 85, cy: 50, rx: 20, ry: 8, fill: "#6e1a37" },
   ];
   return (
     <svg width="170" height="150" viewBox="0 0 170 150" aria-hidden="true">

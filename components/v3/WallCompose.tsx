@@ -38,7 +38,7 @@ export default function WallCompose({ demo, next = "/prayer-wall#post", onDone }
       <div id="post" className="v3-card compose" style={{ scrollMarginTop: 120 }}>
         <p className="h-s">Ask for prayer</p>
         <p className="muted">Praying is free. Posting needs an account.</p>
-        <div><Link href={`/join?next=${encodeURIComponent(next)}`} className="btn btn-secondary btn-sm no-arrow g-btn"><GoogleG /> Join with Google</Link></div>
+        <div><Link href={`/join?next=${encodeURIComponent(next)}`} className="btn btn-primary btn-sm no-arrow g-btn"><GoogleG /> Join with Google</Link></div>
       </div>
     );
 

@@ -159,9 +159,9 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
           <h2 id="contact-h">{report ? "Report a story" : "Write to us"}</h2>
           <p>{report ? "Tell us what is wrong and we will look within two days." : "Questions, corrections, a story to withdraw, or a church that wants to partner."}</p>
           <div className="ab-contact-actions">
-            {email && <a className="w-btn w-btn-light press" href={`mailto:${email}?subject=${encodeURIComponent(subject)}`}>Email us</a>}
-            {wa && <a className="w-btn w-btn-ghost press" href={`https://wa.me/${wa}?text=${encodeURIComponent(subject)}`} target="_blank" rel="noopener noreferrer">WhatsApp us</a>}
-            {!email && !wa && <Link href="/report" className="w-btn w-btn-light press">Report a post</Link>}
+            {email && <a className="w-btn w-btn-primary press" href={`mailto:${email}?subject=${encodeURIComponent(subject)}`}>Email us</a>}
+            {wa && <a className="w-btn w-btn-outline press" href={`https://wa.me/${wa}?text=${encodeURIComponent(subject)}`} target="_blank" rel="noopener noreferrer">WhatsApp us</a>}
+            {!email && !wa && <Link href="/report" className="w-btn w-btn-primary press">Report a post</Link>}
           </div>
           {!email && !wa && <p className="ab-soon">Email and WhatsApp coming soon.</p>}
         </section>
