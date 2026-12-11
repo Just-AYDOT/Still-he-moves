@@ -64,7 +64,7 @@ export const organizationLd = {
   name: site.name,
   url: site.url,
   logo: `${site.url}/icon.svg`,
-  description: "A Christian testimony site for people everywhere, started in Lagos, Nigeria. First-hand stories of what God has done, read by a person before they are published.",
+  description: "A community for real Christian testimonies and prayer, for people everywhere, started in Lagos, Nigeria. First-hand stories of what God has done, read by a person before they are published.",
   foundingLocation: { "@type": "Place", name: "Lagos, Nigeria" },
   founder: [
     { "@type": "Person", name: "Abu Emmanuel", jobTitle: "Co-Founder" },

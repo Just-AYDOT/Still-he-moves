@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: { absolute: "About Still He Moves | Real Christian Stories from All Over the World" },
-  description: "Still He Moves is a Christian testimony site for people everywhere, started in Lagos. Real stories of what God has done, read and checked by a person. No ads, no asking for money.",
+  description: "Still He Moves is a community for real Christian testimonies and prayer, started in Lagos. Every story is read by a person. No ads, no asking for money.",
   alternates: { canonical: "/about" },
 };
 
@@ -72,7 +72,7 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
         </header>
 
         <p className="ab-intro rise">
-          {site.name} is a Christian testimony site, started in Lagos. We collect first-hand stories of healing, provision, deliverance and salvation from all over the world, and every one is read by a person before it goes up.
+          {site.name} is a community where Christians share real testimonies and pray for one another. It started in Lagos. We collect first-hand stories of healing, provision, deliverance and salvation from all over the world, and every one is read by a person before it goes up.
         </p>
 
         <section className="ab-stones rise" aria-labelledby="stones">
