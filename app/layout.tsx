@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ViewTransition } from "react";
 import { Charis_SIL, Fira_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
 import FooterGate from "@/components/FooterGate";
@@ -49,7 +50,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip">Skip to content</a>
         {isDemo() && <div className="demo-banner">Preview mode: sample stories are shown and nothing you submit is saved yet.</div>}
         <NavGate><Nav /></NavGate>
-        <main id="main">{children}</main>
+        {/* Page changes: the old page fades out fast, the new one fades in and settles up a few pixels. Header and footer stay put. */}
+        <main id="main"><ViewTransition default="none" update="page" enter="page" exit="page">{children}</ViewTransition></main>
         <FooterGate><Footer /></FooterGate>
         <Reveal />
       </body>
