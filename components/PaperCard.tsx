@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Story } from "@/lib/types";
 
 export function excerptOf(s: Story, max = 150) {
-  const t = (s.turning || s.struggle || "").trim();
+  const t = (s.body || s.turning || s.struggle || "").trim();
   return t.length > max ? t.slice(0, t.lastIndexOf(" ", max)) + "…" : t;
 }
 

@@ -55,9 +55,10 @@ export default async function StoryPage({ params }: Props) {
   if (!story) notFound();
   const related = await relatedStories(story);
   const demo = isDemo();
-  const words = [story.struggle, story.prayer, story.turning, story.now].join(" ").split(/\s+/).length;
+  const words = [story.body ?? "", story.struggle, story.prayer, story.turning, story.now].join(" ").split(/\s+/).length;
   const minutes = Math.max(1, Math.round(words / 200));
   const shared = story.published_at ? new Date(story.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const happened = story.happened_on ? new Date(story.happened_on + "T12:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : "";
   const url = `${site.url}/stories/${story.slug}`;
   const photo = storyPhoto(story);
 
@@ -96,7 +97,7 @@ export default async function StoryPage({ params }: Props) {
           <article className="v3-card t-article">
             <div className="t-photo">
               <ViewTransition name={`photo-${story.slug}`} share="morph" default="none">
-                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1100px) 720px, 100vw" style={{ objectPosition: photo.focus }} priority />
+                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1100px) 720px, 100vw" style={{ objectPosition: photo.focus }} priority unoptimized={photo.own} />
               </ViewTransition>
               <Link href={catPath} className="post-kind">{story.category}</Link>
             </div>
@@ -110,6 +111,14 @@ export default async function StoryPage({ params }: Props) {
             <ViewTransition name={`title-${story.slug}`} share="morph" default="none">
               <h1 className="t-title">{story.title}</h1>
             </ViewTransition>
+            {story.body ? (
+              <section className="t-part">
+                {happened && <h2>{`It happened in ${happened}`}</h2>}
+                {story.body.split(/\n{2,}|\n/).filter((x) => x.trim()).map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
+              </section>
+            ) : null}
             {PARTS.map((p) =>
               story[p.key] ? (
                 <section key={p.key} className="t-part">

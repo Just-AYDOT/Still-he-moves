@@ -63,6 +63,9 @@ function toStory(d: Doc): StoryPrivate {
     prayer: x.prayer ?? "",
     turning: x.turning ?? "",
     now: x.now ?? "",
+    body: x.body ?? "",
+    happened_on: x.happened_on ?? null,
+    has_photo: !!x.has_photo,
     pull_quote: x.pull_quote ?? null,
     summary: x.summary ?? null,
     amen_count: x.amen_count ?? 0,
@@ -121,7 +124,7 @@ export async function listStories(opts: { category?: string; q?: string; limit?:
   if (opts.category) rows = rows.filter((s) => s.category === opts.category);
   if (opts.q) {
     const q = opts.q.toLowerCase();
-    rows = rows.filter((s) => [s.title, s.city, s.struggle, s.prayer, s.turning, s.now].join(" ").toLowerCase().includes(q));
+    rows = rows.filter((s) => [s.title, s.city, s.body ?? "", s.struggle, s.prayer, s.turning, s.now].join(" ").toLowerCase().includes(q));
   }
   return rows.slice(0, limit);
 }
@@ -183,6 +186,8 @@ export type NewStory = {
   prayer: string;
   turning: string;
   now: string;
+  body?: string;
+  happened_on?: string | null;
   contact: string | null;
   consent: boolean;
   uid?: string | null;
@@ -200,11 +205,29 @@ function slugify(s: string) {
   );
 }
 
-export async function createStory(input: NewStory): Promise<{ ok: true; demo: boolean }> {
+export async function createStory(input: NewStory, photo?: string | null): Promise<{ ok: true; demo: boolean }> {
   if (isDemo()) return { ok: true, demo: true };
   const slug = `${slugify(input.title)}-${Math.random().toString(36).slice(2, 6)}`;
-  await db().collection("stories").add({ ...input, slug, status: "pending", amen_count: 0, pull_quote: null, admin_note: null, created_at: FieldValue.serverTimestamp(), published_at: null });
+  const ref = await db().collection("stories").add({ ...input, has_photo: !!photo, slug, status: "pending", amen_count: 0, pull_quote: null, admin_note: null, created_at: FieldValue.serverTimestamp(), published_at: null });
+  // The photo lives in its own document so feed queries stay light (Firestore documents cap at 1 MB).
+  if (photo) await db().collection("story_photos").doc(ref.id).set({ data: photo, created_at: FieldValue.serverTimestamp() });
   return { ok: true, demo: false };
+}
+
+/** A storyteller's photo as bytes, only for a published story unless `any` (team review). */
+export async function getStoryPhoto(id: string, any = false): Promise<{ type: string; bytes: Buffer } | null> {
+  if (isDemo()) return null;
+  const story = await db().collection("stories").doc(id).get();
+  if (!story.exists || !story.get("has_photo")) return null;
+  if (!any && story.get("status") !== "published") return null;
+  const p = await db().collection("story_photos").doc(id).get();
+  const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(p.get("data") ?? "");
+  return m ? { type: m[1], bytes: Buffer.from(m[2], "base64") } : null;
+}
+
+export async function removeStoryPhoto(id: string) {
+  await db().collection("story_photos").doc(id).delete();
+  await db().collection("stories").doc(id).update({ has_photo: false });
 }
 
 async function bump(collection: string, id: string, field: string, allowed: string[]): Promise<number | null> {
@@ -303,7 +326,7 @@ export async function setStoryStatus(id: string, status: StoryStatus) {
   await db().collection("stories").doc(id).update(patch);
 }
 
-export async function updateStoryText(id: string, fields: Partial<Pick<StoryPrivate, "title" | "summary" | "struggle" | "prayer" | "turning" | "now" | "pull_quote" | "admin_note">>) {
+export async function updateStoryText(id: string, fields: Partial<Pick<StoryPrivate, "title" | "summary" | "body" | "struggle" | "prayer" | "turning" | "now" | "pull_quote" | "admin_note">>) {
   await db().collection("stories").doc(id).update(fields);
 }
 

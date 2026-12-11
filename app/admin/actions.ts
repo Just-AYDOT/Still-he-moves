@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdmin, logIn, logOut } from "@/lib/admin";
-import { closeReport, loadSamples, removeSamples, setPrayerStatus, setStoryStatus, updateStoryText } from "@/lib/db";
+import { closeReport, loadSamples, removeSamples, setPrayerStatus, removeStoryPhoto, setStoryStatus, updateStoryText } from "@/lib/db";
 import type { PrayerStatus, StoryStatus } from "@/lib/types";
 
 async function guard() {
@@ -38,7 +38,14 @@ export async function storyStatusAction(form: FormData) {
 export async function storyEditAction(form: FormData) {
   await guard();
   const get = (k: string) => String(form.get(k) ?? "").trim();
-  await updateStoryText(get("id"), { title: get("title"), summary: get("summary") || null, struggle: get("struggle"), prayer: get("prayer"), turning: get("turning"), now: get("now"), pull_quote: get("pull_quote") || null, admin_note: get("admin_note") || null });
+  const text = form.has("body") ? { body: get("body") } : { struggle: get("struggle"), prayer: get("prayer"), turning: get("turning"), now: get("now") };
+  await updateStoryText(get("id"), { title: get("title"), summary: get("summary") || null, ...text, pull_quote: get("pull_quote") || null, admin_note: get("admin_note") || null });
+  refresh();
+}
+
+export async function storyPhotoRemoveAction(form: FormData) {
+  await guard();
+  await removeStoryPhoto(String(form.get("id")));
   refresh();
 }
 

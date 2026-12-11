@@ -7,7 +7,7 @@ import AmenButton from "./AmenButton";
 import { ago, Checked, initials, ShareIcon } from "./bits";
 
 function bodyOf(s: Story) {
-  return (s.struggle || s.turning || "").trim().replace(/\s+/g, " ");
+  return (s.body || s.struggle || s.turning || "").trim().replace(/\s+/g, " ");
 }
 
 // A short opening line, cut on a word, so the card reads like a post with more behind it.
@@ -26,7 +26,7 @@ export default function FeedPost({ story, demo, i = 0 }: { story: Story; demo: b
     <article className="v3-card post rise">
       <div className="post-photo">
         <ViewTransition name={`photo-${story.slug}`} share="morph" default="none">
-          <Image src={photo.src} alt="" fill sizes="(min-width: 700px) 640px, 100vw" style={{ objectPosition: photo.focus }} priority={i < 2} />
+          <Image src={photo.src} alt="" fill sizes="(min-width: 700px) 640px, 100vw" style={{ objectPosition: photo.focus }} priority={i < 2} unoptimized={photo.own} />
         </ViewTransition>
         <span className="post-kind">{story.category}</span>
       </div>

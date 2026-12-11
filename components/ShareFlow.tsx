@@ -1,42 +1,58 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, PARTS, type Category, type PartKey } from "@/lib/site";
+import { CATEGORIES, type Category } from "@/lib/site";
 import { Checked, initials } from "./v3/bits";
 import { useMember } from "./v3/useMember";
 import WallCompose from "./v3/WallCompose";
 
-// v3 write sheet (Figma: Write sheet 150:1152). One page: title, four parts as an accordion, kind, name, contact.
+// v3 write sheet. One simple form, no account needed (tester feedback, Dec 2026):
+// the story in one box, when it happened, an optional photo, what kind, a name or Anonymous, optional contact.
 type Draft = {
   category: Category | "";
-  city: string;
-  language: string;
-  struggle: string;
-  prayer: string;
-  turning: string;
-  now: string;
-  title: string;
+  body: string;
+  happened_on: string;
   anonymous: boolean;
   name: string;
   contact: string;
   consent: boolean;
 };
 
-const EMPTY: Draft = { category: "", city: "", language: "English", struggle: "", prayer: "", turning: "", now: "", title: "", anonymous: true, name: "", contact: "", consent: false };
-const KEY = "testimony-draft-v1";
-const LANGS = ["English", "Yorùbá", "Igbo", "Hausa", "Pidgin", "Other"];
-const ASK: Record<PartKey, string> = {
-  struggle: "What were you facing?",
-  prayer: "What did you ask God for, and who prayed with you?",
-  turning: "What changed, and when?",
-  now: "Where are you today?",
-};
+const EMPTY: Draft = { category: "", body: "", happened_on: "", anonymous: true, name: "", contact: "", consent: false };
+const KEY = "testimony-draft-v2";
 const words = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+const today = () => new Date().toISOString().slice(0, 10);
+
+// Shrink a phone photo before it is sent: longest side 1280 px, JPEG. Keeps uploads small on mobile data.
+async function shrink(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, fail) => {
+      const i = new window.Image();
+      i.onload = () => ok(i);
+      i.onerror = fail;
+      i.src = url;
+    });
+    for (const [max, q] of [[1280, 0.8], [1024, 0.7], [800, 0.6]] as const) {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k);
+      c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      const out = c.toDataURL("image/jpeg", q);
+      if (out.length < 900_000) return out;
+    }
+    throw new Error("too big");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 
 export default function ShareFlow({ demo }: { demo: boolean }) {
   const me = useMember();
   const [d, setD] = useState<Draft>(EMPTY);
-  const [open, setOpen] = useState<PartKey>("struggle");
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [photoNote, setPhotoNote] = useState("");
   const [saved, setSaved] = useState(false);
   const [restored, setRestored] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -63,6 +79,7 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
     </div>
   );
   const doneRef = useRef<HTMLHeadingElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -100,27 +117,35 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
   };
 
   const autoTitle = useMemo(() => {
-    const src = d.turning || d.struggle;
-    const first = src.split(/(?<=[.!?])\s/)[0] ?? "";
+    const first = d.body.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s/)[0] ?? "";
     return first.length > 90 ? first.slice(0, first.lastIndexOf(" ", 90)) : first.replace(/[.!?]$/, "");
-  }, [d.turning, d.struggle]);
+  }, [d.body]);
 
   // Name choices: from the member's own name when signed in, otherwise a free name or Anonymous.
   const full = (me.name || "").trim();
   const short = full.includes(" ") ? `${full.split(/\s+/)[0]} ${full.split(/\s+/).pop()![0]}.` : "";
   const nameChoices = full ? [full, ...(short ? [short] : [])] : [];
 
+  async function pickPhoto(file: File | undefined) {
+    if (!file) return;
+    setPhotoNote("");
+    if (!file.type.startsWith("image/")) return setPhotoNote("That file isn't a photo. Try a JPG or PNG.");
+    try {
+      setPhoto(await shrink(file));
+    } catch {
+      setPhotoNote("We couldn't use that photo. Try another one, or send without a photo.");
+    }
+    if (fileRef.current) fileRef.current.value = "";
+  }
+
   function validate() {
     const e: Record<string, string> = {};
-    for (const p of PARTS) if (words(d[p.key]) < 10) e[p.key] = "Write a sentence or two here (10 words or more).";
-    if (!d.category) e.category = "Choose what God did.";
-    if ((d.title || autoTitle).trim().length < 3) e.title = "Give your testimony a short title.";
+    if (words(d.body) < 10) e.body = "Write a few sentences (10 words or more).";
+    if (d.happened_on && d.happened_on > today()) e.happened_on = "That date is in the future.";
+    if (!d.category) e.category = "Choose one.";
     if (!d.anonymous && !d.name.trim()) e.name = "Add the name you want shown, or choose Anonymous.";
-    if (!d.contact.trim()) e.contact = "We need a phone number or email to check details with you. It is never shown.";
     if (!d.consent) e.consent = "Please confirm before you send.";
     setErrors(e);
-    const firstPart = PARTS.find((p) => e[p.key]);
-    if (firstPart) setOpen(firstPart.key);
     const first = Object.keys(e)[0];
     if (first) requestAnimationFrame(() => document.getElementById(`f-${first}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
     return !first;
@@ -133,7 +158,7 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
     const res = await fetch("/api/stories", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...d, paper: "Plain", title: d.title.trim() || autoTitle, website: (document.getElementById("hp-website") as HTMLInputElement)?.value }),
+      body: JSON.stringify({ ...d, photo, website: (document.getElementById("hp-website") as HTMLInputElement)?.value }),
     }).catch(() => null);
     setSending(false);
     const data = await res?.json().catch(() => ({}));
@@ -141,16 +166,16 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
       try { localStorage.removeItem(KEY); } catch {}
       setDone({ demo: !!data.demo });
     } else {
-      setServerError(data?.error || "We couldn't send your testimony. Your draft is saved on this phone, so please try again in a moment.");
+      setServerError(data?.error || "We couldn't send your testimony. Your words are saved on this phone, so please try again in a moment.");
     }
   }
 
   function startOver() {
     try { localStorage.removeItem(KEY); } catch {}
     setD(EMPTY);
+    setPhoto(null);
     setRestored(false);
     setSaved(false);
-    setOpen("struggle");
   }
 
   const shownName = d.anonymous ? "Anonymous" : d.name || "Your name";
@@ -162,12 +187,12 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
           <div className="sheet-body" style={{ gap: 18 }}>
             <span className="done-mark" aria-hidden="true">✓</span>
             <h1 ref={doneRef} tabIndex={-1} className="sheet-h1">Sent. Your testimony is with our team.</h1>
-            <p className="muted">Someone on our team will read it and may call or WhatsApp you to check a detail. Nothing goes live until you approve the final version.</p>
+            <p className="muted">{d.contact.trim() ? "Someone on our team will read it and may call or WhatsApp you to check a detail before it goes live." : "Someone on our team will read it before it goes live."}</p>
             {done.demo && <p className="sample-tag" style={{ width: "fit-content" }}>Preview mode: this was not saved</p>}
             <ol className="pipeline" aria-label="Where your testimony is">
               <li className="done">Sent in</li>
               <li className="now">Read by a person</li>
-              <li>Checked with you</li>
+              <li>Checked</li>
               <li>On the feed</li>
             </ol>
             <div className="btn-row">
@@ -217,16 +242,35 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
             </p>
           )}
 
-          <div id="f-title">
-            <label htmlFor="title" className="sr-only">Title</label>
-            <input id="title" className="title-input" value={d.title} onChange={(e) => set("title", e.target.value)} placeholder={autoTitle || "Give it a title, e.g. It held the exact rent"} maxLength={120} aria-invalid={!!errors.title} />
-            {errors.title && <p className="field-error">{errors.title}</p>}
+          <div id="f-body" className={`part open story-box ${errors.body ? "has-error" : ""}`}>
+            <label htmlFor="ta-body" className="story-label">Your testimony</label>
+            <StoryBox value={d.body} onChange={(v) => set("body", v)} error={errors.body} />
           </div>
 
-          <div className="parts">
-            {PARTS.map((p, i) => (
-              <Part key={p.key} n={i + 1} k={p.key} title={p.title.replace(/^The /, "The ")} ask={ASK[p.key]} hint={p.prompt} value={d[p.key]} open={open === p.key} onOpen={() => setOpen(p.key)} onChange={(v) => set(p.key, v)} error={errors[p.key]} lang={d.language} />
-            ))}
+          <div className="two">
+            <div className="field" id="f-happened_on">
+              <label htmlFor="happened">When did it happen?</label>
+              <input id="happened" type="date" className="soft-input" value={d.happened_on} max={today()} onChange={(e) => set("happened_on", e.target.value)} aria-invalid={!!errors.happened_on} />
+              <p className="hint">Roughly is fine.</p>
+              {errors.happened_on && <p className="field-error">{errors.happened_on}</p>}
+            </div>
+            <div className="field" id="f-photo">
+              <span className="field-label" id="photo-label">Photo <span className="opt">(optional)</span></span>
+              {photo ? (
+                <div className="photo-pick">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo} alt="Your photo" />
+                  <button type="button" className="tool-chip press" onClick={() => setPhoto(null)}>Remove</button>
+                </div>
+              ) : (
+                <button type="button" className="photo-add press" onClick={() => fileRef.current?.click()} aria-describedby="photo-label">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="15" height="12" rx="2.5" stroke="currentColor" strokeWidth="1.6" /><circle cx="10" cy="10.5" r="3" stroke="currentColor" strokeWidth="1.6" /><path d="M7 4.5l1-2h4l1 2" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
+                  Add a photo
+                </button>
+              )}
+              <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => pickPhoto(e.target.files?.[0])} />
+              {photoNote && <p className="field-error">{photoNote}</p>}
+            </div>
           </div>
 
           <fieldset id="f-category" className="chip-field">
@@ -241,19 +285,6 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
             </div>
             {errors.category && <p className="field-error">{errors.category}</p>}
           </fieldset>
-
-          <div className="two">
-            <div className="field">
-              <label htmlFor="city">Where did it happen?</label>
-              <input id="city" className="soft-input" value={d.city} onChange={(e) => set("city", e.target.value)} placeholder="e.g. Ibadan, or Kano → Leeds" maxLength={60} autoComplete="address-level2" />
-            </div>
-            <div className="field">
-              <label htmlFor="lang">Language</label>
-              <select id="lang" className="soft-input" value={d.language} onChange={(e) => set("language", e.target.value)}>
-                {LANGS.map((l) => <option key={l}>{l}</option>)}
-              </select>
-            </div>
-          </div>
 
           <fieldset id="f-name" className="chip-field">
             <legend>Show my name as</legend>
@@ -280,10 +311,9 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
           </fieldset>
 
           <div className="field" id="f-contact">
-            <label htmlFor="contact">Phone (WhatsApp) or email</label>
-            <input id="contact" className="soft-input" value={d.contact} onChange={(e) => set("contact", e.target.value)} placeholder="e.g. 0803 000 0000" autoComplete="tel" maxLength={80} aria-invalid={!!errors.contact} />
-            <p className="hint">Only our team sees this, to check details with you. It is never shown.</p>
-            {errors.contact && <p className="field-error">{errors.contact}</p>}
+            <label htmlFor="contact">Phone or email <span className="opt">(optional)</span></label>
+            <input id="contact" className="soft-input" value={d.contact} onChange={(e) => set("contact", e.target.value)} placeholder="e.g. 0803 000 0000" autoComplete="tel" maxLength={80} />
+            <p className="hint">Only our team sees it, in case we need to check a detail. Never shown.</p>
           </div>
 
           <label className="consent" id="f-consent">
@@ -305,7 +335,7 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
       </div>
       <p className="sheet-after">
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.8l6 2.2v4.6c0 3.8-2.6 6.6-6 7.6-3.4-1-6-3.8-6-7.6V5l6-2.2z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /></svg>
-        A person on our team reads it and may call you before it goes live.
+        No account needed. A person on our team reads every testimony before it goes live.
       </p>
 
       {preview && (
@@ -318,10 +348,10 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
                 <div className="post-line">
                   <span className="name">{shownName}</span>
                   <Checked />
-                  <span className="meta">· {[d.city, "now", d.category].filter(Boolean).join(" · ")}</span>
+                  <span className="meta">· {["now", d.category].filter(Boolean).join(" · ")}</span>
                 </div>
-                <p className="post-title">{d.title.trim() || autoTitle || "Your title"}</p>
-                <p className="post-body">{(d.turning || d.struggle || "Your words will show here.").trim()}</p>
+                <p className="post-title">{autoTitle || "Your title"}</p>
+                <p className="post-body">{d.body.trim() || "Your words will show here."}</p>
               </div>
             </article>
             <button type="button" className="btn btn-primary btn-sm no-arrow" onClick={() => setPreview(false)} autoFocus>Back to writing</button>
@@ -332,19 +362,13 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
   );
 }
 
-const LANG_CODES: Record<string, string> = { English: "en-NG", "Yorùbá": "yo-NG", Igbo: "ig-NG", Hausa: "ha-NG", Pidgin: "en-NG", Other: "en-NG" };
-
-function Part({ n, k, title, ask, hint, value, open, onOpen, onChange, error, lang }: { n: number; k: PartKey; title: string; ask: string; hint: string; value: string; open: boolean; onOpen: () => void; onChange: (v: string) => void; error?: string; lang: string }) {
+// The one story box, with an optional "Record instead" that types what you say.
+function StoryBox({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: string }) {
   const [listening, setListening] = useState(false);
   const [canSpeak, setCanSpeak] = useState(false);
   const recRef = useRef<{ stop: () => void } | null>(null);
-  const taRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => setCanSpeak("webkitSpeechRecognition" in window || "SpeechRecognition" in window), []);
   useEffect(() => () => recRef.current?.stop(), []);
-  useEffect(() => {
-    if (open && value === "") taRef.current?.focus({ preventScroll: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
 
   function toggleSpeech() {
     if (listening) return recRef.current?.stop();
@@ -353,7 +377,7 @@ function Part({ n, k, title, ask, hint, value, open, onOpen, onChange, error, la
     const SR = W.SpeechRecognition || W.webkitSpeechRecognition;
     if (!SR) return;
     const rec = new SR();
-    rec.lang = LANG_CODES[lang] ?? "en-NG";
+    rec.lang = navigator.language || "en";
     rec.continuous = true;
     rec.interimResults = false;
     let base = value;
@@ -373,31 +397,9 @@ function Part({ n, k, title, ask, hint, value, open, onOpen, onChange, error, la
     setListening(true);
   }
 
-  const w = words(value);
-  const ok = w >= 10;
-  if (!open)
-    return (
-      <button type="button" id={`f-${k}`} className={`part closed ${error ? "has-error" : ""}`} onClick={onOpen} aria-expanded={false}>
-        <span className={`part-n ${ok ? "ok" : ""}`} aria-hidden="true">{ok ? "✓" : n}</span>
-        <span className="part-text">
-          <b>{title}</b>
-          <span>{value.trim() ? value.trim().slice(0, 80) + (value.trim().length > 80 ? "…" : "") : ask}</span>
-          {error && <span className="field-error">{error}</span>}
-        </span>
-        <svg className="chev" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8 5l5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-      </button>
-    );
   return (
-    <div id={`f-${k}`} className={`part open ${error ? "has-error" : ""}`}>
-      <div className="part-head">
-        <span className="part-n on" aria-hidden="true">{n}</span>
-        <span className="part-text">
-          <b>{title}</b>
-          <span>{ask}</span>
-        </span>
-      </div>
-      <label htmlFor={`ta-${k}`} className="sr-only">{title}: {ask}</label>
-      <textarea id={`ta-${k}`} ref={taRef} value={value} onChange={(e) => onChange(e.target.value)} rows={5} maxLength={4000} placeholder={hint} aria-invalid={!!error} aria-describedby={`count-${k}`} />
+    <>
+      <textarea id="ta-body" value={value} onChange={(e) => onChange(e.target.value)} rows={7} maxLength={8000} placeholder="What were you facing, and what did God do? Write it the way you would tell a friend." aria-invalid={!!error} aria-describedby="count-body" />
       <div className="part-tools">
         {canSpeak && (
           <button type="button" className="tool-chip press" onClick={toggleSpeech} aria-pressed={listening}>
@@ -405,9 +407,9 @@ function Part({ n, k, title, ask, hint, value, open, onOpen, onChange, error, la
             {listening ? "Stop recording" : "Record instead"}
           </button>
         )}
-        <span id={`count-${k}`} className="count">{w} words</span>
+        <span id="count-body" className="count">{words(value)} words</span>
       </div>
       {error && <p className="field-error">{error}</p>}
-    </div>
+    </>
   );
 }

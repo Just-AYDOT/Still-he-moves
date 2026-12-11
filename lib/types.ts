@@ -15,6 +15,9 @@ export type Story = {
   prayer: string;
   turning: string;
   now: string;
+  body?: string; // the simple one-box testimony (new form); older stories use the four parts above
+  happened_on?: string | null; // when it happened, as the storyteller gave it (YYYY-MM-DD)
+  has_photo?: boolean; // the storyteller added a photo (served from /api/story-photo/[id])
   pull_quote: string | null;
   summary?: string | null; // short editor-written line for search results and link previews
   amen_count: number;
