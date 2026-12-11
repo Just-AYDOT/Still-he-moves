@@ -17,7 +17,7 @@ const ITEMS: { h: string; short: string; icon: React.ReactNode; full: React.Reac
   { h: "Why", short: "Only to check your story with you, and the Sunday email.", icon: <path d="M10 3a7 7 0 100 14 7 7 0 000-14zM10 9v5M10 6.5v.5" />,
     full: "We use your contact details only to check your story with you before it goes live, to follow up on prayer requests, and to send the Sunday email if you asked for it." },
   { h: "Never sold", short: "Never shown, never sold, never shared.", icon: <><rect x="4" y="9" width="12" height="8" rx="1.5" /><path d="M7 9V6.5a3 3 0 016 0V9" /></>,
-    full: "We never show your contact details on the site, never sell them, and never share them." },
+    full: "We never show your contact details on Still He Moves, never sell them, and never share them." },
   { h: "What is public", short: "Only what you approve. Counts, never who.", icon: <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.5" /></>,
     full: "Only what you approve: your story, the name you chose, and your city. The number of Amens and prayers is public; who said them is not." },
   { h: "Delete anytime", short: "Ask, and it’s gone within two days.", icon: <path d="M5 6h10M8 6V4h4v2M6.5 6l.8 10h5.4l.8-10" />,

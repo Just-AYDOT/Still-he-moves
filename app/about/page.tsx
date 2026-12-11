@@ -30,7 +30,7 @@ const FAQ: { q: string; a: React.ReactNode; text: string }[] = [
     text: "Every story is written by the person who lived it, and someone on our team reads it before it appears. See how we check.",
   },
   { q: "Can I share mine without my name?", a: "Yes. Share under your name, a short form of it, or as Anonymous.", text: "Yes. Share under your name, a short form of it, or as Anonymous." },
-  { q: "Who sees my phone number or email?", a: "Only our team, and only to check your story with you. It is never shown on the site.", text: "Only our team, and only to check your story with you. It is never shown on the site." },
+  { q: "Who sees my phone number or email?", a: "Only our team, and only to check your story with you. It is never shown on Still He Moves.", text: "Only our team, and only to check your story with you. It is never shown on Still He Moves." },
   { q: "Can I write in my own language?", a: "Yes. Write in English, Yorùbá, Igbo, Hausa, Pidgin or any other language.", text: "Yes. Write in English, Yorùbá, Igbo, Hausa, Pidgin or any other language." },
   { q: "Who sees my prayer request?", a: "Someone on our team reads it first. Then it goes on the prayer wall so others can pray for you.", text: "Someone on our team reads it first. Then it goes on the prayer wall so others can pray for you." },
   { q: "Does it cost anything?", a: "No. Reading, sharing and praying are free. We never ask for money.", text: "No. Reading, sharing and praying are free. We never ask for money." },

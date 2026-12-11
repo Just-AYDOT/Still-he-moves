@@ -131,7 +131,7 @@ export default async function StoryPage({ params }: Props) {
               <ShareSheet slug={story.slug} title={story.title} url={url} />
             </div>
             <p className="t-foot">
-              {sample ? "A sample story, shown while the site is being built." : "Checked with the storyteller."} <Link href="/how-we-check" className="link-plain">How we check</Link>
+              {sample ? "A sample story, shown while Still He Moves is being built." : "Checked with the storyteller."} <Link href="/how-we-check" className="link-plain">How we check</Link>
               <span aria-hidden="true"> · </span>
               <Link href={`/report?story=${story.slug}`} className="link-plain">Report</Link>
             </p>
