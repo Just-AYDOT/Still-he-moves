@@ -48,7 +48,13 @@ async function shrink(file: File): Promise<string> {
   }
 }
 
-export default function ShareFlow({ demo }: { demo: boolean }) {
+export default function ShareFlow({ demo, onClose }: { demo: boolean; onClose?: () => void }) {
+  // In the modal, close goes back to the page underneath; on the full /share page it leads home.
+  const page = onClose ? "sheet-page in-modal" : "sheet-page";
+  const closeBtn = (label: string) => {
+    const x = <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
+    return onClose ? <button type="button" className="icon-btn press" aria-label={label} onClick={onClose}>{x}</button> : <Link href="/" className="icon-btn press" aria-label={label}>{x}</Link>;
+  };
   const me = useMember();
   const [d, setD] = useState<Draft>(EMPTY);
   const [photo, setPhoto] = useState<string | null>(null);
@@ -182,7 +188,7 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
 
   if (done)
     return (
-      <div className="sheet-page">
+      <div className={page}>
         <div className="sheet sheet-done">
           <div className="sheet-body" style={{ gap: 18 }}>
             <span className="done-mark" aria-hidden="true">✓</span>
@@ -196,7 +202,7 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
               <li>On the feed</li>
             </ol>
             <div className="btn-row">
-              <Link href="/" className="btn btn-primary btn-sm no-arrow">Back to the feed</Link>
+              {onClose ? <button type="button" className="btn btn-primary btn-sm no-arrow" onClick={onClose}>Done</button> : <Link href="/" className="btn btn-primary btn-sm no-arrow">Back to the feed</Link>}
               <Link href="/prayer-wall" className="ghost-btn">Pray for someone</Link>
             </div>
           </div>
@@ -206,13 +212,11 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
 
   if (kind === "prayer")
     return (
-      <div className="sheet-page">
+      <div className={page}>
         <div className="sheet" aria-labelledby="sheet-title">
           <div className="sheet-top">
             <h1 id="sheet-title">Ask for prayer</h1>
-            <Link href="/" className="icon-btn press" aria-label="Close">
-              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-            </Link>
+            {closeBtn("Close")}
           </div>
           <div className="sheet-body">
             {kindTabs}
@@ -224,13 +228,11 @@ export default function ShareFlow({ demo }: { demo: boolean }) {
     );
 
   return (
-    <div className="sheet-page">
+    <div className={page}>
       <div className="sheet" role="form" aria-labelledby="sheet-title">
         <div className="sheet-top">
           <h1 id="sheet-title">Share what God did</h1>
-          <Link href="/" className="icon-btn press" aria-label="Close and keep the draft">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-          </Link>
+          {closeBtn("Close and keep the draft")}
         </div>
 
         <div className="sheet-body">

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ViewTransition } from "react";
 import { Charis_SIL, Fira_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
+import { ModalStateProvider } from "@/components/ModalState";
 import FooterGate from "@/components/FooterGate";
 import Nav from "@/components/Nav";
 import NavGate from "@/components/NavGate";
@@ -40,20 +41,23 @@ export const viewport: Viewport = {
 // Also arm the scroll reveal before first paint (so cards don't flash in and then hide), with a fallback if the app never starts.
 const themeScript = themeHeadScript + `if("IntersectionObserver"in window){var r=document.documentElement;r.classList.add("reveal-ready");setTimeout(function(){if(!window.__reveal)r.classList.remove("reveal-ready")},3000)}`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
+        <ModalStateProvider>
         <a href="#main" className="skip">Skip to content</a>
         {isDemo() && <div className="demo-banner">Preview mode: sample stories are shown and nothing you submit is saved yet.</div>}
         <NavGate><Nav /></NavGate>
         {/* Page changes: the old page fades out fast, the new one fades in and settles up a few pixels. Header and footer stay put. */}
         <main id="main"><ViewTransition default="none" update="page" enter="page" exit="page">{children}</ViewTransition></main>
         <FooterGate><Footer /></FooterGate>
+        {modal}
         <Reveal />
+        </ModalStateProvider>
       </body>
     </html>
   );
