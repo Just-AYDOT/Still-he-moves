@@ -19,6 +19,9 @@ function Altar() {
       <path className="st s3" d="M66 116C57 116 55 108 61 102C71 94 85 90 101 90C117 90 130 94 139 102C145 108 143 116 134 116Z" />
       <g className="fl-wrap">
         <path className="fl" d="M100 16C110.4 35.4 125.3 47.3 122.3 66.6C120.1 80 110.4 86 100 86C88.8 86 77.7 78.6 77.7 66.6C77.7 55.5 85.1 48.8 88.8 39.8C92.6 49.5 95.5 53.2 100 54.7C100 43.6 96.3 32.4 100 16Z" />
+        <g transform="translate(100 86) scale(0.5) translate(-100 -86)">
+          <path className="fl-in" d="M100 16C110.4 35.4 125.3 47.3 122.3 66.6C120.1 80 110.4 86 100 86C88.8 86 77.7 78.6 77.7 66.6C77.7 55.5 85.1 48.8 88.8 39.8C92.6 49.5 95.5 53.2 100 54.7C100 43.6 96.3 32.4 100 16Z" />
+        </g>
       </g>
     </svg>
   );
@@ -49,11 +52,11 @@ export default function Footer() {
             <span className="foot-glow wide" aria-hidden="true" />
             <span className="foot-glow" aria-hidden="true" />
             <Altar />
+            <p className="foot-caption">Each stone is a testimony someone gave.</p>
           </div>
         </div>
       </div>
       <div className="foot-rule" />
-      <p className="foot-caption"><span>Each stone is a testimony someone gave.</span></p>
 
       <div className="foot-in foot-lower">
         <div className="foot-map">
