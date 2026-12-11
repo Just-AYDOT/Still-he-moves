@@ -64,7 +64,19 @@ Reading and praying never need an account. Posting a testimony or a prayer reque
 | `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | `projectId` |
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | `appId` |
 
-These four values are safe to be public (they only identify the project). The private service-account key stays server-only as before. Phone-number codes can be added later; they need Firebase's paid Blaze plan.
+These four values are safe to be public (they only identify the project). The private service-account key stays server-only as before.
+
+#### Email sign-in link (free)
+People can also join with their email: they type it, get a one-tap link, and are signed in. No password.
+1. In Firebase open **Authentication → Sign-in method → Add new provider → Email/Password**. Turn on **Email link (passwordless sign-in)** and **Save**. (The plain email/password switch can stay off.)
+2. The link comes back to `/join/email` on the address the person used, so that address must be in **Authentication → Settings → Authorized domains** (already true for `still-he-moves.vercel.app`; add your own domain when it goes live).
+3. Optional: in **Authentication → Templates → Email address sign-in**, set the sender name to Still He Moves.
+
+#### Phone code by text message (off until switched on)
+The phone screens are built but hidden, because Firebase sends texts only on the paid Blaze plan and charges per message. To switch on:
+1. Upgrade the Firebase project to **Blaze**, and set a budget alert in Google Cloud billing.
+2. In Firebase open **Authentication → Sign-in method → Phone → Enable**. Under **Settings → SMS region policy**, allow only the countries you need, to block text-message fraud.
+3. In Vercel add `NEXT_PUBLIC_AUTH_PHONE` = `1` and redeploy. Phone then becomes the first choice on /join, with email and Google below it.
 
 ### 4. Sample entries for testing
 In `/admin → Sample entries` you can load six testimonies and six prayer requests to see the site full. Each one shows a "Sample" tag and never counts towards the home page numbers. Press **Remove all samples** before you tell people about the site.
