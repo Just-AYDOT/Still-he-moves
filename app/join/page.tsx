@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BrandMark from "@/components/BrandMark";
 import { redirect } from "next/navigation";
 import JoinCard from "@/components/v3/JoinCard";
 import JoinShell from "@/components/v3/JoinShell";
@@ -20,7 +21,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
 
   return (
     <JoinShell quotes={quotes} wall={wall}>
-      <span className="logo-mark join-mark" aria-hidden="true">{site.name[0]}</span>
+      <span className="logo-mark join-mark" aria-hidden="true"><BrandMark /></span>
       <JoinCard next={next} initialMode={sp.mode === "signin" ? "signin" : "join"} enabled={authEnabled()} siteName={site.name} />
     </JoinShell>
   );

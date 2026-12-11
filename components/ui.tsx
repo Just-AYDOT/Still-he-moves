@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandMark from "@/components/BrandMark";
 import type { ReactNode } from "react";
 import { site } from "@/lib/site";
 
@@ -28,7 +29,7 @@ export function ButtonLink({ href, children, kind = "primary", arrow = true, sma
 export function Logo() {
   return (
     <Link href="/" className="logo" aria-label={`${site.name}, home`}>
-      <span className="logo-mark" aria-hidden="true">{site.name[0]}</span>
+      <span className="logo-mark" aria-hidden="true"><BrandMark /></span>
       <span className="logo-name">{site.name}</span>
     </Link>
   );
