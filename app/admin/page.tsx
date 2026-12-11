@@ -3,7 +3,7 @@ import Link from "next/link";
 import { isAdmin } from "@/lib/admin";
 import { adminPrayers, adminStories, isDemo, openReports, sampleCount, subscriberCount } from "@/lib/db";
 import { PARTS } from "@/lib/site";
-import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, removeSamplesAction, storyEditAction, storyHeadlineAction, storyStatusAction } from "./actions";
+import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, removeSamplesAction, storyEditAction, storyHeadlineAction, storyPhotoRemoveAction, storyStatusAction } from "./actions";
 import LoginForm from "./LoginForm";
 import "./admin.css";
 
@@ -49,14 +49,25 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <b>{s.title}</b>
                 <span className="muted body-s">{s.category} · {s.city || "no city"} · {s.author_name} · {s.language} · {new Date(s.created_at).toLocaleString("en-GB", { timeZone: "Africa/Lagos" })}</span>
               </summary>
-              <p className="body-s"><b>Contact (private):</b> {s.contact} {s.consent ? "· consent given" : "· NO consent"}</p>
+              <p className="body-s"><b>Contact (private):</b> {s.contact || "none given (can't check by phone)"} {s.consent ? "· consent given" : "· NO consent"}{s.happened_on ? ` · happened ${s.happened_on}` : ""}</p>
+              {s.has_photo && (
+                <div className="admin-photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/api/story-photo/${s.id}`} alt={`Photo sent with “${s.title}”`} />
+                  <form action={storyPhotoRemoveAction}><input type="hidden" name="id" value={s.id} /><button className="btn btn-outline btn-sm no-arrow">Remove photo</button></form>
+                </div>
+              )}
               <form action={storyEditAction} className="admin-form">
                 <input type="hidden" name="id" value={s.id} />
                 <label>Title (a clear headline: what God did, e.g. “Healed of seizures after three years”)<input name="title" className="input" defaultValue={s.title} /></label>
                 <label>Summary for Google and link previews (optional, one or two sentences, about 150 characters)<textarea name="summary" className="textarea" defaultValue={s.summary ?? ""} rows={2} maxLength={200} /></label>
-                {PARTS.map((p) => (
-                  <label key={p.key}>{p.title}<textarea name={p.key} className="textarea" defaultValue={s[p.key]} rows={5} /></label>
-                ))}
+                {s.body ? (
+                  <label>Testimony<textarea name="body" className="textarea" defaultValue={s.body} rows={10} /></label>
+                ) : (
+                  PARTS.map((p) => (
+                    <label key={p.key}>{p.title}<textarea name={p.key} className="textarea" defaultValue={s[p.key]} rows={5} /></label>
+                  ))
+                )}
                 <label>Pull quote (optional, shown large and on share images)<input name="pull_quote" className="input" defaultValue={s.pull_quote ?? ""} /></label>
                 <label>Team note (private: who called, what was checked)<textarea name="admin_note" className="textarea" defaultValue={s.admin_note ?? ""} rows={2} /></label>
                 <button className="btn btn-outline btn-sm no-arrow">Save edits</button>
@@ -123,7 +134,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {published.map((s) => (
             <div key={s.id} className="admin-item row">
               <Link href={`/stories/${s.slug}`} className="link-plain">{s.title}</Link>
-              <span className="muted body-s">{s.amen_count} Amen · {s.contact}</span>
+              <span className="muted body-s">{s.amen_count} Amen{s.contact ? ` · ${s.contact}` : ""}</span>
               <form action={storyStatusAction}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="status" value="withdrawn" /><button className="btn btn-outline btn-sm no-arrow">Withdraw</button></form>
               <details style={{ flexBasis: "100%" }}>
                 <summary className="body-s">Edit headline and summary</summary>

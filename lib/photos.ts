@@ -17,7 +17,9 @@ function hash(s: string) {
   return Math.abs(h);
 }
 
-export function storyPhoto(story: Pick<Story, "slug" | "category">) {
+export function storyPhoto(story: Pick<Story, "slug" | "category"> & Partial<Pick<Story, "id" | "has_photo" | "author_name">>) {
+  // The storyteller's own photo, when they added one and the team kept it.
+  if (story.has_photo && story.id) return { src: `/api/story-photo/${story.id}`, alt: `Photo shared by ${story.author_name || "the storyteller"}`, focus: "50% 40%", own: true };
   const scene = SCENES[story.category] ?? SCENES.Salvation;
-  return { src: scene.src, alt: scene.alt, focus: scene.focus[hash(story.slug) % scene.focus.length] };
+  return { src: scene.src, alt: scene.alt, focus: scene.focus[hash(story.slug) % scene.focus.length], own: false };
 }

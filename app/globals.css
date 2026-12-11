@@ -1,20 +1,20 @@
-/* Sunday Light · Navy & Morning Sky — tokens mirror the Figma "sunday/*" variables */
+/* Still He Moves · wine, warm neutrals, ember — tokens mirror the Figma "sunday/*" variables */
 :root {
-  --navy: #0e1b3d;
-  --navy-deep: #08122b;
-  --night: #0c1329;
-  --hairline: #1e2847;
-  --ink: #16182a;
-  --muted: #56606e;
-  --accent: #2f5d9e;
-  --accent-hover: #3a6db3;
-  --accent-text: #2f5d9e;
-  --accent-soft: #dce7f5;
-  --paper: #f6f7f9;
-  --paper-deep: #e9edf2;
-  --stone: #d3d9e2;
+  --navy: #6e1a37;
+  --navy-deep: #4e1027;
+  --night: #19120f;
+  --hairline: #473d3a;
+  --ink: #19120f;
+  --muted: #625855;
+  --accent: #6e1a37;
+  --accent-hover: #4e1027;
+  --accent-text: #6e1a37;
+  --accent-soft: #fce4e9;
+  --paper: #fff8f6;
+  --paper-deep: #f8f0ed;
+  --stone: #eae3e0;
   --white: #ffffff;
-  --leaf: #1f5c45;
+  --leaf: #1f7a4d;
   --ledger: #fbf8ef;
   --ledger-rule: #cfd9ec;
   --ledger-margin: #e59a8f;
@@ -27,10 +27,10 @@
   --sans: var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: var(--font-serif), Georgia, serif;
   --display: var(--serif); /* headings and big numbers */
-  --display-w: 600;
+  --display-w: 700;
   --em-size: 1.04em; /* italic emphasis size inside headings */
-  --body: var(--font-body), Georgia, serif;
-  --hand: var(--font-hand), "Comic Sans MS", cursive;
+  --body: var(--font-serif), Georgia, serif;
+  --hand: var(--font-serif), Georgia, serif; /* handwritten notes are Charis italic now */
 
   color-scheme: light;
 }
@@ -81,7 +81,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .body-m { font-size: 16px; line-height: 1.5; }
 .body-s { font-size: 14px; line-height: 1.45; }
 .muted { color: var(--muted); }
-.hand { font-family: var(--hand); }
+.hand { font-family: var(--hand); font-style: italic; }
 .story-body { font-family: var(--body); font-size: clamp(18px, 2.2vw, 21px); line-height: 1.7; }
 .link { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .link-plain { color: var(--accent-text); text-decoration: none; }
@@ -173,18 +173,18 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .subscribe-row button { border: 0; background: none; color: var(--accent-text); font-weight: 600; font-size: 18px; cursor: pointer; min-height: 44px; padding: 0 4px; }
 .note { font-size: 13px; color: var(--muted); }
 .ok { color: var(--leaf); font-weight: 600; }
-.err { color: #a3261b; font-weight: 600; }
+.err { color: #b42318; font-weight: 600; }
 
 /* ---------- Photos (placeholder until real photos are exported) ---------- */
-.photo { position: relative; overflow: hidden; background: linear-gradient(160deg, #dce7f5 0%, #b9cbe4 55%, #8fa9cf 100%); border-radius: 4px; }
+.photo { position: relative; overflow: hidden; background: linear-gradient(160deg, #fce4e9 0%, #b9cbe4 55%, #8fa9cf 100%); border-radius: 4px; }
 .photo.round { border-radius: var(--radius-lg); }
 .photo img { width: 100%; height: 100%; object-fit: cover; color: transparent; }
-.photo .ph-label { position: absolute; left: 16px; bottom: 14px; font-family: var(--hand); color: var(--navy); opacity: .55; font-size: 15px; }
+.photo .ph-label { position: absolute; left: 16px; bottom: 14px; font-family: var(--hand); font-style: italic; color: var(--navy); opacity: .55; font-size: 15px; }
 
 /* ---------- Paper cards (Figma: Paper card set 29:204) ---------- */
 .paper { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 30px 28px 26px; text-decoration: none; color: var(--ink); min-height: 100%; transition: transform .15s ease, box-shadow .15s ease; }
-a.paper:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -18px rgba(14,27,61,.45); }
-.paper .p-cat { font-family: var(--hand); font-size: 17px; color: var(--leaf); position: relative; }
+a.paper:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -18px rgba(25, 18, 15,.45); }
+.paper .p-cat { font-family: var(--hand); font-style: italic; font-size: 17px; color: var(--leaf); position: relative; }
 .paper .p-title { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 32px); line-height: 1.08; letter-spacing: -0.015em; position: relative; }
 .paper .p-excerpt { font-family: var(--body); font-size: 16px; line-height: 26px; opacity: .85; position: relative; }
 .paper .p-foot { margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); position: relative; gap: 12px; }
@@ -206,7 +206,7 @@ a.paper:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -18px rgba(
 .paper-adire::after { content: ""; position: absolute; left: 31px; top: 13px; width: 122px; height: 2px; opacity: .3;
   background: repeating-linear-gradient(to right, var(--accent-soft) 0 10px, transparent 10px 16px); }
 
-.paper-dawn { background: linear-gradient(to bottom, #eef3fa, #c3d4ea); border-radius: var(--radius-lg); }
+.paper-dawn { background: linear-gradient(to bottom, #f8f0ed, #c3d4ea); border-radius: var(--radius-lg); }
 .paper-dawn .p-cat { color: var(--accent-text); }
 .paper-dawn .p-foot { color: var(--ink); }
 .paper-dawn::before { content: ""; position: absolute; right: -50px; top: -70px; width: 160px; height: 160px; border-radius: 50%;
@@ -232,9 +232,9 @@ a.paper:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -18px rgba(
 .input:focus, .textarea:focus, .select:focus { outline: none; border: 2px solid var(--accent); padding: 13px 15px; }
 .textarea { font-family: var(--body); font-size: clamp(18px, 2.2vw, 21px); line-height: 1.7; resize: vertical; min-height: 240px; padding: 22px 24px; }
 .textarea:focus { padding: 21px 23px; }
-.field-error { color: #a3261b; font-size: 14px; font-weight: 600; }
+.field-error { color: #b42318; font-size: 14px; font-weight: 600; }
 .choice { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--stone); border-radius: var(--radius-md); background: var(--white); cursor: pointer; }
-.choice:has(input:checked) { border: 2px solid var(--accent); padding: 15px 17px; background: #f3f7fc; }
+.choice:has(input:checked) { border: 2px solid var(--accent); padding: 15px 17px; background: #fff8f6; }
 .choice input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
@@ -256,7 +256,7 @@ a.paper:hover { transform: translateY(-3px); box-shadow: 0 10px 30px -18px rgba(
 .pw-layout { display: grid; gap: 48px; }
 @media (min-width: 1000px) { .pw-layout { grid-template-columns: 1fr 480px; gap: 80px; } .pw-layout > #post { position: sticky; top: 120px; } }
 .pw-card { background: var(--white); border: 1px solid var(--stone); border-radius: var(--radius-md); padding: 20px 22px; display: grid; gap: 14px; }
-.pw-card.answered { background: #f3f7fc; border-color: var(--accent-soft); }
+.pw-card.answered { background: #fff8f6; border-color: var(--accent-soft); }
 .pw-text { font-family: var(--body); font-style: italic; font-size: 19px; line-height: 1.45; }
 .two-col { display: grid; gap: 18px; }
 @media (min-width: 600px) { .two-col { grid-template-columns: 1fr 1fr; } }

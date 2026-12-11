@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, EB_Garamond, Kalam, Mulish } from "next/font/google";
+import { Charis_SIL, Fira_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
 import FooterGate from "@/components/FooterGate";
 import Nav from "@/components/Nav";
@@ -11,11 +11,10 @@ import { site } from "@/lib/site";
 import "./globals.css";
 import "./v3.css";
 
-// Type: "Hymn book". Cormorant Garamond for headings and emphasis, Mulish for text and buttons, EB Garamond for stories.
-const sans = Mulish({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-sans", display: "swap" });
-const serif = Cormorant_Garamond({ subsets: ["latin", "latin-ext"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
-const body = EB_Garamond({ subsets: ["latin", "latin-ext"], weight: ["400"], style: ["normal", "italic"], variable: "--font-body", display: "swap" });
-const hand = Kalam({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-hand", display: "swap" });
+// Type: Charis SIL for headings, stories and quotes; Fira Sans for the interface. Both draw Yorùbá, Igbo and Hausa letters
+// (ẹ ọ ṣ ń ị ụ ṅ ɓ ɗ ƙ ƴ) and stacked tone marks, so storytellers' names and words render properly.
+const sans = Fira_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"], variable: "--font-sans", display: "swap" });
+const serif = Charis_SIL({ subsets: ["latin", "latin-ext"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -29,8 +28,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b1020" },
+    { media: "(prefers-color-scheme: light)", color: "#fff8f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#19120f" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -42,7 +41,7 @@ const themeScript = themeHeadScript + `if("IntersectionObserver"in window){var r
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${body.variable} ${hand.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

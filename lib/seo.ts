@@ -43,7 +43,7 @@ export const categoryDescription = (c: CategoryPage) =>
 /** The editor's summary, or the opening sentences of the story, cut to about 155 characters on a word. */
 export function storyDescription(s: Story, max = 155) {
   if (s.summary?.trim()) return s.summary.trim();
-  const text = [s.struggle, s.turning, s.now].join(" ").replace(/\s+/g, " ").trim();
+  const text = [s.body ?? "", s.struggle, s.turning, s.now].join(" ").replace(/\s+/g, " ").trim();
   if (text.length <= max) return text;
   const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [];
   let out = "";

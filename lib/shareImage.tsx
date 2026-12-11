@@ -54,20 +54,20 @@ export async function storyImage(story: Story, format: "og" | "status") {
   );
   const words = (
     <div style={{ display: "flex", flexDirection: "column", gap: tall ? 36 : 18, flex: 1 }}>
-      <div style={{ display: "flex", alignSelf: "flex-start", background: "rgba(255,255,255,0.1)", color: "#dce7f5", borderRadius: 999, padding: tall ? "14px 28px" : "8px 18px", fontSize: tall ? 34 : 20 }}>
+      <div style={{ display: "flex", alignSelf: "flex-start", background: "rgba(255,255,255,0.1)", color: "#fce4e9", borderRadius: 999, padding: tall ? "14px 28px" : "8px 18px", fontSize: tall ? 34 : 20 }}>
         {`${story.category}${story.city ? ` · ${story.city}` : ""}`}
       </div>
       <div style={{ fontFamily: "Serif", color: "#ffffff", fontSize: tall ? (quote.length > 70 ? 92 : 112) : quote.length > 70 ? 48 : 58, lineHeight: 1.06, letterSpacing: -1 }}>
         {`“${clip(quote, tall ? 140 : 100)}”`}
       </div>
-      <div style={{ color: "#a9c6f2", fontSize: tall ? 36 : 22 }}>{`${story.author_name}${story.city ? ` · ${story.city}` : ""}`}</div>
+      <div style={{ color: "#e8aab8", fontSize: tall ? 36 : 22 }}>{`${story.author_name}${story.city ? ` · ${story.city}` : ""}`}</div>
     </div>
   );
   const brand = (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", color: "#c9d6ea", fontSize: tall ? 30 : 20 }}>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", color: "#f4cbd3", fontSize: tall ? 30 : 20 }}>
       <div style={{ display: "flex", fontFamily: "Serif", fontSize: tall ? 48 : 30, color: "#ffffff" }}>
         {site.logo.before}
-        <span style={{ fontStyle: "italic", color: "#a9c6f2", margin: "0 8px" }}>{site.logo.em}</span>
+        <span style={{ fontStyle: "italic", color: "#e8aab8", margin: "0 8px" }}>{site.logo.em}</span>
         {site.logo.after.trim()}
       </div>
       <div style={{ fontFamily: "Hand" }}>{site.url.replace(/^https?:\/\//, "")}</div>
@@ -76,20 +76,20 @@ export async function storyImage(story: Story, format: "og" | "status") {
 
   return new ImageResponse(
     tall ? (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#0e1b3d", fontFamily: "Sans" }}>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 820, background: "#0a1430" }}>{field}</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#19120f", fontFamily: "Sans" }}>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 820, background: "#19120f" }}>{field}</div>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "72px 80px 80px", gap: 40 }}>
           {words}
           {brand}
         </div>
       </div>
     ) : (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0e1b3d", fontFamily: "Sans" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#19120f", fontFamily: "Sans" }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "52px 56px", gap: 24 }}>
           {words}
           {brand}
         </div>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: 420, background: "#0a1430" }}>{field}</div>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", width: 420, background: "#19120f" }}>{field}</div>
       </div>
     ),
     { ...size, fonts: await fonts() }
@@ -109,11 +109,11 @@ export async function siteImage(title: string, line: string) {
   );
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0e1b3d", padding: 72, gap: 56, alignItems: "center" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#19120f", padding: 72, gap: 56, alignItems: "center" }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 24 }}>
-          <div style={{ fontFamily: "Sans", fontSize: 24, color: "#c9d6ea", letterSpacing: 0.5 }}>{site.name}</div>
+          <div style={{ fontFamily: "Sans", fontSize: 24, color: "#f4cbd3", letterSpacing: 0.5 }}>{site.name}</div>
           <div style={{ fontFamily: "Serif", fontSize: title.length > 34 ? 64 : 76, lineHeight: 1.02, color: "#ffffff", letterSpacing: -1 }}>{title}</div>
-          <div style={{ fontFamily: "Sans", fontSize: 26, lineHeight: 1.4, color: "#dce7f5" }}>{clip(line, 120)}</div>
+          <div style={{ fontFamily: "Sans", fontSize: 26, lineHeight: 1.4, color: "#fce4e9" }}>{clip(line, 120)}</div>
         </div>
         {field}
       </div>
