@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { currentMember, authEnabled } from "@/lib/auth";
+import { notifyNewStory } from "@/lib/notify";
 import { createStory } from "@/lib/db";
 import { clean, json, tooMany } from "@/lib/guard";
 import { CATEGORIES, type Category } from "@/lib/site";
@@ -39,7 +41,9 @@ export async function POST(req: Request) {
       { title: clean(b.title, 140) || titleFrom(body), category, city: clean(b.city, 60), paper: "Plain", author_name: name, language: clean(b.language, 20) || "English", struggle: "", prayer: "", turning: "", now: "", body, happened_on: happened, contact, consent: true, uid: me?.uid ?? null },
       photo
     );
-    return json(r);
+    // Emails go out after the reply, so the storyteller never waits on them.
+    if (r.id) { const id = r.id; after(() => notifyNewStory(id).catch((e) => console.error("notifyNewStory", e))); }
+    return json({ ok: r.ok, demo: r.demo });
   } catch (e) {
     console.error("createStory", e);
     return json({ error: "We couldn't save your testimony just now. Your words are saved on this device; please try again." }, 500);

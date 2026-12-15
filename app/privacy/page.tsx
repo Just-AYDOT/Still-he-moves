@@ -15,7 +15,7 @@ const ITEMS: { h: string; short: string; icon: React.ReactNode; full: React.Reac
   { h: "Google sign-in", short: "An account ID and a name. Not your email or photo.", icon: <><circle cx="10" cy="7" r="3" /><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" /></>,
     full: "If you join with Google, we keep your Google account ID and your Google name (only to suggest a display name), plus the name and city you choose. We do not keep your Google email or photo. When you tap “I prayed”, we record that a prayer was prayed for that request and when, but not who prayed." },
   { h: "Why", short: "Only to check your story with you, and the Sunday email.", icon: <path d="M10 3a7 7 0 100 14 7 7 0 000-14zM10 9v5M10 6.5v.5" />,
-    full: "We use your contact details only to check your story with you before it goes live, to follow up on prayer requests, and to send the Sunday email if you asked for it." },
+    full: "We use your contact details only to check your story with you before it goes live, to email you about your own testimony or prayer request (received, live, on the wall), and to send the Sunday email if you asked for it." },
   { h: "Never sold", short: "Never shown, never sold, never shared.", icon: <><rect x="4" y="9" width="12" height="8" rx="1.5" /><path d="M7 9V6.5a3 3 0 016 0V9" /></>,
     full: "We never show your contact details on Still He Moves, never sell them, and never share them." },
   { h: "What is public", short: "Only what you approve. Counts, never who.", icon: <><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" /><circle cx="10" cy="10" r="2.5" /></>,

@@ -205,13 +205,13 @@ function slugify(s: string) {
   );
 }
 
-export async function createStory(input: NewStory, photo?: string | null): Promise<{ ok: true; demo: boolean }> {
+export async function createStory(input: NewStory, photo?: string | null): Promise<{ ok: true; demo: boolean; id?: string }> {
   if (isDemo()) return { ok: true, demo: true };
   const slug = `${slugify(input.title)}-${Math.random().toString(36).slice(2, 6)}`;
   const ref = await db().collection("stories").add({ ...input, has_photo: !!photo, slug, status: "pending", amen_count: 0, pull_quote: null, admin_note: null, created_at: FieldValue.serverTimestamp(), published_at: null });
   // The photo lives in its own document so feed queries stay light (Firestore documents cap at 1 MB).
   if (photo) await db().collection("story_photos").doc(ref.id).set({ data: photo, created_at: FieldValue.serverTimestamp() });
-  return { ok: true, demo: false };
+  return { ok: true, demo: false, id: ref.id };
 }
 
 /** A storyteller's photo as bytes, only for a published story unless `any` (team review). */
@@ -259,8 +259,8 @@ export async function listPrayers(limit = 60): Promise<Prayer[]> {
 
 export async function createPrayer(input: { body: string; name: string; city: string | null; contact: string | null; uid?: string | null }) {
   if (isDemo()) return { ok: true, demo: true };
-  await db().collection("prayers").add({ ...input, status: "pending", pray_count: 0, created_at: FieldValue.serverTimestamp() });
-  return { ok: true, demo: false };
+  const ref = await db().collection("prayers").add({ ...input, status: "pending", pray_count: 0, created_at: FieldValue.serverTimestamp() });
+  return { ok: true, demo: false, id: ref.id };
 }
 
 export async function prayFor(id: string): Promise<number | null> {
