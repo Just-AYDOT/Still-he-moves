@@ -3,7 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { cookies } from "next/headers";
 import { adminApp, db, isDemo } from "./db";
 
-// Accounts: people sign in with Google (Firebase Authentication) in the browser. The browser sends
+// Accounts: people sign in with an email link, Google, or (when switched on) a phone code, using Firebase Authentication in the browser. The browser sends
 // the one-time ID token to /api/session, which swaps it for a 14-day httpOnly session cookie.
 // From then on the server knows who is signed in; the browser never talks to Firestore directly.
 
@@ -68,6 +68,11 @@ export async function lastSignInFailure() {
   }
 }
 
+/** Phone codes by SMS need Firebase's paid Blaze plan, so they stay off until NEXT_PUBLIC_AUTH_PHONE=1 is set. */
+export function phoneEnabled() {
+  return authEnabled() && process.env.NEXT_PUBLIC_AUTH_PHONE === "1";
+}
+
 export type Member = { uid: string; name: string; city: string; joined: string; hasProfile: boolean; googleName: string };
 
 export async function startSession(idToken: string) {
@@ -79,7 +84,7 @@ export async function startSession(idToken: string) {
   const ref = db().collection("users").doc(decoded.uid);
   const snap = await ref.get();
   if (!snap.exists) {
-    // Only what we need: the Google name (to suggest a display name). No email or photo is stored.
+    // Only what we need: the Google name, if any (to suggest a display name). No email, phone number or photo is stored here.
     await ref.set({ google_name: String(decoded.name ?? "").slice(0, 60), name: null, city: null, created_at: FieldValue.serverTimestamp() });
   }
   return { hasProfile: !!snap.get("name") };
