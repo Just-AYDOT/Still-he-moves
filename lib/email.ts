@@ -57,12 +57,13 @@ export function layout(opts: { preheader: string; heading: string; blocks: Block
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(opts.preheader)}</span>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff8f6"><tr><td align="center" style="padding:28px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:0 4px 18px;font:700 22px ${serif};color:${W};letter-spacing:-0.3px">StillHeMoves</td></tr>
+<tr><td style="padding:0 2px 16px"><a href="${site.url}" style="text-decoration:none"><img src="${site.url}/email/logo.png" width="207" height="46" alt="Still He Moves" style="display:block;border:0;height:46px;width:207px;font:700 22px ${serif};color:${W}"></a></td></tr>
 <tr><td style="background:#ffffff;border:1px solid ${LINE};border-radius:18px;padding:28px 26px 10px">
 <h1 style="margin:0 0 18px;font:700 26px/1.2 ${serif};color:${INK}">${esc(opts.heading)}</h1>
 ${parts.join("\n")}
 </td></tr>
 <tr><td style="padding:18px 6px 0;font:13px/1.55 ${sans};color:${MUTED}">${esc(opts.footer)}</td></tr>
+<tr><td style="padding:18px 6px 4px"><img src="${site.url}/email/mark.png" width="33" height="32" alt="" style="display:block;border:0;width:33px;height:32px"></td></tr>
 </table></td></tr></table></body></html>`;
   const text = [
     opts.heading,
