@@ -47,7 +47,7 @@ export default function Privacy() {
             </li>
           ))}
         </ul>
-        <p className="muted">Questions? <Link href="/about#contact" className="post-more">Contact {site.name}</Link></p>
+        <p className="muted">Questions, or to withdraw your story and delete your details: <a href={`mailto:${site.email.hello}?subject=Privacy`} className="post-more">{site.email.hello}</a></p>
       </div>
     </div>
   );

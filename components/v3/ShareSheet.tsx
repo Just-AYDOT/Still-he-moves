@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { ShareIcon } from "./bits";
 
 // One "Share" button instead of four. It opens a sheet (bottom sheet on phones, small dialog on desktop) with
-// WhatsApp, the 9:16 Status image, copy link, and the phone's own share menu where it has one.
+// WhatsApp, the 4:5 share image, copy link, and the phone's own share menu where it has one.
 // Motion (Emil): sheet rises with the drawer curve, 300ms in / 200ms out; desktop dialog scales from 0.97, centred.
 export default function ShareSheet({ slug, title, url }: { slug: string; title: string; url: string }) {
   const dlg = useRef<HTMLDialogElement>(null);
@@ -57,8 +57,8 @@ export default function ShareSheet({ slug, title, url }: { slug: string; title: 
             </a>
             <button type="button" className="ss-opt press" onClick={saveImage}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="ss-thumb" src={`/stories/${slug}/image`} alt="" width={36} height={64} />
-              <span>Status image</span>
+              <img className="ss-thumb" src={`/stories/${slug}/image`} alt="" width={40} height={50} />
+              <span>Share image</span>
             </button>
             <button type="button" className="ss-opt press" onClick={copy}>
               <span className="ss-ic" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M8.5 11.5a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-1 1M11.5 8.5a3.5 3.5 0 0 0-5 0L4 11a3.5 3.5 0 0 0 5 5l1-1" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg></span>
