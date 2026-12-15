@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, type Category } from "@/lib/site";
+import { CATEGORIES, site, type Category } from "@/lib/site";
 import { Checked, initials } from "./v3/bits";
 import { useMember } from "./v3/useMember";
 import WallCompose from "./v3/WallCompose";
@@ -194,6 +194,7 @@ export default function ShareFlow({ demo, onClose }: { demo: boolean; onClose?: 
             <span className="done-mark" aria-hidden="true">✓</span>
             <h1 ref={doneRef} tabIndex={-1} className="sheet-h1">Sent. Your testimony is with our team.</h1>
             <p className="muted">{d.contact.trim() ? "Someone on our team will read it and may call or WhatsApp you to check a detail before it goes live." : "Someone on our team will read it before it goes live."}</p>
+            <p className="muted" style={{ margin: 0, fontSize: 15 }}>Questions about your testimony? Write to <a href={`mailto:${site.email.stories}`}>{site.email.stories}</a>.</p>
             {done.demo && <p className="sample-tag" style={{ width: "fit-content" }}>Preview mode: this was not saved</p>}
             <ol className="pipeline" aria-label="Where your testimony is">
               <li className="done">Sent in</li>

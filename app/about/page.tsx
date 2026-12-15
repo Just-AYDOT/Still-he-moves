@@ -33,13 +33,13 @@ const FAQ: { q: string; a: React.ReactNode; text: string }[] = [
   { q: "Who sees my phone number or email?", a: "Only our team, and only to check your story with you. It is never shown on Still He Moves.", text: "Only our team, and only to check your story with you. It is never shown on Still He Moves." },
   { q: "Can I write in my own language?", a: "Yes. Write in English, Yorùbá, Igbo, Hausa, Pidgin or any other language.", text: "Yes. Write in English, Yorùbá, Igbo, Hausa, Pidgin or any other language." },
   { q: "Who sees my prayer request?", a: "Someone on our team reads it first. Then it goes on the prayer wall so others can pray for you.", text: "Someone on our team reads it first. Then it goes on the prayer wall so others can pray for you." },
-  { q: "Does it cost anything?", a: "No. Reading, sharing and praying are free. We never ask for money.", text: "No. Reading, sharing and praying are free. We never ask for money." },
+  { q: "Does it cost anything?", a: "No. Reading, sharing and praying are free. If you would like to help keep it running, you can give, but you never have to.", text: "No. Reading, sharing and praying are free. If you would like to help keep it running, you can give, but you never have to." },
   { q: "Can I take my story down?", a: <>Yes, any time. <a href="#contact">Write to us</a> and we will remove it.</>, text: "Yes, any time. Write to us and we will remove it." },
 ];
 
 export default async function About({ searchParams }: { searchParams: Promise<{ report?: string }> }) {
   const { report } = await searchParams;
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL || site.email.hello;
   const wa = process.env.NEXT_PUBLIC_CONTACT_WHATSAPP?.replace(/[^0-9]/g, "");
   const subject = report ? `Report: ${report}` : "Hello";
 
@@ -163,7 +163,7 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
             {wa && <a className="w-btn w-btn-outline press" href={`https://wa.me/${wa}?text=${encodeURIComponent(subject)}`} target="_blank" rel="noopener noreferrer">WhatsApp us</a>}
             {!email && !wa && <Link href="/report" className="w-btn w-btn-primary press">Report a post</Link>}
           </div>
-          {!email && !wa && <p className="ab-soon">Email and WhatsApp coming soon.</p>}
+          <p className="ab-soon">{email}{" · "}Questions about a testimony you sent: <a href={`mailto:${site.email.stories}`}>{site.email.stories}</a></p>
         </section>
       </div>
     </div>

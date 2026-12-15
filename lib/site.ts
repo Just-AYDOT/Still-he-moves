@@ -6,6 +6,15 @@ export const site = {
   tagline: "First-hand stories of healing, provision, rescue and salvation from all over the world.",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
   verse: "“Thus far the Lord has helped us.”  1 Samuel 7:12",
+  // Inboxes (Zoho, Dec 2026): hello@ for visitors, partnerships, questions, takedown and privacy requests;
+  // stories@ for testimony submissions and editorial notes.
+  email: { hello: "hello@stillhemoves.com", stories: "stories@stillhemoves.com" },
+  // Donations go to this name through Paystack payment pages (set the URLs in Vercel).
+  donate: {
+    payee: "Still He Moves International",
+    once: process.env.NEXT_PUBLIC_DONATE_URL || "",
+    monthly: process.env.NEXT_PUBLIC_DONATE_MONTHLY_URL || "",
+  },
 };
 
 export const CATEGORIES = ["Healing", "Provision", "Marriage", "Deliverance", "Salvation"] as const;

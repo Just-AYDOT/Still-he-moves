@@ -2,6 +2,7 @@ import Link from "next/link";
 import SubscribeForm from "./SubscribeForm";
 import { site } from "@/lib/site";
 import { Logo } from "./ui";
+import DonateButton from "./v3/DonateButton";
 
 // The footer is the altar: the mark set large on a horizon line. Each stone is a testimony;
 // the flame is prayer. One closing invitation, then the map, the Sunday email and the legal row.
@@ -63,6 +64,7 @@ export default function Footer() {
           <div className="foot-brand">
             <Logo />
             <p>Real people telling what God did, checked by a person first.</p>
+            <a className="foot-mail" href={`mailto:${site.email.hello}`}>{site.email.hello}</a>
           </div>
           {COLS.map((c) => (
             <nav key={c.h} className="foot-col" aria-label={c.h}>
@@ -74,6 +76,11 @@ export default function Footer() {
             <p className="foot-h">One testimony every Sunday</p>
             <SubscribeForm />
           </div>
+        </div>
+
+        <div className="foot-give">
+          <p>Help keep {site.name} running.</p>
+          <DonateButton />
         </div>
 
         <div className="foot-legal">
