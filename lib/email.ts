@@ -52,18 +52,30 @@ export function layout(opts: { preheader: string; heading: string; blocks: Block
     if (b.small) return `<p style="margin:0 0 12px;font:14px/1.55 ${sans};color:${MUTED}">${esc(b.small)}</p>`;
     return "";
   });
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only"></head>
-<body style="margin:0;padding:0;background:#fff8f6">
+  const INKBG = "#19120f", QUIET = "#aaa3a0", LINK = "#eae3e0", RULE = "#473d3a";
+  const link = (label: string, path: string) => `<a href="${site.url}${path}" style="color:${LINK};text-decoration:none">${label}</a>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"></head>
+<body style="margin:0;padding:0;background:#f4ecea">
 <span style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(opts.preheader)}</span>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff8f6"><tr><td align="center" style="padding:28px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:0 2px 16px"><a href="${site.url}" style="text-decoration:none"><img src="${site.url}/email/logo.png" width="207" height="46" alt="Still He Moves" style="display:block;border:0;height:46px;width:207px;font:700 22px ${serif};color:${W}"></a></td></tr>
-<tr><td style="background:#ffffff;border:1px solid ${LINE};border-radius:18px;padding:28px 26px 10px">
-<h1 style="margin:0 0 18px;font:700 26px/1.2 ${serif};color:${INK}">${esc(opts.heading)}</h1>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4ecea"><tr><td align="center" style="padding:28px 12px 36px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border-collapse:separate;border-radius:20px;overflow:hidden;background:#ffffff">
+<tr><td bgcolor="${W}" style="background:${W};padding:30px 28px 28px"><a href="${site.url}" style="text-decoration:none;display:inline-block"><img src="${site.url}/email/lockup-light.png" width="267" height="62" alt="Still He Moves · Every testimony is proof." style="display:block;border:0;width:267px;height:62px;font:700 22px ${serif};color:#fff8f6"></a></td></tr>
+<tr><td style="padding:34px 28px 14px">
+<h1 style="margin:0 0 18px;font:700 27px/1.2 ${serif};color:${INK}">${esc(opts.heading)}</h1>
 ${parts.join("\n")}
 </td></tr>
-<tr><td style="padding:18px 6px 0;font:13px/1.55 ${sans};color:${MUTED}">${esc(opts.footer)}</td></tr>
-<tr><td style="padding:18px 6px 4px"><img src="${site.url}/email/mark.png" width="33" height="32" alt="" style="display:block;border:0;width:33px;height:32px"></td></tr>
+<tr><td bgcolor="${INKBG}" align="center" style="background:${INKBG};padding:34px 24px 0">
+<p style="margin:0 0 6px;font:700 22px/1.25 ${serif};color:#fff8f6">Has God done something for you?</p>
+<p style="margin:0 0 6px;font:15px/1.5 ${sans};color:#d7cfcd">Tell it plainly. It becomes a stone on the altar.</p>
+<img src="${site.url}/email/altar.gif" width="280" height="200" alt="" style="display:block;border:0;width:280px;height:200px;margin:0 auto">
+<p style="margin:2px 0 26px;font:italic 15px/1.4 ${serif};color:${QUIET}">Each stone is a testimony someone gave.</p>
+</td></tr>
+<tr><td bgcolor="${INKBG}" style="background:${INKBG};padding:0 28px"><div style="height:1px;line-height:1px;font-size:1px;background:${RULE}">&nbsp;</div></td></tr>
+<tr><td bgcolor="${INKBG}" align="center" style="background:${INKBG};padding:20px 24px 28px;font:14px/1.6 ${sans};color:${QUIET}">
+<p style="margin:0 0 12px;font:600 14px ${sans}">${link("Testimonies", "/stories")} &nbsp;·&nbsp; ${link("Prayer wall", "/prayer-wall")} &nbsp;·&nbsp; ${link("How we check", "/how-we-check")}</p>
+<p style="margin:0 0 12px;font:13px/1.6 ${sans};color:${QUIET}">${esc(opts.footer)}</p>
+<p style="margin:0;font:13px/1.6 ${sans};color:${QUIET}"><a href="mailto:${site.email.hello}" style="color:${LINK};text-decoration:none">${site.email.hello}</a> &nbsp;·&nbsp; © ${new Date().getFullYear()} ${esc(site.name)}</p>
+</td></tr>
 </table></td></tr></table></body></html>`;
   const text = [
     opts.heading,
