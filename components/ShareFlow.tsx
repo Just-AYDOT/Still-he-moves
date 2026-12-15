@@ -315,8 +315,8 @@ export default function ShareFlow({ demo, onClose }: { demo: boolean; onClose?: 
 
           <div className="field" id="f-contact">
             <label htmlFor="contact">Phone or email <span className="opt">(optional)</span></label>
-            <input id="contact" className="soft-input" value={d.contact} onChange={(e) => set("contact", e.target.value)} placeholder="e.g. 0803 000 0000" autoComplete="tel" maxLength={80} />
-            <p className="hint">Only our team sees it, in case we need to check a detail. Never shown.</p>
+            <input id="contact" className="soft-input" value={d.contact} onChange={(e) => set("contact", e.target.value)} placeholder="Email or WhatsApp number" autoComplete="email" maxLength={80} />
+            <p className="hint">Leave an email and we&apos;ll tell you when it&apos;s live. Only our team sees it. Never shown.</p>
           </div>
 
           <label className="consent" id="f-consent">

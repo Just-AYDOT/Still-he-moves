@@ -128,3 +128,13 @@ export function suggestName(google: string) {
   if (!parts.length) return "";
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
 }
+
+/** The sign-in email Firebase holds for a member (we don't copy it into Firestore). Used only to send their own updates. */
+export async function memberEmail(uid: string | null | undefined): Promise<string | null> {
+  if (!uid || !authEnabled()) return null;
+  try {
+    return (await (await adminAuth()).getUser(uid)).email ?? null;
+  } catch {
+    return null;
+  }
+}
