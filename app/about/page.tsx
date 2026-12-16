@@ -22,6 +22,15 @@ const NOT: { label: string; icon: React.ReactNode }[] = [
 ];
 const STONES = ["Healing", "Provision", "Deliverance"];
 
+// Vision, mission and pillars (draft agreed with the founders, Dec 2026).
+const PILLARS = [
+  { t: "Every testimony is proof", d: "First-hand, told plainly, and read by a person before it goes up." },
+  { t: "God is the hero", d: "No followers, no influencers. Each story points to Him, not to the storyteller." },
+  { t: "Ordinary lives, everywhere", d: "Small miracles and big ones, from every nation, in any language." },
+  { t: "Kept for the next generation", d: "Each story is a stone of remembrance, kept so the next home can find it." },
+  { t: "Carried in prayer", d: "We pray with you while you wait, and celebrate with you when He answers." },
+];
+
 // Keep every answer true to how the team actually works.
 const FAQ: { q: string; a: React.ReactNode; text: string }[] = [
   {
@@ -74,6 +83,29 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
         <p className="ab-intro rise">
           {site.name} is a community where Christians share real testimonies and pray for one another. It started in Lagos. We collect first-hand stories of healing, provision, deliverance and salvation from all over the world, and every one is read by a person before it goes up.
         </p>
+
+        <section className="ab-believe rise" aria-labelledby="believe">
+          <p className="ab-eyebrow" id="believe">What we believe</p>
+          <blockquote>He moved then, and He still moves now.</blockquote>
+          <p className="ab-believe-sub">The God of the Bible is still at work today, in ordinary lives, and every testimony is proof.</p>
+          <dl className="ab-vm">
+            <div><dt>Our vision</dt><dd>A world where no one has to wonder whether God still moves.</dd></div>
+            <div><dt>Our mission</dt><dd>We gather, check and keep testimonies of what God is doing today, so anyone who needs hope can find it.</dd></div>
+          </dl>
+        </section>
+
+        <section className="ab-pillars rise" aria-labelledby="pillars">
+          <h2 id="pillars">What we stand on</h2>
+          <ol>
+            {PILLARS.map((p, i) => (
+              <li key={p.t}>
+                <span className="ab-pn" aria-hidden="true">{i + 1}</span>
+                <b>{p.t}</b>
+                <span>{p.d}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
 
         <section className="ab-stones rise" aria-labelledby="stones">
           <nav className="ab-cairn" aria-label="Testimonies by kind">

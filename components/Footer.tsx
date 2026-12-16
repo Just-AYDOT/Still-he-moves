@@ -63,7 +63,7 @@ export default function Footer() {
         <div className="foot-map">
           <div className="foot-brand">
             <Logo />
-            <p>Real people telling what God did, checked by a person first.</p>
+            <p>We gather, check and keep testimonies of what God is doing today, so anyone who needs hope can find it.</p>
             <a className="foot-mail" href={`mailto:${site.email.hello}`}>{site.email.hello}</a>
           </div>
           {COLS.map((c) => (
