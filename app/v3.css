@@ -1458,3 +1458,14 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 /* The number sits on a small stone, like the altar mark. */
 .ab-pn { width: 44px; height: 28px; border-radius: 50% / 60%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; font-size: 14px; margin-bottom: 6px; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.06); }
 @media (max-width: 699px) { .ab-pillars li { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 4px; padding: 16px; } .ab-pn { grid-row: span 2; margin: 2px 0 0; } }
+
+/* Email us: menu of ways to write, since mailto: alone fails without a mail app */
+.em-wrap { position: relative; display: inline-flex; }
+.em-wrap > .w-btn { border: 0; cursor: pointer; font-family: inherit; }
+.em-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; min-width: 200px; display: grid; padding: 6px; background: var(--surface); border: 1px solid var(--stone); border-radius: 16px; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.25); transform-origin: top left; animation: em-in 160ms var(--ease-out); }
+@media (min-width: 900px) { .em-menu { left: auto; right: 0; transform-origin: top right; } }
+.em-menu a, .em-menu button { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
+.em-menu a:hover, .em-menu button:hover, .em-menu a:focus-visible, .em-menu button:focus-visible { background: var(--paper-deep); outline: none; }
+@keyframes em-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .em-menu { animation: none; } }
+.ab-contact:has(.em-menu) { overflow: visible; }
