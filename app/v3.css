@@ -1454,7 +1454,7 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 @media (min-width: 1100px) { .ab-pillars ol { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .ab-pillars li { background: var(--surface); border: 1px solid var(--stone); border-radius: 20px; padding: 18px; display: grid; gap: 6px; align-content: start; }
 .ab-pillars li b { font-family: var(--display); font-weight: 600; font-size: 19px; line-height: 1.2; color: var(--ink); }
-.ab-pillars li span:last-child { font-size: 15px; line-height: 22px; color: var(--muted); text-wrap: pretty; }
+.ab-pillars li > span:last-child { font-size: 15px; line-height: 22px; color: var(--muted); text-wrap: pretty; }
 /* The number sits on a small stone, like the altar mark. */
 .ab-pn { width: 44px; height: 28px; border-radius: 50% / 60%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; font-size: 14px; margin-bottom: 6px; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.06); }
 @media (max-width: 699px) { .ab-pillars li { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 4px; padding: 16px; } .ab-pn { grid-row: span 2; margin: 2px 0 0; } }
@@ -1469,3 +1469,27 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 @keyframes em-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .em-menu { animation: none; } }
 .ab-contact:has(.em-menu) { overflow: visible; }
+
+/* About cairn = the altar mark: same stone paths, wine tones, ember flame. Replaces the floating ovals. */
+.ab-cairn { display: block; width: min(100%, 300px); margin-inline: auto; padding: 0; }
+.ab-cairn svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ab-st { cursor: pointer; }
+.ab-st path { transition: filter 160ms ease; }
+.ab-st.s1 path { fill: #4e1027; } .ab-st.s2 path { fill: #6e1a37; } .ab-st.s3 path { fill: #9c455e; }
+.ab-st text { fill: #fff; font-family: var(--ui, inherit); font-size: 11px; font-weight: 700; letter-spacing: 0.01em; pointer-events: none; }
+.ab-st.s3 text { font-size: 10px; }
+.ab-st:focus-visible { outline: none; } .ab-st:focus-visible path { stroke: var(--ink); stroke-width: 2; }
+@media (hover: hover) and (pointer: fine) { .ab-st:hover path { filter: brightness(1.15); } }
+.ab-fl path { fill: #e8552f; }
+@media (prefers-reduced-motion: no-preference) { .ab-fl { transform-box: fill-box; transform-origin: 50% 100%; animation: mark-flicker 2.2s ease-in-out infinite; } }
+/* Pillar numbers sit on a small altar stone. */
+.ab-pn { position: relative; width: 52px; height: 18px; display: grid; place-items: center; background: none; box-shadow: none; border-radius: 0; color: #fff; margin-bottom: 8px; }
+.ab-pn svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ab-pn svg path { fill: #9c455e; }
+.ab-pn span { position: relative; font-size: 12px; font-weight: 700; line-height: 1; }
+@media (max-width: 699px) { .ab-pn { margin: 4px 0 0; } }
+.ab-pn { align-self: start; height: 22px; min-height: 22px; }
+.ab-pn span { color: #fff; font-size: 12px; line-height: 1; }
+@media (max-width: 899px) { .ab-cairn { width: min(100%, 220px); } }
+.ab-pn { width: 60px; height: 24px; min-height: 24px; }
+.ab-pn span { font-size: 13px; translate: 0 1px; }

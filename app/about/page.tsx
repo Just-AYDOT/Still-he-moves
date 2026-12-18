@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { categoryHref, ld, organizationLd } from "@/lib/seo";
 import { site } from "@/lib/site";
+import { FULL_FLAME } from "@/components/Mark";
 import EmailButton from "@/components/v3/EmailButton";
 
 export const metadata: Metadata = {
@@ -21,7 +22,12 @@ const NOT: { label: string; icon: React.ReactNode }[] = [
   { label: "Adverts", icon: <><rect x="3" y="5" width="14" height="10" rx="1.5" /><path d="M7 12l1.5-4L10 12M7.5 10.7h2M12.5 8v4h1a2 2 0 000-4z" /></> },
   { label: "Paying to read or share", icon: <><rect x="3" y="5.5" width="14" height="9" rx="1.5" /><circle cx="10" cy="10" r="2" /></> },
 ];
-const STONES = ["Healing", "Provision", "Deliverance"];
+// Stone paths are the ones in our altar mark (components/Mark.tsx), so the About page cairn matches the logo.
+const CAIRN = [
+  { label: "Deliverance", cls: "s1", ty: 184, d: "M14 200C4 200 2 189 8 181C20 166 58 158 101 158C143 158 181 166 193 180C199 188 196 200 186 200Z" },
+  { label: "Provision", cls: "s2", ty: 142, d: "M36 154C26 154 24 145 30 139C42 127 68 120 98 120C128 120 154 126 166 137C172 143 170 154 160 154Z" },
+  { label: "Healing", cls: "s3", ty: 107, d: "M66 116C57 116 55 108 61 102C71 94 85 90 101 90C117 90 130 94 139 102C145 108 143 116 134 116Z" },
+];
 
 // Vision, mission and pillars (draft agreed with the founders, Dec 2026).
 const PILLARS = [
@@ -100,7 +106,10 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
           <ol>
             {PILLARS.map((p, i) => (
               <li key={p.t}>
-                <span className="ab-pn" aria-hidden="true">{i + 1}</span>
+                <span className="ab-pn" aria-hidden="true">
+                  <svg viewBox="54 88 92 30"><path d="M66 116C57 116 55 108 61 102C71 94 85 90 101 90C117 90 130 94 139 102C145 108 143 116 134 116Z" /></svg>
+                  <span>{i + 1}</span>
+                </span>
                 <b>{p.t}</b>
                 <span>{p.d}</span>
               </li>
@@ -110,7 +119,16 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
 
         <section className="ab-stones rise" aria-labelledby="stones">
           <nav className="ab-cairn" aria-label="Testimonies by kind">
-            {STONES.map((s, i) => <Link key={s} href={categoryHref(s)} className={`ab-stone s${i}`}>{s}</Link>)}
+            {/* The altar from our mark: three stones, flat bottoms, stacked, with the flame on top. */}
+            <svg viewBox="0 10 200 192" role="presentation">
+              <g className="ab-fl"><path d={FULL_FLAME} /></g>
+              {CAIRN.map((c) => (
+                <Link key={c.label} href={categoryHref(c.label)} className={`ab-st ${c.cls}`} aria-label={`${c.label} testimonies`}>
+                  <path d={c.d} />
+                  <text x="100" y={c.ty} textAnchor="middle">{c.label}</text>
+                </Link>
+              ))}
+            </svg>
           </nav>
           <div className="ab-stones-text">
             <p className="ab-eyebrow" id="stones">Why we call them stones</p>
