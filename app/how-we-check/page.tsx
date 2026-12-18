@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const NEVER: { label: string; icon: React.ReactNode }[] = [
   { label: "Phone or bank details", icon: <path d="M6 3h8v14H6zM9 14.5h2" /> },
   { label: "Names without consent", icon: <><circle cx="10" cy="7" r="3" /><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" /></> },
-  { label: "Asking for money", icon: <><rect x="3" y="5.5" width="14" height="9" rx="1.5" /><circle cx="10" cy="10" r="2" /></> },
+  { label: "Paying to read or share", icon: <><rect x="3" y="5.5" width="14" height="9" rx="1.5" /><circle cx="10" cy="10" r="2" /></> },
   { label: "“Stop your treatment”", icon: <><rect x="4" y="7" width="12" height="6" rx="3" /><path d="M10 7v6" /></> },
 ];
 const YOURS: { label: string; icon: React.ReactNode }[] = [

@@ -7,7 +7,7 @@ import EmailButton from "@/components/v3/EmailButton";
 
 export const metadata: Metadata = {
   title: { absolute: "About Still He Moves | Real Christian Stories from All Over the World" },
-  description: "Still He Moves is a community for real Christian testimonies and prayer, started in Lagos. Every story is read by a person. No ads, no asking for money.",
+  description: "Still He Moves is a community for real Christian testimonies and prayer, started in Lagos. Every story is read by a person. Free to read and share.",
   alternates: { canonical: "/about" },
 };
 
@@ -19,7 +19,7 @@ const NOT: { label: string; icon: React.ReactNode }[] = [
   { label: "Followers or influencers", icon: <><circle cx="10" cy="7" r="3" /><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5" /></> },
   { label: "Comment wars", icon: <path d="M4 5h12v8H9l-4 3v-3H4z" /> },
   { label: "Adverts", icon: <><rect x="3" y="5" width="14" height="10" rx="1.5" /><path d="M7 12l1.5-4L10 12M7.5 10.7h2M12.5 8v4h1a2 2 0 000-4z" /></> },
-  { label: "Asking for money", icon: <><rect x="3" y="5.5" width="14" height="9" rx="1.5" /><circle cx="10" cy="10" r="2" /></> },
+  { label: "Paying to read or share", icon: <><rect x="3" y="5.5" width="14" height="9" rx="1.5" /><circle cx="10" cy="10" r="2" /></> },
 ];
 const STONES = ["Healing", "Provision", "Deliverance"];
 
@@ -141,7 +141,7 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
 
         <div className="ab-row">
         <section className="ab-team rise" aria-labelledby="team">
-          <h2 id="team">Two people in Lagos read every story</h2>
+          <h2 id="team">Two people read every story</h2>
           <ul>
             {TEAM.map((t) => (
               <li key={t.name} className="v3-card">
