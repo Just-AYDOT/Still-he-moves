@@ -1473,9 +1473,9 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 /* About cairn = the altar mark: same stone paths, wine tones, ember flame. Replaces the floating ovals. */
 .ab-cairn { display: block; width: min(100%, 300px); margin-inline: auto; padding: 0; }
 .ab-cairn svg { display: block; width: 100%; height: auto; overflow: visible; }
-.ab-st { cursor: pointer; }
+
 .ab-st path { transition: filter 160ms ease; }
-.ab-st.s1 path { fill: #4e1027; } .ab-st.s2 path { fill: #6e1a37; } .ab-st.s3 path { fill: #9c455e; }
+.ab-st.s1 { fill: #4e1027; } .ab-st.s2 { fill: #6e1a37; } .ab-st.s3 { fill: #9c455e; }
 .ab-st text { fill: #fff; font-family: var(--ui, inherit); font-size: 11px; font-weight: 700; letter-spacing: 0.01em; pointer-events: none; }
 .ab-st.s3 text { font-size: 10px; }
 .ab-st:focus-visible { outline: none; } .ab-st:focus-visible path { stroke: var(--ink); stroke-width: 2; }

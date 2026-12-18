@@ -24,9 +24,9 @@ const NOT: { label: string; icon: React.ReactNode }[] = [
 ];
 // Stone paths are the ones in our altar mark (components/Mark.tsx), so the About page cairn matches the logo.
 const CAIRN = [
-  { label: "Deliverance", cls: "s1", ty: 184, d: "M14 200C4 200 2 189 8 181C20 166 58 158 101 158C143 158 181 166 193 180C199 188 196 200 186 200Z" },
-  { label: "Provision", cls: "s2", ty: 142, d: "M36 154C26 154 24 145 30 139C42 127 68 120 98 120C128 120 154 126 166 137C172 143 170 154 160 154Z" },
-  { label: "Healing", cls: "s3", ty: 107, d: "M66 116C57 116 55 108 61 102C71 94 85 90 101 90C117 90 130 94 139 102C145 108 143 116 134 116Z" },
+  { cls: "s1", d: "M14 200C4 200 2 189 8 181C20 166 58 158 101 158C143 158 181 166 193 180C199 188 196 200 186 200Z" },
+  { cls: "s2", d: "M36 154C26 154 24 145 30 139C42 127 68 120 98 120C128 120 154 126 166 137C172 143 170 154 160 154Z" },
+  { cls: "s3", d: "M66 116C57 116 55 108 61 102C71 94 85 90 101 90C117 90 130 94 139 102C145 108 143 116 134 116Z" },
 ];
 
 // Vision, mission and pillars (draft agreed with the founders, Dec 2026).
@@ -118,18 +118,13 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
         </section>
 
         <section className="ab-stones rise" aria-labelledby="stones">
-          <nav className="ab-cairn" aria-label="Testimonies by kind">
+          <div className="ab-cairn" aria-hidden="true">
             {/* The altar from our mark: three stones, flat bottoms, stacked, with the flame on top. */}
-            <svg viewBox="0 10 200 192" role="presentation">
+            <svg viewBox="0 10 200 192">
               <g className="ab-fl"><path d={FULL_FLAME} /></g>
-              {CAIRN.map((c) => (
-                <Link key={c.label} href={categoryHref(c.label)} className={`ab-st ${c.cls}`} aria-label={`${c.label} testimonies`}>
-                  <path d={c.d} />
-                  <text x="100" y={c.ty} textAnchor="middle">{c.label}</text>
-                </Link>
-              ))}
+              {CAIRN.map((c) => <path key={c.cls} className={`ab-st ${c.cls}`} d={c.d} />)}
             </svg>
-          </nav>
+          </div>
           <div className="ab-stones-text">
             <p className="ab-eyebrow" id="stones">Why we call them stones</p>
             <blockquote>“Thus far the Lord has helped us.”</blockquote>
