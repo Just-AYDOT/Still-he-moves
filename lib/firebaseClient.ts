@@ -100,7 +100,10 @@ const EMAIL_KEY = "shm-signin-email";
 export async function sendEmailLink(email: string, next: string) {
   const url = `${window.location.origin}/join/email?next=${encodeURIComponent(next)}`;
   try {
-    await sendSignInLinkToEmail(auth(), email, { url, handleCodeInApp: true });
+    // Our own branded email (through Resend) when it is set up; Firebase's plain email otherwise.
+    const r = await fetch("/api/auth/email-link", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, next }) })
+      .then((x) => x.json()).catch(() => null);
+    if (!r?.sent) await sendSignInLinkToEmail(auth(), email, { url, handleCodeInApp: true });
   } catch (e) {
     throw clientError(e, "We couldn’t send the email. Please try again.", "email");
   }

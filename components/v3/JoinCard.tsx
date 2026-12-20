@@ -123,15 +123,31 @@ export default function JoinCard({ next, initialMode, enabled, siteName, phone }
   }
 
   if (step === "sent") {
+    const addr = email.trim();
+    const host = addr.split("@")[1]?.toLowerCase() ?? "";
+    // Jump straight to the inbox where we can tell which one it is; otherwise offer the two big ones.
+    const inboxes = [
+      { name: "Gmail", href: "https://mail.google.com/mail/u/0/", match: /^(gmail|googlemail)\.com$/ },
+      { name: "Outlook", href: "https://outlook.live.com/mail/0/", match: /^(outlook|hotmail|live|msn)\./ },
+      { name: "Yahoo Mail", href: "https://mail.yahoo.com/", match: /^(yahoo|ymail)\./ },
+    ];
+    const mine = inboxes.find((i) => i.match.test(host));
+    const show = mine ? [mine] : inboxes.slice(0, 2);
     return (
-      <div className="jc jc-step" key="sent">
-        <button type="button" className="jc-back" onClick={back}>← Use a different email</button>
-        <span className="jc-sent-ic" aria-hidden="true"><MailIcon size={26} /></span>
+      <div className="jc jc-step jc-sent" key="sent">
         <div className="jc-copy">
           <h1>Check your email</h1>
-          <p className="muted">We sent a sign-in link to <strong className="jc-addr">{email.trim()}</strong>. Open it on this phone or computer to finish.</p>
+          <p className="muted">We sent a sign-in link to</p>
+          <p className="jc-addr-row"><strong className="jc-addr">{addr}</strong><button type="button" className="link-btn" onClick={back}>Change</button></p>
         </div>
-        <p className="jc-hint">It can take a minute. If it isn’t there, look in spam or promotions.</p>
+        <div className={`jc-inbox ${show.length > 1 ? "two" : ""}`}>
+          {show.map((i) => (
+            <a key={i.name} href={i.href} target="_blank" rel="noopener noreferrer" className={`w-btn ${show.length > 1 ? "w-btn-outline" : "w-btn-primary"} press`}>
+              <MailIcon size={18} />Open {i.name}
+            </a>
+          ))}
+        </div>
+        <p className="jc-hint">Tap the link in the email on this device. It can take a minute, so check spam or promotions too.</p>
         <p className="jc-resend" aria-live="polite">
           Didn’t get it?{" "}
           {wait > 0 ? <span>Send again in 0:{String(wait).padStart(2, "0")}</span>

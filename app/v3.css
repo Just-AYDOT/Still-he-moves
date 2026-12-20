@@ -1493,3 +1493,19 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 @media (max-width: 899px) { .ab-cairn { width: min(100%, 220px); } }
 .ab-pn { width: 60px; height: 24px; min-height: 24px; }
 .ab-pn span { font-size: 13px; translate: 0 1px; }
+
+/* Check your email: one heading, the address with Change beside it, one clear action, quiet help below. */
+.jc-sent { gap: 20px; }
+.jc-sent .jc-copy { gap: 6px; }
+.jc-sent .jc-copy h1 { font-size: clamp(30px, 3.4vw, 36px); line-height: 1.1; }
+.jc-addr-row { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: inherit; gap: 4px 12px; }
+.jc-addr { font-size: 17px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.jc-addr-row .link-btn { font-size: 14px; }
+.jc-inbox { display: grid; gap: 10px; }
+.jc-inbox.two { grid-template-columns: 1fr 1fr; }
+.jc-inbox .w-btn { gap: 8px; min-height: 52px; width: 100%; font-size: 16px; }
+.jc-sent .jc-hint { padding: 0; background: none; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.jc-sent .jc-resend { padding-top: 16px; border-top: 1px solid var(--stone); }
+.join-form .jc-addr-row { justify-content: center; }
+.jc-inbox.two { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.jc-inbox .w-btn { white-space: nowrap; padding-inline: 14px; }
