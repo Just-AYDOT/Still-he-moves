@@ -9,7 +9,7 @@ const FROM = () => process.env.EMAIL_FROM || `${site.name} <${site.email.hello}>
 
 export const isEmail = (s: string | null | undefined) => !!s && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 
-export async function sendEmail(msg: { to: string; subject: string; html: string; text: string; replyTo?: string; tag?: string }) {
+export async function sendEmail(msg: { to: string; subject: string; html: string; text: string; replyTo?: string; tag?: string; headers?: Record<string, string> }) {
   if (!emailEnabled()) return { ok: false, skipped: true };
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -23,6 +23,7 @@ export async function sendEmail(msg: { to: string; subject: string; html: string
         text: msg.text,
         reply_to: msg.replyTo ?? site.email.hello,
         tags: msg.tag ? [{ name: "kind", value: msg.tag }] : undefined,
+        headers: msg.headers,
       }),
     });
     if (!res.ok) console.error("sendEmail", msg.tag, res.status, (await res.text()).slice(0, 300));
@@ -31,6 +32,30 @@ export async function sendEmail(msg: { to: string; subject: string; html: string
     console.error("sendEmail", msg.tag, e);
     return { ok: false };
   }
+}
+
+/** Up to 100 emails in one call (Resend batch). Used for the Sunday email. Returns how many Resend accepted. */
+export async function sendBatch(msgs: { to: string; subject: string; html: string; text: string; tag?: string; headers?: Record<string, string> }[]) {
+  if (!emailEnabled() || !msgs.length) return 0;
+  let sent = 0;
+  for (let i = 0; i < msgs.length; i += 100) {
+    const chunk = msgs.slice(i, i + 100).map((m) => ({
+      from: FROM(), to: [m.to], subject: m.subject, html: m.html, text: m.text, reply_to: site.email.hello,
+      tags: m.tag ? [{ name: "kind", value: m.tag }] : undefined, headers: m.headers,
+    }));
+    try {
+      const res = await fetch("https://api.resend.com/emails/batch", {
+        method: "POST",
+        headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+        body: JSON.stringify(chunk),
+      });
+      if (res.ok) sent += chunk.length;
+      else console.error("sendBatch", res.status, (await res.text()).slice(0, 300));
+    } catch (e) {
+      console.error("sendBatch", e);
+    }
+  }
+  return sent;
 }
 
 /* ---------- One plain, branded layout ---------- */

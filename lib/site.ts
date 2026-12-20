@@ -17,7 +17,7 @@ export const site = {
   },
 };
 
-export const CATEGORIES = ["Healing", "Provision", "Marriage", "Deliverance", "Salvation"] as const;
+export const CATEGORIES = ["Healing", "Provision", "Marriage", "Deliverance", "Salvation", "Answered prayer"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export const PAPERS = ["Ledger", "Adire", "Dawn", "Plain"] as const;

@@ -302,7 +302,7 @@ export async function subscribe(email: string) {
   if (isDemo()) return { ok: true, demo: true };
   const e = email.toLowerCase();
   // Document id is the email (URL-encoded), so signing up twice doesn't create duplicates
-  await db().collection("subscribers").doc(encodeURIComponent(e)).set({ email: e, created_at: FieldValue.serverTimestamp() }, { merge: true });
+  await db().collection("subscribers").doc(encodeURIComponent(e)).set({ email: e, created_at: FieldValue.serverTimestamp(), unsubscribed: false }, { merge: true });
   return { ok: true, demo: false };
 }
 

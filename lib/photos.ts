@@ -8,6 +8,7 @@ const SCENES: Record<string, { src: string; focus: string[]; alt: string }> = {
   Provision: { src: "/photos/envelope.jpg", focus: ["50% 45%", "50% 25%", "50% 65%"], alt: "Hands holding an envelope" },
   Marriage: { src: "/photos/worship.jpg", focus: ["35% 35%", "60% 30%", "50% 50%"], alt: "A congregation worshipping in church" },
   Deliverance: { src: "/photos/testimony.jpg", focus: ["50% 35%", "40% 30%", "60% 40%"], alt: "A man giving thanks at the front of a church" },
+  "Answered prayer": { src: "/photos/bedside-prayer.jpg", focus: ["60% 35%", "45% 50%", "55% 25%"], alt: "A family praying together" },
   Salvation: { src: "/photos/worship.jpg", focus: ["50% 25%", "30% 40%", "65% 45%"], alt: "A congregation worshipping in church" },
 };
 
