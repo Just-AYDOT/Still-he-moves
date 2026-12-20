@@ -69,7 +69,11 @@ export default function ShareFlow({ demo, onClose }: { demo: boolean; onClose?: 
   // Testimony or prayer request, switched in place so nobody is sent off to another page.
   const [kind, setKind] = useState<"testimony" | "prayer">("testimony");
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("kind") === "prayer") setKind("prayer");
+    const q = new URLSearchParams(window.location.search);
+    if (q.get("kind") === "prayer") setKind("prayer");
+    // From the "Has God answered?" email: start the testimony as Answered prayer.
+    const c = CATEGORIES.find((x) => x === q.get("category"));
+    if (c) setD((prev) => (prev.category ? prev : { ...prev, category: c }));
   }, []);
   function pickKind(k: "testimony" | "prayer") {
     setKind(k);
@@ -92,7 +96,7 @@ export default function ShareFlow({ demo, onClose }: { demo: boolean; onClose?: 
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        setD({ ...EMPTY, ...parsed.d });
+        setD((prev) => ({ ...EMPTY, ...parsed.d, category: parsed.d?.category || prev.category }));
         setRestored(true);
       }
     } catch {}

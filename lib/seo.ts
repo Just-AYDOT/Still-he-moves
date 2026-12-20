@@ -31,10 +31,11 @@ export const CATEGORY_PAGES: CategoryPage[] = [
   { slug: "marriage", category: "Marriage", title: "Marriage and Family Testimonies", intro: "Restored marriages, answered prayers for children, and families brought back together." },
   { slug: "deliverance", category: "Deliverance", title: "Deliverance Testimonies", intro: "Stories of freedom from fear, addiction, and bondage, in the words of the people who were set free." },
   { slug: "salvation", category: "Salvation", title: "Salvation Testimonies", intro: "People who met Jesus and describe, in their own words, what changed." },
+  { slug: "answered-prayer", category: "Answered prayer", title: "Answered Prayer Testimonies", intro: "Prayers God answered, some after years of waiting, told by the people who prayed them. Many started as requests on our prayer wall." },
 ];
 
 export const categoryPage = (slug: string) => CATEGORY_PAGES.find((c) => c.slug === slug.toLowerCase()) ?? null;
-export const categoryHref = (category: string) => `/stories/${category.toLowerCase()}`;
+export const categoryHref = (category: string) => `/stories/${category.toLowerCase().replace(/\s+/g, "-")}`;
 export const categoryDescription = (c: CategoryPage) =>
   `Read first-hand ${c.category.toLowerCase()} testimonies from all over the world. Each story is read by a person before it is published.`;
 
