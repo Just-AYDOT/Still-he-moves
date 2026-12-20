@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { isAdmin } from "@/lib/admin";
 import { adminPrayers, adminStories, isDemo, openReports, sampleCount, subscriberCount } from "@/lib/db";
+import { getNumbers } from "@/lib/numbers";
 import { PARTS } from "@/lib/site";
+import Numbers from "./Numbers";
 import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, removeSamplesAction, storyEditAction, storyHeadlineAction, storyPhotoRemoveAction, storyStatusAction } from "./actions";
 import LoginForm from "./LoginForm";
 import "./admin.css";
@@ -24,7 +26,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return <Shell><p className="card">Connect Firebase (see the README) to start reviewing real stories. In preview mode nothing is saved.</p></Shell>;
   }
 
-  const [pending, published, prayers, livePrayers, subs, samples, reports] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount(), sampleCount(), openReports()]);
+  const [pending, published, prayers, livePrayers, subs, samples, reports, numbers] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount(), sampleCount(), openReports(), tab === "numbers" ? getNumbers() : null]);
 
   return (
     <Shell>
@@ -35,6 +37,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Link className={`chip ${tab === "live" ? "chip-soft" : "chip-line"}`} href="/admin?tab=live">Live · {published.length + livePrayers.length}</Link>
           <Link className={`chip ${tab === "reports" ? "chip-soft" : "chip-line"}`} href="/admin?tab=reports">Reports · {reports.length}</Link>
           <Link className={`chip ${tab === "samples" ? "chip-soft" : "chip-line"}`} href="/admin?tab=samples">Sample entries · {samples}</Link>
+          <Link className={`chip ${tab === "numbers" ? "chip-soft" : "chip-line"}`} href="/admin?tab=numbers">Numbers</Link>
           <span className="chip chip-line">Sunday email subscribers · {subs}</span>
         </nav>
         <form action={logoutAction}><button className="btn btn-outline btn-sm no-arrow">Sign out</button></form>
@@ -80,6 +83,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           ))}
         </div>
       )}
+
+      {tab === "numbers" && numbers && <Numbers n={numbers} />}
 
       {tab === "reports" && (
         <div className="admin-list">

@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { AltarMark } from "../Mark";
 import { site } from "@/lib/site";
+import { track } from "@/lib/track";
 
 // A quiet ask in the footer. The button opens a small sheet (bottom sheet on phones, dialog on desktop),
 // same motion as Share. Giving happens on Paystack's own page, so no card details ever touch this site.
@@ -21,7 +22,7 @@ export default function DonateButton({ className = "foot-give-btn press" }: { cl
 
   return (
     <>
-      <button type="button" className={className} onClick={() => { dlg.current?.showModal(); dlg.current?.focus(); }} aria-haspopup="dialog">Donate</button>
+      <button type="button" className={className} onClick={() => { dlg.current?.showModal(); dlg.current?.focus(); track("give_open"); }} aria-haspopup="dialog">Donate</button>
       <dialog ref={dlg} tabIndex={-1} className="ss don" aria-labelledby="don-title" onClick={(e) => e.target === dlg.current && close()} onCancel={(e) => { e.preventDefault(); close(); }}>
         <div className="ss-in">
           <span className="ss-grab" aria-hidden="true" />
@@ -36,7 +37,7 @@ export default function DonateButton({ className = "foot-give-btn press" }: { cl
             </div>
           )}
           {url ? (
-            <a className="btn btn-primary no-arrow don-go" href={url} target="_blank" rel="noopener noreferrer" onClick={close}>
+            <a className="btn btn-primary no-arrow don-go" href={url} target="_blank" rel="noopener noreferrer" onClick={() => { track("give_go"); close(); }}>
               {mode === "monthly" ? "Give monthly with Paystack" : "Give with Paystack"} <span aria-hidden="true">↗</span>
             </a>
           ) : (
