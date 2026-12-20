@@ -12,7 +12,7 @@ export const site = {
   // Donations go to this name through Paystack payment pages (set the URLs in Vercel).
   donate: {
     payee: "Still He Moves International",
-    once: process.env.NEXT_PUBLIC_DONATE_URL || "",
+    once: process.env.NEXT_PUBLIC_DONATE_URL || "https://paystack.shop/pay/stillhemoves",
     monthly: process.env.NEXT_PUBLIC_DONATE_MONTHLY_URL || "",
   },
 };
