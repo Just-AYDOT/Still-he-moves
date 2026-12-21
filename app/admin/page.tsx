@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { isAdmin } from "@/lib/admin";
-import { adminPrayers, adminStories, isDemo, openReports, sampleCount, subscriberCount } from "@/lib/db";
+import { adminPrayers, adminStories, isDemo, openReports, pendingPrayerUpdates, sampleCount, subscriberCount } from "@/lib/db";
 import { getNumbers } from "@/lib/numbers";
 import { PARTS } from "@/lib/site";
 import Numbers from "./Numbers";
-import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, removeSamplesAction, storyEditAction, storyHeadlineAction, storyPhotoRemoveAction, storyStatusAction } from "./actions";
+import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, prayerUpdateAction, removeSamplesAction, storyEditAction, storyHeadlineAction, storyPhotoRemoveAction, storyStatusAction } from "./actions";
 import LoginForm from "./LoginForm";
 import "./admin.css";
 
@@ -26,14 +26,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return <Shell><p className="card">Connect Firebase (see the README) to start reviewing real stories. In preview mode nothing is saved.</p></Shell>;
   }
 
-  const [pending, published, prayers, livePrayers, subs, samples, reports, numbers] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount(), sampleCount(), openReports(), tab === "numbers" ? getNumbers() : null]);
+  const [pending, published, prayers, livePrayers, subs, samples, reports, updates, numbers] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount(), sampleCount(), openReports(), pendingPrayerUpdates(), tab === "numbers" ? getNumbers() : null]);
 
   return (
     <Shell>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", justifyContent: "space-between" }}>
         <nav style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Link className={`chip ${tab === "stories" ? "chip-soft" : "chip-line"}`} href="/admin?tab=stories">Stories to review · {pending.length}</Link>
-          <Link className={`chip ${tab === "prayers" ? "chip-soft" : "chip-line"}`} href="/admin?tab=prayers">Prayers to review · {prayers.length}</Link>
+          <Link className={`chip ${tab === "prayers" ? "chip-soft" : "chip-line"}`} href="/admin?tab=prayers">Prayers to review · {prayers.length + updates.length}</Link>
           <Link className={`chip ${tab === "live" ? "chip-soft" : "chip-line"}`} href="/admin?tab=live">Live · {published.length + livePrayers.length}</Link>
           <Link className={`chip ${tab === "reports" ? "chip-soft" : "chip-line"}`} href="/admin?tab=reports">Reports · {reports.length}</Link>
           <Link className={`chip ${tab === "samples" ? "chip-soft" : "chip-line"}`} href="/admin?tab=samples">Sample entries · {samples}</Link>
@@ -119,7 +119,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       {tab === "prayers" && (
         <div className="admin-list">
-          {prayers.length === 0 && <p className="card muted">Nothing waiting. 🙏</p>}
+          {prayers.length === 0 && updates.length === 0 && <p className="card muted">Nothing waiting. 🙏</p>}
+          {updates.map(({ prayer, update }) => (
+            <div key={update.id} className="admin-item">
+              <p className="body-s muted">Update from {prayer.name} on their request: “{prayer.body.slice(0, 120)}{prayer.body.length > 120 ? "…" : ""}”</p>
+              <p className="pw-text">{update.text}</p>
+              <div className="btn-row">
+                <form action={prayerUpdateAction}><input type="hidden" name="prayer" value={prayer.id} /><input type="hidden" name="update" value={update.id} /><input type="hidden" name="status" value="published" /><button className="btn btn-primary btn-sm no-arrow">Show on the wall</button></form>
+                <form action={prayerUpdateAction}><input type="hidden" name="prayer" value={prayer.id} /><input type="hidden" name="update" value={update.id} /><input type="hidden" name="status" value="hidden" /><button className="btn btn-outline btn-sm no-arrow">Hide</button></form>
+              </div>
+            </div>
+          ))}
           {prayers.map((p) => (
             <div key={p.id} className="admin-item">
               <p className="pw-text">{p.body}</p>

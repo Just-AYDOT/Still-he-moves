@@ -4,7 +4,7 @@ import { FieldValue, getFirestore, type Firestore } from "firebase-admin/firesto
 import { demoActivity, demoPrayers, demoStories } from "./demo";
 import { isTestPrayer, isTestStory } from "./seo";
 import type { Category, Paper } from "./site";
-import type { PrayEvent, Prayer, PrayerStatus, Stats, Story, StoryPrivate, StoryStatus } from "./types";
+import type { PrayEvent, Prayer, PrayerStatus, PrayerUpdate, Stats, Story, StoryPrivate, StoryStatus } from "./types";
 
 // Firestore collections: stories, prayers, subscribers.
 // Everything is read and written here, on the server, with a service account.
@@ -85,9 +85,20 @@ function toPublic(s: StoryPrivate): Story {
   return pub;
 }
 
-function toPrayer(d: Doc): Prayer & { contact: string | null } {
+function toUpdates(v: unknown): PrayerUpdate[] {
+  return Array.isArray(v) ? v.map((u) => ({ id: String(u.id), text: String(u.text ?? ""), at: iso(u.at) ?? new Date(0).toISOString(), status: u.status ?? "pending" })) : [];
+}
+
+function toPrayer(d: Doc): Prayer & { contact: string | null; uid: string | null } {
   const x = d.data() ?? {};
-  return { id: d.id, body: x.body, name: x.name ?? "Someone", city: x.city ?? null, pray_count: x.pray_count ?? 0, status: x.status, created_at: iso(x.created_at) ?? new Date(0).toISOString(), sample: !!x.sample, contact: x.contact ?? null };
+  return { id: d.id, body: x.body, name: x.name ?? "Someone", city: x.city ?? null, pray_count: x.pray_count ?? 0, status: x.status, created_at: iso(x.created_at) ?? new Date(0).toISOString(), sample: !!x.sample, contact: x.contact ?? null, uid: x.uid ?? null, updates: toUpdates(x.updates), answered_at: iso(x.answered_at), story_slug: x.story_slug ?? null };
+}
+
+/** What everyone may see: approved updates only, and never the contact or account id. */
+function toPublicPrayer(p: Prayer & { contact?: string | null; uid?: string | null }): Prayer {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { contact, uid, ...pub } = p;
+  return { ...pub, updates: (p.updates ?? []).filter((u) => u.status === "published") };
 }
 
 const newest = <T extends { published_at?: string | null; created_at: string }>(a: T, b: T) => (b.published_at ?? b.created_at).localeCompare(a.published_at ?? a.created_at);
@@ -191,6 +202,7 @@ export type NewStory = {
   contact: string | null;
   consent: boolean;
   uid?: string | null;
+  from_prayer?: string | null; // the prayer request this testimony answers, if it came from one
 };
 
 function slugify(s: string) {
@@ -253,7 +265,7 @@ export async function listPrayers(limit = 60): Promise<Prayer[]> {
   return buildSafe(async () => {
     const snap = await db().collection("prayers").where("status", "in", ["published", "answered"]).get();
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    return snap.docs.map(toPrayer).map(({ contact, ...p }) => p).filter((p) => !isTestPrayer(p)).sort(newest).slice(0, limit);
+    return snap.docs.map(toPrayer).map(toPublicPrayer).filter((p) => !isTestPrayer(p)).sort(newest).slice(0, limit);
   }, [] as Prayer[]);
 }
 
@@ -323,7 +335,23 @@ export async function adminPrayers(status: PrayerStatus): Promise<(Prayer & { co
 export async function setStoryStatus(id: string, status: StoryStatus) {
   const patch: Record<string, unknown> = { status };
   if (status === "published") patch.published_at = FieldValue.serverTimestamp();
-  await db().collection("stories").doc(id).update(patch);
+  const ref = db().collection("stories").doc(id);
+  await ref.update(patch);
+  // A testimony that answers a prayer request closes the loop on the wall: the request shows as answered
+  // with a link to the story. Withdrawing the story takes the link away again.
+  const story = await ref.get();
+  const from = story.get("from_prayer");
+  if (!from) return;
+  const pref = db().collection("prayers").doc(String(from));
+  await db().runTransaction(async (t) => {
+    const p = await t.get(pref);
+    if (!p.exists || !["published", "answered"].includes(p.get("status"))) return;
+    if (status === "published") {
+      const upd: Record<string, unknown> = { story_slug: story.get("slug"), status: "answered" };
+      if (!p.get("answered_at")) upd.answered_at = FieldValue.serverTimestamp();
+      t.update(pref, upd);
+    } else if (p.get("story_slug") === story.get("slug")) t.update(pref, { story_slug: null });
+  }).catch((e) => console.error("link story to prayer", e));
 }
 
 export async function updateStoryText(id: string, fields: Partial<Pick<StoryPrivate, "title" | "summary" | "body" | "struggle" | "prayer" | "turning" | "now" | "pull_quote" | "admin_note">>) {
@@ -429,7 +457,7 @@ export async function removeSamples() {
 
 export type MyStory = { id: string; slug: string; title: string; status: StoryStatus; amen_count: number; created_at: string; published_at: string | null };
 export type MyPrayer = Prayer;
-export type Note = { kind: "prayed" | "live" | "answered" | "review"; text: string; sub: string; at: string; href: string };
+export type Note = { kind: "prayed" | "live" | "answered" | "review" | "update"; text: string; sub: string; at: string; href: string };
 
 export async function myStories(uid: string): Promise<MyStory[]> {
   const snap = await db().collection("stories").where("uid", "==", uid).get();
@@ -438,8 +466,9 @@ export async function myStories(uid: string): Promise<MyStory[]> {
 
 export async function myPrayers(uid: string): Promise<MyPrayer[]> {
   const snap = await db().collection("prayers").where("uid", "==", uid).get();
+  // The owner also sees their own updates that are still waiting for the team.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  return snap.docs.map(toPrayer).map(({ contact, ...p }) => p).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return snap.docs.map(toPrayer).map(({ contact, uid: _u, ...p }) => p).sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 /** Notifications are worked out from what happened, so there is nothing extra to store. */
@@ -469,8 +498,102 @@ export async function notesFor(uid: string): Promise<Note[]> {
       notes.push({ kind: "prayed", text: g.n === 1 ? "Someone prayed for your request" : `${g.n} people prayed for your request`, sub: p ? `“${p.body.slice(0, 90)}${p.body.length > 90 ? "…" : ""}”` : "", at: g.at, href: "/prayer-wall" });
     }
   }
-  for (const p of prayers) if (p.status === "answered") notes.push({ kind: "answered", text: "Your request is marked answered", sub: "Praise God. Would you tell the story? It helps someone still waiting.", at: p.created_at, href: "/share" });
+  for (const p of prayers) {
+    if (p.status === "answered") {
+      notes.push(p.story_slug
+        ? { kind: "answered", text: "Your answered prayer is now a testimony", sub: "It is linked from your request on the wall, so everyone who prayed can read it.", at: p.answered_at ?? p.created_at, href: `/stories/${p.story_slug}` }
+        : { kind: "answered", text: "Your request is marked answered", sub: "Praise God. Would you tell the story? It helps someone still waiting.", at: p.answered_at ?? p.created_at, href: answeredShareHref(p.id) });
+    }
+    for (const u of p.updates ?? []) if (u.status === "published") notes.push({ kind: "update", text: "Your update is on the wall", sub: `“${short(u.text)}”`, at: u.at, href: `/prayer-wall#p-${p.id}` });
+  }
+  // Requests this member asked to be kept posted on.
+  for (const p of await followedPrayers(uid)) {
+    const about = `“${short(p.body)}”`;
+    for (const u of p.updates ?? []) notes.push({ kind: "update", text: `${p.name} shared an update`, sub: `${about} · ${short(u.text)}`, at: u.at, href: `/prayer-wall#p-${p.id}` });
+    if (p.status === "answered") notes.push({ kind: "answered", text: `God answered ${p.name === "Someone" ? "a request" : `${p.name}’s request`} you prayed for`, sub: about, at: p.answered_at ?? p.created_at, href: `/prayer-wall#p-${p.id}` });
+    if (p.story_slug) notes.push({ kind: "live", text: "Their testimony is live", sub: about, at: p.answered_at ?? p.created_at, href: `/stories/${p.story_slug}` });
+  }
   return notes.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 60);
+}
+
+const short = (t: string, n = 90) => (t.length > n ? `${t.slice(0, t.lastIndexOf(" ", n) > 40 ? t.lastIndexOf(" ", n) : n)}…` : t);
+
+/** Where "Tell the story" goes: the write sheet as an Answered prayer, tied to this request. */
+export const answeredShareHref = (id: string) => `/share?category=${encodeURIComponent("Answered prayer")}&from=${encodeURIComponent(id)}`;
+
+/* ---------- Prayer journey: updates, answered, "Keep me posted" ---------- */
+
+const followId = (prayer: string, uid: string) => `${prayer}_${uid}`;
+
+/**
+ * The person who asked posts an update and/or marks the request answered.
+ * Marking answered shows at once (it is only a badge). Written updates wait for the team, like everything else on the wall.
+ */
+export async function updateMyPrayer(id: string, uid: string, input: { text: string; answered: boolean }): Promise<"ok" | "not-found" | "not-yours" | "not-live" | "too-many"> {
+  const ref = db().collection("prayers").doc(id);
+  return db().runTransaction(async (t) => {
+    const snap = await t.get(ref);
+    if (!snap.exists) return "not-found";
+    if (snap.get("uid") !== uid) return "not-yours";
+    const status = snap.get("status");
+    if (status !== "published" && status !== "answered") return "not-live";
+    const updates = toUpdates(snap.get("updates"));
+    const patch: Record<string, unknown> = {};
+    if (input.text) {
+      if (updates.length >= 12) return "too-many";
+      const raw = (snap.get("updates") ?? []) as unknown[];
+      patch.updates = [...raw, { id: Math.random().toString(36).slice(2, 10), text: input.text, at: new Date(), status: "pending" }];
+    }
+    if (input.answered && status === "published") { patch.status = "answered"; patch.answered_at = FieldValue.serverTimestamp(); }
+    if (Object.keys(patch).length) t.update(ref, patch);
+    return "ok";
+  });
+}
+
+export async function setFollow(id: string, uid: string, on: boolean) {
+  const ref = db().collection("prayer_follows").doc(followId(id, uid));
+  if (on) {
+    const p = await db().collection("prayers").doc(id).get();
+    if (!p.exists || !["published", "answered"].includes(p.get("status"))) return false;
+    await ref.set({ prayer_id: id, uid, at: FieldValue.serverTimestamp() });
+    return true;
+  }
+  await ref.delete();
+  return false;
+}
+
+export async function myFollows(uid: string): Promise<string[]> {
+  if (isDemo()) return [];
+  const snap = await db().collection("prayer_follows").where("uid", "==", uid).get();
+  return snap.docs.map((d) => String(d.get("prayer_id")));
+}
+
+async function followedPrayers(uid: string): Promise<Prayer[]> {
+  const ids = await myFollows(uid);
+  if (!ids.length) return [];
+  const docs = await db().getAll(...ids.slice(0, 100).map((i) => db().collection("prayers").doc(i)));
+  return docs.filter((d) => d.exists && ["published", "answered"].includes(d.get("status"))).map((d) => toPublicPrayer(toPrayer(d)));
+}
+
+/** The team's queue of written updates still waiting. */
+export async function pendingPrayerUpdates(): Promise<{ prayer: Prayer; update: PrayerUpdate }[]> {
+  if (isDemo()) return [];
+  const snap = await db().collection("prayers").where("status", "in", ["published", "answered"]).get();
+  const out: { prayer: Prayer; update: PrayerUpdate }[] = [];
+  for (const d of snap.docs) {
+    const p = toPrayer(d);
+    for (const u of p.updates ?? []) if (u.status === "pending") out.push({ prayer: toPublicPrayer(p), update: u });
+  }
+  return out.sort((a, b) => a.update.at.localeCompare(b.update.at));
+}
+
+export async function setPrayerUpdateStatus(prayerId: string, updateId: string, status: "published" | "hidden") {
+  const ref = db().collection("prayers").doc(prayerId);
+  await db().runTransaction(async (t) => {
+    const snap = await t.get(ref);
+    const raw = (snap.get("updates") ?? []) as Record<string, unknown>[];
+    t.update(ref, { updates: raw.map((u) => (u.id === updateId ? { ...u, status } : u)) });
+  });
 }
 
 /* ---------- Reports ---------- */
