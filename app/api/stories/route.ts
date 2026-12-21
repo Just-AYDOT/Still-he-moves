@@ -38,7 +38,7 @@ export async function POST(req: Request) {
 
   try {
     const r = await createStory(
-      { title: clean(b.title, 140) || titleFrom(body), category, city: clean(b.city, 60), paper: "Plain", author_name: name, language: clean(b.language, 20) || "English", struggle: "", prayer: "", turning: "", now: "", body, happened_on: happened, contact, consent: true, uid: me?.uid ?? null },
+      { title: clean(b.title, 140) || titleFrom(body), category, city: clean(b.city, 60), paper: "Plain", author_name: name, language: clean(b.language, 20) || "English", struggle: "", prayer: "", turning: "", now: "", body, happened_on: happened, contact, consent: true, uid: me?.uid ?? null, from_prayer: /^[A-Za-z0-9]{6,40}$/.test(b.from_prayer ?? "") ? String(b.from_prayer) : null },
       photo
     );
     // Emails go out after the reply, so the storyteller never waits on them.

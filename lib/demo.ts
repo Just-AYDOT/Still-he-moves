@@ -58,10 +58,10 @@ export const demoStories: Story[] = [
 ];
 
 export const demoPrayers: Prayer[] = [
-  { id: "p1", body: "My son’s visa interview is on Friday in Abuja. Two refusals already.", name: "Mama Tobi", city: "Abuja", pray_count: 48, status: "published", created_at: d(0) },
+  { id: "p1", body: "My son’s visa interview is on Friday in Abuja. Two refusals already.", name: "Mama Tobi", city: "Abuja", pray_count: 48, status: "published", created_at: d(0), updates: [{ id: "u1", text: "The interview moved to Monday. Thank you for every prayer. I feel at peace.", at: d(0), status: "published" }] },
   { id: "p2", body: "For my father’s kidney results on Tuesday.", name: "Chinedu", city: "Enugu", pray_count: 31, status: "published", created_at: d(1) },
   { id: "p3", body: "I have been looking for work for eight months. Please pray for a door to open.", name: "Someone", city: "Port Harcourt", pray_count: 22, status: "published", created_at: d(2) },
-  { id: "p4", body: "We have waited five years for a child.", name: "Bisi & Femi", city: "Ibadan", pray_count: 64, status: "answered", created_at: d(9) },
+  { id: "p4", body: "We have waited five years for a child.", name: "Bisi & Femi", city: "Ibadan", pray_count: 64, status: "answered", created_at: d(9), answered_at: d(1), story_slug: null, updates: [{ id: "u2", text: "Six weeks along. We are holding our breath and still praying.", at: d(4), status: "published" }] },
 ];
 
 // Sample activity for preview mode only. The live site reads real "I prayed" taps.

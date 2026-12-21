@@ -10,7 +10,7 @@ import EndCard from "@/components/v3/EndCard";
 export const metadata: Metadata = { title: "Notifications", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const ICON = { prayed: "🔥", live: "✓", answered: "✓", review: "•" } as const;
+const ICON = { prayed: "🔥", live: "✓", answered: "✓", review: "•", update: "✎" } as const;
 
 export default async function Notifications() {
   const me = await currentMember();
@@ -21,7 +21,7 @@ export default async function Notifications() {
       <div className="wrap" style={{ maxWidth: 640, paddingBlock: "32px 80px", display: "grid", gap: 12 }}>
         <h1 className="t-title" style={{ fontSize: 38 }}>Notifications</h1>
         {notes.length === 0 && (
-          <EndCard art="bell" title="Nothing yet" text="When someone prays for your request, or your testimony goes live, it shows here." primary={{ href: "/prayer-wall", label: "Pray for someone" }} />
+          <EndCard art="bell" title="Nothing yet" text="When someone prays for your request, your testimony goes live, or a request you follow has news, it shows here." primary={{ href: "/prayer-wall", label: "Pray for someone" }} />
         )}
         {notes.map((n, i) => (
           <Link key={i} href={n.href} className={`v3-card note rise note-${n.kind}`} style={{ ["--i" as string]: Math.min(i, 6) }}>

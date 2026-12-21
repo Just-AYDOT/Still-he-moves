@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import SignOutButton from "@/components/v3/SignOutButton";
 import { initials } from "@/components/v3/bits";
 import { currentMember } from "@/lib/auth";
-import { myPrayers, myStories } from "@/lib/db";
+import { answeredShareHref, myPrayers, myStories } from "@/lib/db";
+import Journey from "@/components/v3/Journey";
+import PrayerOwnerTools from "@/components/v3/PrayerOwnerTools";
 import EndCard from "@/components/v3/EndCard";
 
 export const metadata: Metadata = { title: "Your profile", robots: { index: false } };
@@ -59,10 +61,12 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
         {tab === "prayers" && (prayers.length === 0 ? (
           <EndCard art="flames" tone="night" title="No prayer requests yet" text="Post one and people will pray with you. Each prayer shows in your notifications." primary={{ href: "/prayer-wall#post", label: "Post a prayer request" }} />
         ) : prayers.map((p) => (
-          <article key={p.id} className="v3-card req">
+          <article key={p.id} id={`p-${p.id}`} className={`v3-card req ${p.status === "answered" ? "answered" : ""}`} style={{ scrollMarginTop: 84 }}>
             <p className="body-s muted">{p.status === "pending" ? "Waiting for review" : p.status === "answered" ? "Answered" : p.status === "hidden" ? "Hidden by our team" : "On the wall"}</p>
             <p className="req-body">{p.body}</p>
+            <Journey prayer={p} own />
             <p className="pray-count">{p.pray_count} prayed</p>
+            <PrayerOwnerTools id={p.id} status={p.status} storySlug={p.story_slug ?? null} shareHref={answeredShareHref(p.id)} />
           </article>
         )))}
 

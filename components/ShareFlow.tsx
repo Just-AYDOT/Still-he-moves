@@ -68,8 +68,11 @@ export default function ShareFlow({ demo, onClose }: { demo: boolean; onClose?: 
   const [preview, setPreview] = useState(false);
   // Testimony or prayer request, switched in place so nobody is sent off to another page.
   const [kind, setKind] = useState<"testimony" | "prayer">("testimony");
+  // Telling the story of a prayer request from the wall: the testimony is linked back to it once it is live.
+  const [fromPrayer, setFromPrayer] = useState<string | null>(null);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    if (q.get("from")) setFromPrayer(q.get("from"));
     if (q.get("kind") === "prayer") setKind("prayer");
     // From the "Has God answered?" email: start the testimony as Answered prayer.
     const c = CATEGORIES.find((x) => x === q.get("category"));
@@ -168,7 +171,7 @@ export default function ShareFlow({ demo, onClose }: { demo: boolean; onClose?: 
     const res = await fetch("/api/stories", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...d, photo, website: (document.getElementById("hp-website") as HTMLInputElement)?.value }),
+      body: JSON.stringify({ ...d, photo, from_prayer: fromPrayer, website: (document.getElementById("hp-website") as HTMLInputElement)?.value }),
     }).catch(() => null);
     setSending(false);
     const data = await res?.json().catch(() => ({}));
@@ -242,6 +245,10 @@ export default function ShareFlow({ demo, onClose }: { demo: boolean; onClose?: 
 
         <div className="sheet-body">
           {kindTabs}
+
+          {fromPrayer && kind === "testimony" && (
+            <p className="from-prayer">Your prayer request will link to this testimony once it is live, so everyone who prayed can read how God answered.</p>
+          )}
 
           {restored && (
             <p className="restored-line" role="status">
