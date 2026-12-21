@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdmin, logIn, logOut } from "@/lib/admin";
-import { closeReport, loadSamples, removeSamples, setPrayerStatus, removeStoryPhoto, setStoryStatus, updateStoryText } from "@/lib/db";
+import { closeReport, loadSamples, removeSamples, setPrayerStatus, setPrayerUpdateStatus, removeStoryPhoto, setStoryStatus, updateStoryText } from "@/lib/db";
 import { notifyPrayerOnWall, notifyStoryLive } from "@/lib/notify";
 import type { PrayerStatus, StoryStatus } from "@/lib/types";
 
@@ -69,6 +69,14 @@ export async function prayerStatusAction(form: FormData) {
   const id = String(form.get("id"));
   await setPrayerStatus(id, status);
   if (status === "published") await notifyPrayerOnWall(id).catch((e) => console.error("notifyPrayerOnWall", e));
+  refresh();
+}
+
+export async function prayerUpdateAction(form: FormData) {
+  await guard();
+  const status = String(form.get("status"));
+  if (status !== "published" && status !== "hidden") return;
+  await setPrayerUpdateStatus(String(form.get("prayer")), String(form.get("update")), status);
   refresh();
 }
 

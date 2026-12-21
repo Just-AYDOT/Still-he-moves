@@ -1509,3 +1509,32 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 .join-form .jc-addr-row { justify-content: center; }
 .jc-inbox.two { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .jc-inbox .w-btn { white-space: nowrap; padding-inline: 14px; }
+
+/* ---------- Prayer journey: from asked to answered ---------- */
+.pj { list-style: none; margin: 0; padding: 0 0 0 2px; display: grid; gap: 0; }
+.pj li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0 0 14px 22px; }
+.pj li:last-child { padding-bottom: 0; }
+.pj li::before { content: ""; position: absolute; left: 4px; top: 12px; bottom: -2px; width: 1.5px; background: var(--stone); }
+.pj li:last-child::before { display: none; }
+.pj .pj-dot { position: absolute; left: 0; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--muted); }
+.pj .pj-when { font-size: 13px; font-weight: 600; color: var(--muted); }
+.pj .pj-text { font-family: var(--body); font-size: 17px; line-height: 25px; }
+.pj li.pending .pj-text { color: var(--muted); }
+.pj li.pending .pj-dot { border-style: dashed; }
+.pj li.ans .pj-dot { background: var(--leaf); border-color: var(--leaf); }
+.pj li.ans .pj-when { color: var(--leaf); }
+.req-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.req-report { margin-left: auto; font-size: 13px; padding: 0 8px; }
+.follow-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--stone); background: transparent; color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; text-decoration: none; transition: background-color 160ms var(--ease-out, ease-out), border-color 160ms; }
+.follow-btn[aria-pressed="true"] { background: var(--paper-deep); border-color: transparent; }
+@media (hover: hover) { .follow-btn:hover { border-color: var(--muted); } }
+.follow-btn:disabled { cursor: default; }
+.owner-tools { display: grid; gap: 12px; border-top: 1px solid var(--stone); padding-top: 14px; }
+.owner-update { display: grid; gap: 8px; }
+.owner-update label { font-size: 14px; font-weight: 600; }
+.owner-update textarea { min-height: 0; padding: 12px 14px; line-height: 1.45; resize: vertical; }
+.owner-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.owner-msg { font-size: 14px; color: var(--leaf); }
+.owner-answered { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--leaf) 10%, transparent); }
+.owner-answered p { font-size: 15px; line-height: 1.45; }
+.from-prayer { font-size: 14px; line-height: 1.45; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--leaf) 10%, transparent); }

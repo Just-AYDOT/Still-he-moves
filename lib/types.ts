@@ -45,7 +45,13 @@ export type Prayer = {
   status: PrayerStatus;
   created_at: string;
   sample?: boolean;
+  updates?: PrayerUpdate[]; // what the requester has told the wall since (only team-approved ones are public)
+  answered_at?: string | null;
+  story_slug?: string | null; // the testimony this request became, once it is live
 };
+
+// A short note from the person who asked: "Still waiting", "The results came back clear".
+export type PrayerUpdate = { id: string; text: string; at: string; status: "pending" | "published" | "hidden" };
 
 export type Stats = { stories: number; prayers: number; answered: number; cities: number };
 

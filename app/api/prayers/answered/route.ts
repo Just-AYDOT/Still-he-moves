@@ -1,4 +1,4 @@
-import { db, isDemo } from "@/lib/db";
+import { answeredShareHref, db, isDemo } from "@/lib/db";
 import { site } from "@/lib/site";
 import { verify } from "@/lib/tokens";
 
@@ -7,7 +7,7 @@ import { verify } from "@/lib/tokens";
 export async function GET(req: Request) {
   const u = new URL(req.url);
   const id = u.searchParams.get("id") ?? "";
-  const next = `${site.url}/share?category=${encodeURIComponent("Answered prayer")}`;
+  const next = `${site.url}${id ? answeredShareHref(id) : "/share?category=Answered%20prayer"}`;
   if (!isDemo() && id && verify("answered", id, u.searchParams.get("t"))) {
     const ref = db().collection("prayers").doc(id);
     await db().runTransaction(async (t) => {
