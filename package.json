@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "firebase": "^12.19.0",
     "firebase-admin": "^14.5.1",
     "next": "^16.4.6",
