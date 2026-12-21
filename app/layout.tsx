@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { ViewTransition } from "react";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Charis_SIL, Fira_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
 import { ModalStateProvider } from "@/components/ModalState";
@@ -59,6 +60,7 @@ export default function RootLayout({ children, modal }: { children: React.ReactN
         {modal}
         <Reveal />
         <Analytics />
+        <SpeedInsights />
         </ModalStateProvider>
       </body>
     </html>
