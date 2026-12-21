@@ -22,6 +22,8 @@ const ITEMS: { h: string; short: string; icon: React.ReactNode; full: React.Reac
     full: "Only what you approve: your story, the name you chose, and your city. The number of Amens and prayers is public; who said them is not." },
   { h: "Delete anytime", short: "Ask, and it’s gone within two days.", icon: <path d="M5 6h10M8 6V4h4v2M6.5 6l.8 10h5.4l.8-10" />,
     full: "Ask at any time and we will withdraw your story or prayer request and delete your contact details within two days. Every Sunday email has a one-tap unsubscribe link. Drafts are saved only in your own browser, and we don’t use advertising trackers." },
+  { h: "Visit counts", short: "Totals only, no cookies, nothing that follows you.", icon: <path d="M4 16V10M8 16V6M12 16v-4M16 16V4" />,
+    full: "To learn what helps people, we count visits and taps as totals: how many people opened a page, which country they were in, and how often the Share or Donate buttons were used. We use Vercel Web Analytics, which sets no cookies and doesn’t follow you from site to site, plus our own daily tap counts, which store nothing about who tapped." },
 ];
 
 export default function Privacy() {
