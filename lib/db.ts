@@ -130,15 +130,46 @@ async function publishedStories(): Promise<Story[]> {
 
 /* ---------- Stories ---------- */
 
-export async function listStories(opts: { category?: string; q?: string; limit?: number } = {}): Promise<Story[]> {
+export async function listStories(opts: { category?: string; q?: string; when?: When; limit?: number } = {}): Promise<Story[]> {
   const limit = opts.limit ?? 60;
   let rows = isDemo() ? demoStories.filter((s) => s.status === "published") : await publishedStories();
   if (opts.category) rows = rows.filter((s) => s.category === opts.category);
+  if (opts.when) rows = rows.filter((s) => inWhen(s, opts.when!));
   if (opts.q) {
     const q = opts.q.toLowerCase();
     rows = rows.filter((s) => [s.title, s.city, s.body ?? "", s.struggle, s.prayer, s.turning, s.now].join(" ").toLowerCase().includes(q));
   }
   return rows.slice(0, limit);
+}
+
+/* ---------- "When" filter on the feed ---------- */
+
+/** 30d = shared in the last 30 days. A year (or "earlier") = when God did it, as the storyteller gave it, else when it was shared. */
+export type When = "30d" | "earlier" | `${number}`;
+export const WHEN_EARLIEST = 2;
+
+export function whenOptions(now = new Date()): { value: When; label: string }[] {
+  const y = now.getFullYear();
+  return [
+    { value: "30d", label: "Last 30 days" },
+    { value: `${y}` as When, label: `${y}` },
+    { value: `${y - 1}` as When, label: `${y - 1}` },
+    { value: "earlier", label: `Before ${y - 1}` },
+  ];
+}
+
+export function parseWhen(v: unknown, now = new Date()): When | undefined {
+  return whenOptions(now).find((o) => o.value === v)?.value;
+}
+
+function inWhen(s: Story, when: When, now = new Date()) {
+  if (when === "30d") {
+    const at = Date.parse(s.published_at ?? s.created_at);
+    return Number.isFinite(at) && now.getTime() - at <= 30 * 864e5;
+  }
+  const year = Number((s.happened_on || s.published_at || s.created_at || "").slice(0, 4));
+  if (!year) return false;
+  return when === "earlier" ? year < now.getFullYear() - 1 : year === Number(when);
 }
 
 export async function getStory(slug: string): Promise<Story | null> {
@@ -495,7 +526,7 @@ export async function myPrayers(uid: string): Promise<MyPrayer[]> {
 }
 
 /** Notifications are worked out from what happened, so there is nothing extra to store. */
-export async function notesFor(uid: string): Promise<Note[]> {
+export async function notesFor(uid: string, show: { prayed?: boolean; followed?: boolean } = {}): Promise<Note[]> {
   const [stories, prayers] = await Promise.all([myStories(uid), myPrayers(uid)]);
   const notes: Note[] = [];
   for (const s of stories) {
@@ -504,7 +535,7 @@ export async function notesFor(uid: string): Promise<Note[]> {
   }
   const ids = prayers.map((p) => p.id);
   const byId = new Map(prayers.map((p) => [p.id, p]));
-  for (let i = 0; i < ids.length; i += 30) {
+  for (let i = 0; show.prayed !== false && i < ids.length; i += 30) {
     const snap = await db().collection("pray_events").where("prayer_id", "in", ids.slice(i, i + 30)).get();
     // Group taps per request per day: "5 people prayed for your request"
     const groups = new Map<string, { id: string; n: number; at: string }>();
@@ -530,7 +561,7 @@ export async function notesFor(uid: string): Promise<Note[]> {
     for (const u of p.updates ?? []) if (u.status === "published") notes.push({ kind: "update", text: "Your update is on the wall", sub: `“${short(u.text)}”`, at: u.at, href: `/prayer-wall#p-${p.id}` });
   }
   // Requests this member asked to be kept posted on.
-  for (const p of await followedPrayers(uid)) {
+  for (const p of show.followed === false ? [] : await followedPrayers(uid)) {
     const about = `“${short(p.body)}”`;
     for (const u of p.updates ?? []) notes.push({ kind: "update", text: `${p.name} shared an update`, sub: `${about} · ${short(u.text)}`, at: u.at, href: `/prayer-wall#p-${p.id}` });
     if (p.status === "answered") notes.push({ kind: "answered", text: `God answered ${p.name === "Someone" ? "a request" : `${p.name}’s request`} you prayed for`, sub: about, at: p.answered_at ?? p.created_at, href: `/prayer-wall#p-${p.id}` });

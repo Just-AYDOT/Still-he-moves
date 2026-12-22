@@ -6,6 +6,7 @@ import { emailEnabled, isEmail, layout, sendEmail } from "./email";
 import { isTestStory } from "./seo";
 import { site } from "./site";
 import { firstRead, hasSafetyFlag } from "./firstRead";
+import { wants } from "./prefs";
 
 // The moments Still He Moves sends an email (person's pick, Dec 2026):
 //  1. a note to stories@ for every new testimony, so the team sees it without checking /admin
@@ -60,8 +61,8 @@ export async function notifyNewStory(id: string) {
   });
   jobs.push(sendEmail({ to: site.email.stories, subject: `${hasSafetyFlag(flags) ? "[Safety] " : ""}New testimony: ${title}`, ...team, replyTo: to ?? undefined, tag: "team-new-story" }));
 
-  // 2. The storyteller
-  if (to) {
+  // 2. The storyteller (members can turn these off in their notification settings)
+  if (to && (await wants(s.uid, "email_mine"))) {
     const mail = layout({
       preheader: "A person on our team will read it before it goes live.",
       heading: "We got your testimony",
@@ -83,7 +84,7 @@ export async function notifyStoryLive(id: string) {
   const s = await claimOnce("stories", id, "live_emailed_at");
   if (!s || s.status !== "published") return;
   const to = await addressFor(s.contact, s.uid);
-  if (!to) return;
+  if (!to || !(await wants(s.uid, "email_mine"))) return;
   const url = tagged(`${site.url}/stories/${s.slug}`, "email", "email", "story-live");
   const mail = layout({
     preheader: "Share it with someone who needs to hear it.",
@@ -104,7 +105,7 @@ export async function notifyPrayerOnWall(id: string) {
   const p = await claimOnce("prayers", id, "wall_emailed_at");
   if (!p || p.status !== "published") return;
   const to = await addressFor(p.contact, p.uid);
-  if (!to) return;
+  if (!to || !(await wants(p.uid, "email_mine"))) return;
   const mail = layout({
     preheader: "People can pray for you now.",
     heading: "Your request is on the prayer wall",

@@ -41,7 +41,7 @@ function Mark({ h, color, flame }: { h: number; color: string; flame: string }) 
   );
 }
 
-function Lockup({ h, color, flame }: { h: number; color: string; flame: string }) {
+export function Lockup({ h, color, flame }: { h: number; color: string; flame: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: h * 0.22 }}>
       <Mark h={h} color={color} flame={flame} />

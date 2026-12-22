@@ -7,6 +7,7 @@ import { ModalStateProvider } from "@/components/ModalState";
 import FooterGate from "@/components/FooterGate";
 import Nav from "@/components/Nav";
 import NavGate from "@/components/NavGate";
+import InstallPrompt from "@/components/v3/InstallPrompt";
 import Reveal from "@/components/v3/Reveal";
 import { isDemo } from "@/lib/db";
 import { themeHeadScript } from "@/lib/daylight";
@@ -57,6 +58,7 @@ export default function RootLayout({ children, modal }: { children: React.ReactN
         <main id="main"><ViewTransition default="none" update="page" enter="page" exit="page">{children}</ViewTransition></main>
         <FooterGate><Footer /></FooterGate>
         {modal}
+        <InstallPrompt />
         <Reveal />
         <Analytics />
         </ModalStateProvider>

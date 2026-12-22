@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 type Option = { label: string; href: string; count?: number; current: boolean };
 
 // "Kind of testimony" filter (Inspora's filter dropdown): drops 4px into place, and one highlight glides between rows.
-export default function KindMenu({ options }: { options: Option[] }) {
+export default function KindMenu({ options, name = "Kind", label = "Kind of testimony" }: { options: Option[]; name?: string; label?: string }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -48,10 +48,10 @@ export default function KindMenu({ options }: { options: Option[] }) {
   return (
     <div className={`kind-menu${open ? " open" : ""}`} ref={box} onKeyDown={keys}>
       <button ref={btn} type="button" className="kind-btn press" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className="muted">Kind:</span> {current.label}
+        <span className="muted">{name}:</span> {current.label}
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 8l4.5 4.5L14.5 8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
-      <div className="kind-pop" role="menu" aria-label="Kind of testimony" ref={list} onPointerOver={(e) => place((e.target as Element).closest("a"))} onFocus={(e) => place((e.target as Element).closest("a"))}>
+      <div className="kind-pop" role="menu" aria-label={label} ref={list} onPointerOver={(e) => place((e.target as Element).closest("a"))} onFocus={(e) => place((e.target as Element).closest("a"))}>
         <span ref={mark} className="kind-mark" aria-hidden="true" />
         {options.map((o) => (
           <Link key={o.label} href={o.href} role="menuitemradio" aria-checked={o.current} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>

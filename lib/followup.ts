@@ -7,6 +7,7 @@ import { emailEnabled, isEmail, layout, sendBatch, sendEmail } from "./email";
 import { isTestPrayer, isTestStory } from "./seo";
 import { site } from "./site";
 import { sign } from "./tokens";
+import { wants } from "./prefs";
 
 // Scheduled emails, run once a day by Vercel Cron (vercel.json → /api/cron/daily):
 //  • 30 days after a prayer request goes up: "Has God answered?" (once per request)
@@ -36,7 +37,7 @@ export async function runPrayerCheckins(now = new Date()) {
     const to = typeof p.contact === "string" && isEmail(p.contact) ? p.contact.trim() : await memberEmail(typeof p.uid === "string" ? p.uid : null);
     // Claim first, so a retry or a second run never sends twice.
     await doc.ref.update({ checkin_emailed_at: now });
-    if (!to) continue;
+    if (!to || !(await wants(p.uid, "email_checkin"))) continue;
     const t = sign("answered", doc.id);
     const n = Number(p.pray_count ?? 0);
     const mail = layout({
