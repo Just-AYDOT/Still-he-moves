@@ -1,4 +1,5 @@
 import "server-only";
+import { tagged } from "./utm";
 import type { DocumentReference } from "firebase-admin/firestore";
 import { memberEmail } from "./auth";
 import { db, isDemo } from "./db";
@@ -85,7 +86,7 @@ export async function runSundayEmail(now = new Date(), force = false) {
   const subs = (await db().collection("subscribers").get()).docs.map((d) => d.data()).filter((s) => isEmail(String(s.email)) && !s.unsubscribed);
   const title = String(story.title ?? "");
   const text = String(story.body || [story.struggle, story.turning, story.now].filter(Boolean).join("\n\n"));
-  const url = `${site.url}/stories/${story.slug}`;
+  const url = tagged(`${site.url}/stories/${story.slug}`, "email", "email", "sunday");
   const msgs = subs.map((s) => {
     const email = String(s.email);
     const unsub = `${site.url}/api/unsubscribe?e=${encodeURIComponent(email)}&t=${sign("unsub", email)}`;
