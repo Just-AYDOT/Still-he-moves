@@ -34,3 +34,23 @@
 .nb-top li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--stone); font-size: 15px; }
 .nb-top li:last-child { border-bottom: 0; }
 .nb-top li > span:last-child { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* Two doors in: reviewers with their own account, the team lead with the password */
+.admin-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; max-width: 880px; align-items: start; }
+.admin-door { display: grid; gap: 12px; align-content: start; }
+.admin-door .card { max-width: none !important; }
+.admin-who { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+/* Automatic first read */
+.fr-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.fr-chip { font-size: 12px; font-weight: 600; line-height: 1; padding: 6px 9px; border-radius: 99px; border: 1px solid var(--stone); color: var(--ink); background: var(--paper); }
+.fr-check { background: var(--ember-soft); border-color: transparent; color: var(--ember-text); }
+.fr-safety { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fr-ok { color: var(--muted); }
+.fr-box { border: 1px solid color-mix(in srgb, var(--ember) 40%, var(--white)); background: color-mix(in srgb, var(--ember) 6%, var(--white)); border-radius: var(--radius-md); padding: 12px 14px; display: grid; gap: 8px; }
+.fr-box-safety { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--white)); }
+.fr-box ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 15px; }
+.fr-box p { margin: 0; }
+.fr-title { font-weight: 700; font-size: 13px; letter-spacing: .02em; text-transform: uppercase; }
+.admin-safety { border-color: var(--accent); border-width: 2px; }
+.admin-pulled { margin: 0; padding: 8px 12px; border-radius: var(--radius-sm, 8px); background: var(--paper); border: 1px solid var(--stone); }

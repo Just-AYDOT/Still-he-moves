@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { isAdmin } from "@/lib/admin";
+import { listReviewers, recentReviews, signedInEmail, whoReviews } from "@/lib/admin";
+import { firstRead, hasSafetyFlag, type Flag } from "@/lib/firstRead";
+import { FirstRead, FlagChips } from "./FirstRead";
 import { adminPrayers, adminStories, isDemo, openReports, pendingPrayerUpdates, sampleCount, subscriberCount } from "@/lib/db";
 import { getNumbers } from "@/lib/numbers";
 import { PARTS } from "@/lib/site";
 import Numbers from "./Numbers";
 import TodayAdmin from "./TodayAdmin";
-import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, prayerUpdateAction, removeSamplesAction, storyEditAction, storyHeadlineAction, storyPhotoRemoveAction, storyStatusAction } from "./actions";
+import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, prayerUpdateAction, removeSamplesAction, reviewerActiveAction, reviewerAddAction, storyEditAction, storyHeadlineAction, storyPhotoRemoveAction, storyStatusAction } from "./actions";
+import TeamTab from "./TeamTab";
 import LoginForm from "./LoginForm";
 import "./admin.css";
 
@@ -20,14 +23,41 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (!process.env.ADMIN_PASSWORD) {
     return <Shell><p className="card">Set <code>ADMIN_PASSWORD</code> in the hosting settings to turn on the team page.</p></Shell>;
   }
-  if (!(await isAdmin())) {
-    return <Shell><LoginForm /></Shell>;
+  const who = await whoReviews().catch(() => null);
+  if (!who) {
+    const signedIn = await signedInEmail().catch(() => null);
+    return (
+      <Shell>
+        <div className="admin-doors">
+          <div className="card admin-door">
+            <p className="h-s">Reviewers</p>
+            {signedIn ? (
+              <p className="body-s">You’re signed in as <b>{signedIn.email}</b>, but this account isn’t on the review team yet. Ask the team lead to add this email on the Team tab, then reload this page.</p>
+            ) : (
+              <>
+                <p className="body-s">Sign in with your own Still He Moves account. The team lead adds your email first.</p>
+                <div><Link href="/join?mode=signin&next=/admin" className="btn btn-primary btn-sm no-arrow">Sign in to review</Link></div>
+              </>
+            )}
+          </div>
+          <div className="admin-door">
+            <p className="h-s">Team lead</p>
+            <LoginForm />
+          </div>
+        </div>
+      </Shell>
+    );
   }
+  const owner = who.kind === "owner";
   if (isDemo()) {
     return <Shell><p className="card">Connect Firebase (see the README) to start reviewing real stories. In preview mode nothing is saved.</p></Shell>;
   }
 
-  const [pending, published, prayers, livePrayers, subs, samples, reports, updates, numbers] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount(), sampleCount(), openReports(), pendingPrayerUpdates(), tab === "numbers" ? getNumbers() : null]);
+  const [pendingRaw, published, prayersRaw, livePrayers, subs, samples, reports, updates, numbers, reviewers, log] = await Promise.all([adminStories("pending"), adminStories("published"), adminPrayers("pending"), adminPrayers("published"), subscriberCount(), sampleCount(), openReports(), pendingPrayerUpdates(), tab === "numbers" ? getNumbers() : null, owner && tab === "team" ? listReviewers() : null, owner && tab === "team" ? recentReviews(7) : null]);
+  // The automatic first read: anything that needs a safety check goes to the top of the queue.
+  const safetyFirst = <T,>(rows: { item: T; flags: Flag[] }[]) => rows.sort((a, b) => Number(hasSafetyFlag(b.flags)) - Number(hasSafetyFlag(a.flags)));
+  const pending = safetyFirst(pendingRaw.map((s) => ({ item: s, flags: firstRead(s.title, s.body, s.struggle, s.prayer, s.turning, s.now, s.city) })));
+  const prayers = safetyFirst(prayersRaw.map((p) => ({ item: p, flags: firstRead(p.body, p.city) })));
 
   return (
     <Shell>
@@ -37,23 +67,29 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Link className={`chip ${tab === "prayers" ? "chip-soft" : "chip-line"}`} href="/admin?tab=prayers">Prayers to review · {prayers.length + updates.length}</Link>
           <Link className={`chip ${tab === "live" ? "chip-soft" : "chip-line"}`} href="/admin?tab=live">Live · {published.length + livePrayers.length}</Link>
           <Link className={`chip ${tab === "reports" ? "chip-soft" : "chip-line"}`} href="/admin?tab=reports">Reports · {reports.length}</Link>
-          <Link className={`chip ${tab === "samples" ? "chip-soft" : "chip-line"}`} href="/admin?tab=samples">Sample entries · {samples}</Link>
+          {owner && <Link className={`chip ${tab === "samples" ? "chip-soft" : "chip-line"}`} href="/admin?tab=samples">Sample entries · {samples}</Link>}
           <Link className={`chip ${tab === "today" ? "chip-soft" : "chip-line"}`} href="/admin?tab=today">Today</Link>
           <Link className={`chip ${tab === "numbers" ? "chip-soft" : "chip-line"}`} href="/admin?tab=numbers">Numbers</Link>
+          {owner && <Link className={`chip ${tab === "team" ? "chip-soft" : "chip-line"}`} href="/admin?tab=team">Team</Link>}
           <span className="chip chip-line">Sunday email subscribers · {subs}</span>
         </nav>
-        <form action={logoutAction}><button className="btn btn-outline btn-sm no-arrow">Sign out</button></form>
+        <div className="admin-who">
+          <span className="body-s muted">Reviewing as <b>{who.name}</b></span>
+          {owner && <form action={logoutAction}><button className="btn btn-outline btn-sm no-arrow">Sign out</button></form>}
+        </div>
       </div>
 
       {tab === "stories" && (
         <div className="admin-list">
           {pending.length === 0 && <p className="card muted">Nothing waiting. 🙏</p>}
-          {pending.map((s) => (
-            <details key={s.id} className="admin-item" open={pending.length <= 3}>
+          {pending.map(({ item: s, flags }) => (
+            <details key={s.id} className={`admin-item${hasSafetyFlag(flags) ? " admin-safety" : ""}`} open={pending.length <= 3 || hasSafetyFlag(flags)}>
               <summary>
                 <b>{s.title}</b>
+                <FlagChips flags={flags} />
                 <span className="muted body-s">{s.category} · {s.city || "no city"} · {s.author_name} · {s.language} · {new Date(s.created_at).toLocaleString("en-GB", { timeZone: "Africa/Lagos" })}</span>
               </summary>
+              <FirstRead flags={flags} />
               <p className="body-s"><b>Contact (private):</b> {s.contact || "none given (can't check by phone)"} {s.consent ? "· consent given" : "· NO consent"}{s.happened_on ? ` · happened ${s.happened_on}` : ""}</p>
               {s.has_photo && (
                 <div className="admin-photo">
@@ -88,6 +124,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       {tab === "numbers" && numbers && <Numbers n={numbers} />}
       {tab === "today" && <TodayAdmin stories={published} />}
+      {tab === "team" && owner && reviewers && log && <TeamTab reviewers={reviewers} log={log} done={sp.done} add={reviewerAddAction} toggle={reviewerActiveAction} />}
 
       {tab === "reports" && (
         <div className="admin-list">
@@ -106,7 +143,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </div>
       )}
 
-      {tab === "samples" && (
+      {tab === "samples" && owner && (
         <div className="card" style={{ display: "grid", gap: 14, maxWidth: 680 }}>
           <p className="h-s">Sample entries for testing</p>
           <p className="muted">Loads 6 testimonies and 6 prayer requests so you can see the feed and prayer wall full. Each one shows a “Sample” tag on the site and never counts towards the numbers on the home page. Remove them all before you tell people about the site.</p>
@@ -127,15 +164,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <div key={update.id} className="admin-item">
               <p className="body-s muted">Update from {prayer.name} on their request: “{prayer.body.slice(0, 120)}{prayer.body.length > 120 ? "…" : ""}”</p>
               <p className="pw-text">{update.text}</p>
+              <FirstRead flags={firstRead(update.text)} />
               <div className="btn-row">
                 <form action={prayerUpdateAction}><input type="hidden" name="prayer" value={prayer.id} /><input type="hidden" name="update" value={update.id} /><input type="hidden" name="status" value="published" /><button className="btn btn-primary btn-sm no-arrow">Show on the wall</button></form>
                 <form action={prayerUpdateAction}><input type="hidden" name="prayer" value={prayer.id} /><input type="hidden" name="update" value={update.id} /><input type="hidden" name="status" value="hidden" /><button className="btn btn-outline btn-sm no-arrow">Hide</button></form>
               </div>
             </div>
           ))}
-          {prayers.map((p) => (
-            <div key={p.id} className="admin-item">
+          {prayers.map(({ item: p, flags }) => (
+            <div key={p.id} className={`admin-item${hasSafetyFlag(flags) ? " admin-safety" : ""}`}>
+              {p.pulled_by_report && <p className="body-s admin-pulled">Someone reported this fast-tracked request, so it came off the wall. Read it and the report before putting it back.</p>}
               <p className="pw-text">{p.body}</p>
+              <FirstRead flags={flags} />
               <p className="body-s muted">{p.name}{p.city ? ` · ${p.city}` : ""}{p.contact ? ` · contact: ${p.contact}` : ""}</p>
               <div className="btn-row">
                 <PrayerBtn id={p.id} status="published" label="Show on the wall" primary />
@@ -152,7 +192,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {published.map((s) => (
             <div key={s.id} className="admin-item row">
               <Link href={`/stories/${s.slug}`} className="link-plain">{s.title}</Link>
-              <span className="muted body-s">{s.amen_count} Amen{s.contact ? ` · ${s.contact}` : ""}</span>
+              <span className="muted body-s">{s.amen_count} Amen{s.reviewed_by ? ` · approved by ${s.reviewed_by}` : ""}{s.contact ? ` · ${s.contact}` : ""}</span>
               <form action={storyStatusAction}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="status" value="withdrawn" /><button className="btn btn-outline btn-sm no-arrow">Withdraw</button></form>
               <details style={{ flexBasis: "100%" }}>
                 <summary className="body-s">Edit headline and summary</summary>
@@ -169,7 +209,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {livePrayers.map((p) => (
             <div key={p.id} className="admin-item row">
               <span>{p.body}</span>
-              <span className="muted body-s">{p.pray_count} praying{p.contact ? ` · ${p.contact}` : ""}</span>
+              <span className="muted body-s">{p.pray_count} praying{p.fast_track ? " · fast-tracked" : p.reviewed_by ? ` · approved by ${p.reviewed_by}` : ""}{p.contact ? ` · ${p.contact}` : ""}</span>
               <div className="btn-row">
                 <PrayerBtn id={p.id} status="answered" label="Mark answered" />
                 <PrayerBtn id={p.id} status="hidden" label="Hide" />

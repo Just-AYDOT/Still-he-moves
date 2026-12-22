@@ -32,6 +32,7 @@ export type StoryPrivate = Story & {
   contact: string | null;
   consent: boolean;
   admin_note: string | null;
+  reviewed_by: string | null;
 };
 
 export type PrayerStatus = "pending" | "published" | "answered" | "hidden";

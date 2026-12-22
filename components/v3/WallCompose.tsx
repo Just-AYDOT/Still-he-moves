@@ -7,6 +7,7 @@ import { useMember } from "./useMember";
 import { GoogleG } from "./bits";
 export default function WallCompose({ demo, next = "/prayer-wall#post", onDone }: { demo: boolean; next?: string; onDone?: React.ReactNode }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+  const [live, setLive] = useState(false);
   const [err, setErr] = useState("");
   const me = useMember();
   const doneRef = useRef<HTMLDivElement>(null);
@@ -26,7 +27,10 @@ export default function WallCompose({ demo, next = "/prayer-wall#post", onDone }
     setErr("");
     const res = await fetch("/api/prayers", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(f)) }).catch(() => null);
     const data = await res?.json().catch(() => ({}));
-    if (res?.ok) setState("done");
+    if (res?.ok) {
+      setLive(!!data?.live);
+      setState("done");
+    }
     else {
       setState("idle");
       setErr(data?.error || "That didn’t go through. Please try again.");
@@ -47,7 +51,7 @@ export default function WallCompose({ demo, next = "/prayer-wall#post", onDone }
       <div ref={doneRef} tabIndex={-1} className="v3-card compose compose-done" role="status">
         <span className="compose-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" /></svg></span>
         <p className="h-s">Thank you. We are praying with you.</p>
-        <p className="muted">We read it first. It goes up within a day.{demo && " (Preview mode: nothing was saved.)"}</p>
+        <p className="muted">{live ? "It’s on the wall now. People can start praying with you." : "We read it first. It goes up within a day."}{demo && " (Preview mode: nothing was saved.)"}</p>
         {onDone}
       </div>
     );
