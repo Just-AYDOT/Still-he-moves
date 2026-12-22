@@ -18,7 +18,15 @@ export default function TodayBubble(p: Props) {
   const [seen, setSeen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const closer = useRef<HTMLButtonElement>(null);
-  const startY = useRef<number | null>(null);
+  const startPt = useRef<{ x: number; y: number } | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [auto, setAuto] = useState(true);
+  const holdTimer = useRef<number | null>(null);
+  const held = useRef(false);
+
+  // Like a Status: each card plays for a time that fits its words, then moves on. The last card waits.
+  const texts = [p.verse, p.reflection, p.prayer];
+  const dur = (k: number) => Math.min(10, Math.max(5, 3 + texts[k].length * 0.04));
 
   useEffect(() => { try { setSeen(localStorage.getItem(SEEN) === p.date); } catch {} }, [p.date]);
 
@@ -30,24 +38,48 @@ export default function TodayBubble(p: Props) {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closer.current?.focus();
+    setAuto(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const vis = () => setPaused(document.hidden);
+    document.addEventListener("visibilitychange", vis);
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); };
     window.addEventListener("keydown", key);
-    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", key); };
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", key); document.removeEventListener("visibilitychange", vis); };
   }, [open, close, go]);
 
   const start = () => {
     p.photos.forEach((ph) => { const im = new window.Image(); im.src = ph.src; }); // warm the next cards
-    setI(0); setOpen(true); setSeen(true);
+    setI(0); setPaused(false); setOpen(true); setSeen(true);
     try { localStorage.setItem(SEEN, p.date); } catch {}
     track("today_open");
   };
+
+  const down = (e: React.PointerEvent) => {
+    startPt.current = { x: e.clientX, y: e.clientY };
+    held.current = false;
+    holdTimer.current = window.setTimeout(() => { held.current = true; setPaused(true); }, 220);
+  };
+  const up = (e: React.PointerEvent) => {
+    if (holdTimer.current) window.clearTimeout(holdTimer.current);
+    setPaused(false);
+    const s0 = startPt.current; startPt.current = null;
+    if (!s0) return;
+    const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+    if (dy > 90 && Math.abs(dy) > Math.abs(dx)) { held.current = true; close(); return; }
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { held.current = true; go(dx < 0 ? 1 : -1); }
+  };
+  const tap = (d: number) => { if (held.current) { held.current = false; return; } go(d); };
 
   const wa = `https://wa.me/?text=${encodeURIComponent(`${p.shareText}\n\n${tagged(p.url, "whatsapp", "share", "today")}`)}`;
   const photo = p.photos[i] || p.photos[0];
 
   return (
     <>
-      <button ref={opener} type="button" className={`tb-row rise${seen ? " seen" : ""}`} onClick={start} aria-haspopup="dialog" aria-label={`Open today’s verse, ${p.vref}`}>
+      <section className="tb-sec rise" aria-labelledby="tb-h">
+      <header className="tb-head">
+        <h2 id="tb-h">Today’s word</h2>
+        <span>{p.short}</span>
+      </header>
+      <button ref={opener} type="button" className={`tb-row${seen ? " seen" : ""}`} onClick={start} aria-haspopup="dialog" aria-label={`Open today’s verse, ${p.vref}`}>
         <span className="tb-ring">
           <span><img src={p.photos[0].thumb} alt="" width={66} height={66} decoding="async" style={{ objectPosition: p.photos[0].focus }} /></span>
           <b>Today</b>
@@ -55,40 +87,47 @@ export default function TodayBubble(p: Props) {
         <span className="tb-prev">
           <span className="ref">{p.vref}</span>
           <span className="q">“{p.verse}”</span>
-          <span className="hint">{seen ? "Seen today · tap to read again" : "Tap to read · 3 cards"}</span>
+          <span className="hint">{seen ? "Seen today · tap to read again" : "Verse, a word and a prayer · tap to open"}</span>
         </span>
       </button>
+      </section>
 
       {open && (
         <div className="tb-view" role="dialog" aria-modal="true" aria-label={`Today · ${p.short}`}
           onClick={(e) => { if (e.target === e.currentTarget) close(); }}
-          onTouchStart={(e) => { startY.current = e.touches[0].clientY; }}
-          onTouchEnd={(e) => { if (startY.current !== null && e.changedTouches[0].clientY - startY.current > 90) close(); startY.current = null; }}>
+          onPointerDown={down} onPointerUp={up} onPointerCancel={() => { if (holdTimer.current) window.clearTimeout(holdTimer.current); setPaused(false); startPt.current = null; }}>
           <JoinWall quotes={p.wall} />
-          <div className={`tb-stage${i === 2 ? " last" : ""}`}>
+          <div className={`tb-stage${i === 2 ? " last" : ""}${paused ? " paused" : ""}`}>
             <div className="tb-photo">
               <img key={photo.src} src={photo.src} alt="" style={{ objectPosition: photo.focus }} />
               {photo.credit && (
                 <p className="tb-credit">Photo by <a href={photo.credit.profile} target="_blank" rel="noopener noreferrer">{photo.credit.by}</a> on <a href={photo.credit.site} target="_blank" rel="noopener noreferrer">Unsplash</a></p>
               )}
             </div>
-            <div className="tb-bars" aria-hidden="true">{[0, 1, 2].map((k) => <i key={k} className={k <= i ? "on" : ""} />)}</div>
+            <div className="tb-bars" aria-hidden="true">
+              {[0, 1, 2].map((k) => (
+                <i key={k}>
+                  {k < i && <b className="full" />}
+                  {k === i && (auto
+                    ? <b key={`run-${i}`} className="run" style={{ animationDuration: `${dur(k)}s`, animationPlayState: paused ? "paused" : "running" }} onAnimationEnd={() => { if (i < 2) go(1); }} />
+                    : <b className="full" />)}
+                </i>
+              ))}
+            </div>
             <div className="tb-top">
               <span className="tb-tag">Today · {p.short}</span>
               <button ref={closer} type="button" className="tb-x" onClick={close} aria-label="Close">×</button>
             </div>
-            <button type="button" className="tb-tap prev" onClick={() => go(-1)} aria-label="Previous card" disabled={i === 0} />
-            <button type="button" className="tb-tap nxt" onClick={() => go(1)} aria-label={i === 2 ? "Close" : "Next card"} />
+            <button type="button" className="tb-tap prev" onClick={() => tap(-1)} aria-label="Previous card" disabled={i === 0} />
+            <button type="button" className="tb-tap nxt" onClick={() => tap(1)} aria-label={i === 2 ? "Close" : "Next card"} />
             <div className="tb-panel" aria-live="polite">
               {i === 0 && (<>
                 <p className="big">“{p.verse}”</p>
                 <cite>{p.vref} · KJV</cite>
-                <span className="next" aria-hidden="true">Tap for more →</span>
               </>)}
               {i === 1 && (<>
                 <span className="lab">A word for today</span>
                 <p className="big">{p.reflection}</p>
-                <span className="next" aria-hidden="true">Tap for more →</span>
               </>)}
               {i === 2 && (<>
                 <span className="lab">Pray today’s prayer</span>
