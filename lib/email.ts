@@ -1,4 +1,6 @@
 import "server-only";
+import { FieldValue } from "firebase-admin/firestore";
+import { db, isDemo } from "./db";
 import { site } from "./site";
 
 // Automated emails go out through Resend (https://resend.com). Zoho keeps the inboxes people write to;
@@ -10,7 +12,7 @@ const FROM = () => process.env.EMAIL_FROM || `${site.name} <${site.email.hello}>
 export const isEmail = (s: string | null | undefined) => !!s && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
 
 export async function sendEmail(msg: { to: string; subject: string; html: string; text: string; replyTo?: string; tag?: string; headers?: Record<string, string> }) {
-  if (!emailEnabled()) return { ok: false, skipped: true };
+  if (!emailEnabled()) return { ok: false, skipped: true, status: 0, detail: "RESEND_API_KEY not set" };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -26,12 +28,42 @@ export async function sendEmail(msg: { to: string; subject: string; html: string
         headers: msg.headers,
       }),
     });
-    if (!res.ok) console.error("sendEmail", msg.tag, res.status, (await res.text()).slice(0, 300));
-    return { ok: res.ok };
+    const detail = res.ok ? "" : (await res.text()).slice(0, 300);
+    if (!res.ok) console.error("sendEmail", msg.tag, res.status, detail);
+    await note(res.ok, res.status, detail, msg.tag);
+    return { ok: res.ok, status: res.status, detail };
   } catch (e) {
     console.error("sendEmail", msg.tag, e);
-    return { ok: false };
+    await note(false, 0, String(e).slice(0, 300), msg.tag);
+    return { ok: false, status: 0, detail: String(e).slice(0, 300) };
   }
+}
+
+/** Keeps the last send result in diagnostics/email so /api/health can say why mail isn't arriving. No addresses stored. */
+async function note(ok: boolean, status: number, detail: string, tag?: string) {
+  if (isDemo()) return;
+  try { await db().collection("diagnostics").doc("email").set({ [ok ? "lastOk" : "lastFailure"]: { status, detail, tag: tag ?? "", at: FieldValue.serverTimestamp() } }, { merge: true }); } catch {}
+}
+
+export async function emailHealth() {
+  const from = (process.env.EMAIL_FROM ?? "").trim();
+  const fromDomain = (from.match(/@([^>\s]+)/)?.[1] ?? "").toLowerCase();
+  const out: Record<string, unknown> = {
+    switchedOn: emailEnabled(),
+    keyLooksRight: (process.env.RESEND_API_KEY ?? "").trim().startsWith("re_"),
+    fromSet: !!from,
+    fromDomain: fromDomain || null,
+    fromIsOurDomain: !from || fromDomain === "stillhemoves.com",
+    cronSecretSet: !!(process.env.CRON_SECRET ?? "").trim(),
+  };
+  try {
+    const s = isDemo() ? null : await db().collection("diagnostics").doc("email").get();
+    const x = (s?.exists ? s.data() : null) ?? {};
+    const at = (v: { at?: { toDate?: () => Date } } | undefined) => v?.at?.toDate?.()?.toISOString?.() ?? null;
+    out.lastOk = x.lastOk ? { ...x.lastOk, at: at(x.lastOk) } : null;
+    out.lastFailure = x.lastFailure ? { ...x.lastFailure, at: at(x.lastFailure) } : null;
+  } catch {}
+  return out;
 }
 
 /** Up to 100 emails in one call (Resend batch). Used for the Sunday email. Returns how many Resend accepted. */
