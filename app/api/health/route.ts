@@ -1,5 +1,6 @@
 import { authEnabled, lastSignInFailure } from "@/lib/auth";
 import { checkDatabase } from "@/lib/db";
+import { emailHealth } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -19,5 +20,6 @@ export async function GET() {
     hasAppId: !!clean("NEXT_PUBLIC_FIREBASE_APP_ID"),
     lastFailure: r.ok ? await lastSignInFailure() : null,
   };
-  return Response.json({ ...r, signIn }, { status: r.ok ? 200 : 503, headers: { "cache-control": "no-store" } });
+  const email = await emailHealth();
+  return Response.json({ ...r, signIn, email }, { status: r.ok ? 200 : 503, headers: { "cache-control": "no-store" } });
 }
