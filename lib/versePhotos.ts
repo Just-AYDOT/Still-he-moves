@@ -737,7 +737,12 @@ export function prayerPhotoFor(ref: string): VersePhoto | null {
 /** Tell Unsplash the photos were used today. Needs UNSPLASH_ACCESS_KEY in the server env; skipped without it. */
 export async function pingUnsplash(ref: string) {
   const key = process.env.UNSPLASH_ACCESS_KEY;
-  const list = [...new Set([photoFor(ref), wordPhotoFor(ref), prayerPhotoFor(ref)].filter((p): p is VersePhoto => !!p))];
+  const list: { dl: string }[] = [...new Set([photoFor(ref), wordPhotoFor(ref), prayerPhotoFor(ref)].filter((p): p is VersePhoto => !!p))];
+  // Sundays: also the testimony, About and Gather photos (lib/photos.ts), which are on show all week.
+  if (new Date().getUTCDay() === 0) {
+    const { STORY_PHOTOS, ABOUT_PHOTO } = await import("./photos");
+    list.push(...Object.values(STORY_PHOTOS).flat(), ABOUT_PHOTO);
+  }
   if (!key || !list.length) return { skipped: true };
   const pinged = await Promise.all(list.map((p) => fetch(p.dl, { headers: { Authorization: `Client-ID ${key}` } }).then((r) => r.status).catch(() => 0)));
   return { pinged };

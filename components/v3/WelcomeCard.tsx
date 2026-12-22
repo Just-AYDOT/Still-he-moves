@@ -4,9 +4,11 @@ import Link from "next/link";
 import Fire from "./Fire";
 import { useMember } from "./useMember";
 import { site } from "@/lib/site";
+import { sizedSrc, STORY_PHOTOS } from "@/lib/photos";
 
 // Visitor welcome (Figma: Home signed out 149:1292). Hidden once someone is signed in.
-const FACES = ["portrait-chiamaka", "portrait-okonkwo", "portrait-tolu-ade"];
+// Three small scenes from the testimony photos (Unsplash), not faces: stock faces must never pass for members.
+const SCENES = [STORY_PHOTOS.Healing[2], STORY_PHOTOS.Provision[3], STORY_PHOTOS.Deliverance[0]];
 
 import { GoogleG } from "./bits";
 export default function WelcomeCard({ today, names }: { today: number; names: string[] }) {
@@ -19,7 +21,7 @@ export default function WelcomeCard({ today, names }: { today: number; names: st
     <section className="welcome rise" aria-labelledby="welcome-h">
       <p className="welcome-who">
         <span className="faces" aria-hidden="true">
-          {FACES.map((f) => <Image key={f} src={`/photos/${f}.jpg`} alt="" width={32} height={32} />)}
+          {SCENES.map((p) => <Image key={p.id} src={sizedSrc(p, 96)} alt="" width={32} height={32} unoptimized />)}
         </span>
         {who}
       </p>

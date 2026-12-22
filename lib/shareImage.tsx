@@ -3,7 +3,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { FULL_FLAME, FULL_STONES } from "@/components/Mark";
 import { getStoryPhoto, isDemo } from "./db";
-import { storyPhoto } from "./photos";
+import { dataUri, storyPhoto } from "./photos";
 import type { Story } from "./types";
 
 // Share images in the brand (Figma 295:160, "Photo-led", 1080×1350): warm paper ground, the photo, the headline in
@@ -32,9 +32,8 @@ async function photoFor(story: Story): Promise<{ src: string; focus: string }> {
     const p = await getStoryPhoto(story.id).catch(() => null);
     if (p) return { src: `data:${p.type};base64,${p.bytes.toString("base64")}`, focus: "50% 35%" };
   }
-  const scene = storyPhoto(story);
-  const data = await readFile(path.join(process.cwd(), "public", scene.src));
-  return { src: `data:image/jpeg;base64,${data.toString("base64")}`, focus: scene.focus };
+  const scene = storyPhoto(story, 1080);
+  return { src: await dataUri(scene.src), focus: scene.focus };
 }
 
 export function Mark({ h }: { h: number }) {

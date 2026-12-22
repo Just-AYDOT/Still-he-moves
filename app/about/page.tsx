@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { ABOUT_PHOTO, credit, sizedSrc } from "@/lib/photos";
+
+const aboutCredit = credit(ABOUT_PHOTO);
 import Link from "next/link";
 import { categoryHref, ld, organizationLd } from "@/lib/seo";
 import { site } from "@/lib/site";
@@ -80,7 +83,8 @@ export default async function About({ searchParams }: { searchParams: Promise<{ 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ld(jsonLd) }} />
       <div className="page-in ab-page">
         <header className="ab-hero rise">
-          <Image src="/photos/testimony.jpg" alt="A man smiling as he shares his testimony in church" fill priority sizes="(min-width: 1180px) 1120px, 100vw" style={{ objectFit: "cover", objectPosition: "50% 30%" }} />
+          <Image src={sizedSrc(ABOUT_PHOTO, 1600)} alt={ABOUT_PHOTO.alt} fill priority unoptimized sizes="(min-width: 1180px) 1120px, 100vw" style={{ objectFit: "cover", objectPosition: ABOUT_PHOTO.focus }} />
+          <p className="photo-credit">Photo by <a href={aboutCredit.profile} rel="noopener">{aboutCredit.by}</a> on <a href={aboutCredit.site} rel="noopener">Unsplash</a></p>
           <div className="ab-hero-text">
             <h1>So the next home remembers</h1>
             <p>Testimonies, kept and checked, so what God did reaches the next home.</p>
