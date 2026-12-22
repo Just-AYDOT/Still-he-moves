@@ -7,6 +7,8 @@ import PrayRail from "@/components/v3/PrayRail";
 import SideNav from "@/components/v3/SideNav";
 import WallCard from "@/components/v3/WallCard";
 import WelcomeCard from "@/components/v3/WelcomeCard";
+import TodayCard from "@/components/v3/TodayCard";
+import { getToday } from "@/lib/daily";
 import { isDemo, listPrayers, listStories, prayActivity } from "@/lib/db";
 import type { Metadata } from "next";
 import { categoryHref, ld, organizationLd, websiteLd } from "@/lib/seo";
@@ -20,7 +22,7 @@ export const revalidate = 120;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const tab = (await searchParams).tab === "answered" ? "answered" : "for-you";
-  const [stories, prayers, activity] = await Promise.all([listStories({ limit: 20 }), listPrayers(40), prayActivity(3)]);
+  const [stories, prayers, activity, today] = await Promise.all([listStories({ limit: 20 }), listPrayers(40), prayActivity(3), getToday()]);
   const demo = isDemo();
   const answered = prayers.filter((p) => p.status === "answered");
   const weekAgo = Date.now() - 7 * 864e5;
@@ -33,6 +35,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
         <SideNav />
         <div className="feed-col">
           <WelcomeCard today={activity.today} names={names} />
+          <TodayCard t={today} />
           <Glide className="tabs" label="Feed" watch={tab}>
             <Link href="/" scroll={false} aria-current={tab === "for-you" ? "page" : undefined}>For you</Link>
             <Link href="/?tab=answered" scroll={false} aria-current={tab === "answered" ? "page" : undefined}>Answered prayers</Link>

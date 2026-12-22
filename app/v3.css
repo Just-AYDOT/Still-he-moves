@@ -1538,3 +1538,29 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 .owner-answered { display: grid; gap: 10px; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--leaf) 10%, transparent); }
 .owner-answered p { font-size: 15px; line-height: 1.45; }
 .from-prayer { font-size: 14px; line-height: 1.45; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--leaf) 10%, transparent); }
+
+/* ---------- Today: daily verse, word, prayer, testimony ---------- */
+.today { padding: 18px 20px; display: grid; gap: 10px; }
+.today-kick { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.today-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 0 4px var(--ember-soft); }
+.today-verse { margin: 0; display: grid; gap: 6px; }
+.today-verse p { font-family: var(--body); font-size: 19px; line-height: 28px; text-wrap: pretty; }
+.today-verse cite { font-style: normal; font-size: 14px; font-weight: 600; color: var(--accent-text); }
+.today-line { color: var(--muted); font-size: 15px; line-height: 23px; }
+.today-page { gap: 24px; }
+@media (min-width: 768px) { .today-page { gap: 32px; } }
+.today-hero { background: var(--navy); color: #fff; border-radius: 24px; padding: 28px 22px 30px; display: grid; gap: 18px; position: relative; overflow: hidden; isolation: isolate; }
+.today-hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(232, 85, 47, .32), transparent 65%); z-index: -1; }
+@media (min-width: 700px) { .today-hero { padding: 44px 48px 48px; } }
+.today-date { font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: rgba(255, 255, 255, .82); }
+.today-hero blockquote { margin: 0; display: grid; gap: 14px; }
+.today-hero blockquote p { font-family: var(--display); font-size: clamp(28px, 4.6vw, 42px); line-height: 1.18; letter-spacing: -0.01em; text-wrap: balance; }
+.today-hero cite { font-style: normal; font-size: 15px; font-weight: 600; color: #fbd3c4; }
+.today-word { display: grid; gap: 8px; max-width: 62ch; }
+.today-word h2, .today-pray h2, .today-story h2, .today-wait h2 { font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.today-word p { font-family: var(--body); font-size: 22px; line-height: 33px; text-wrap: pretty; }
+.today-pray, .today-wait { padding: 20px 22px; display: grid; gap: 12px; }
+.today-pray > p { font-family: var(--body); font-style: italic; font-size: 21px; line-height: 31px; }
+.today-share { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.today-story { display: grid; gap: 12px; }
+.today-back { text-align: center; }

@@ -5,6 +5,7 @@ import { adminPrayers, adminStories, isDemo, openReports, pendingPrayerUpdates, 
 import { getNumbers } from "@/lib/numbers";
 import { PARTS } from "@/lib/site";
 import Numbers from "./Numbers";
+import TodayAdmin from "./TodayAdmin";
 import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, prayerUpdateAction, removeSamplesAction, storyEditAction, storyHeadlineAction, storyPhotoRemoveAction, storyStatusAction } from "./actions";
 import LoginForm from "./LoginForm";
 import "./admin.css";
@@ -37,6 +38,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <Link className={`chip ${tab === "live" ? "chip-soft" : "chip-line"}`} href="/admin?tab=live">Live · {published.length + livePrayers.length}</Link>
           <Link className={`chip ${tab === "reports" ? "chip-soft" : "chip-line"}`} href="/admin?tab=reports">Reports · {reports.length}</Link>
           <Link className={`chip ${tab === "samples" ? "chip-soft" : "chip-line"}`} href="/admin?tab=samples">Sample entries · {samples}</Link>
+          <Link className={`chip ${tab === "today" ? "chip-soft" : "chip-line"}`} href="/admin?tab=today">Today</Link>
           <Link className={`chip ${tab === "numbers" ? "chip-soft" : "chip-line"}`} href="/admin?tab=numbers">Numbers</Link>
           <span className="chip chip-line">Sunday email subscribers · {subs}</span>
         </nav>
@@ -85,6 +87,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       )}
 
       {tab === "numbers" && numbers && <Numbers n={numbers} />}
+      {tab === "today" && <TodayAdmin stories={published} />}
 
       {tab === "reports" && (
         <div className="admin-list">
