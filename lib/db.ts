@@ -66,6 +66,7 @@ function toStory(d: Doc): StoryPrivate {
     body: x.body ?? "",
     happened_on: x.happened_on ?? null,
     has_photo: !!x.has_photo,
+    photo_id: x.photo_id ?? null,
     pull_quote: x.pull_quote ?? null,
     summary: x.summary ?? null,
     amen_count: x.amen_count ?? 0,
@@ -406,7 +407,7 @@ export async function setStoryStatus(id: string, status: StoryStatus, by?: strin
   }).catch((e) => console.error("link story to prayer", e));
 }
 
-export async function updateStoryText(id: string, fields: Partial<Pick<StoryPrivate, "title" | "summary" | "body" | "struggle" | "prayer" | "turning" | "now" | "pull_quote" | "admin_note">>) {
+export async function updateStoryText(id: string, fields: Partial<Pick<StoryPrivate, "title" | "summary" | "body" | "struggle" | "prayer" | "turning" | "now" | "pull_quote" | "admin_note" | "photo_id">>) {
   await db().collection("stories").doc(id).update(fields);
 }
 

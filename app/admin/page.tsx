@@ -10,6 +10,7 @@ import Numbers from "./Numbers";
 import TodayAdmin from "./TodayAdmin";
 import { closeReportAction, loadSamplesAction, logoutAction, prayerStatusAction, prayerUpdateAction, removeSamplesAction, reviewerActiveAction, reviewerAddAction, storyEditAction, storyHeadlineAction, storyPhotoRemoveAction, storyStatusAction } from "./actions";
 import TeamTab from "./TeamTab";
+import PhotoPicker from "./PhotoPicker";
 import LoginForm from "./LoginForm";
 import "./admin.css";
 
@@ -98,6 +99,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   <form action={storyPhotoRemoveAction}><input type="hidden" name="id" value={s.id} /><button className="btn btn-outline btn-sm no-arrow">Remove photo</button></form>
                 </div>
               )}
+              <PhotoPicker s={s} />
               <form action={storyEditAction} className="admin-form">
                 <input type="hidden" name="id" value={s.id} />
                 <label>Title (a clear headline: what God did, e.g. “Healed of seizures after three years”)<input name="title" className="input" defaultValue={s.title} /></label>
@@ -195,13 +197,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <span className="muted body-s">{s.amen_count} Amen{s.reviewed_by ? ` · approved by ${s.reviewed_by}` : ""}{s.contact ? ` · ${s.contact}` : ""}</span>
               <form action={storyStatusAction}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="status" value="withdrawn" /><button className="btn btn-outline btn-sm no-arrow">Withdraw</button></form>
               <details style={{ flexBasis: "100%" }}>
-                <summary className="body-s">Edit headline and summary</summary>
+                <summary className="body-s">Edit headline, summary and photo</summary>
                 <form action={storyHeadlineAction} className="admin-form">
                   <input type="hidden" name="id" value={s.id} />
                   <label>Headline<input name="title" className="input" defaultValue={s.title} required /></label>
                   <label>Summary for Google and link previews (about 150 characters)<textarea name="summary" className="textarea" defaultValue={s.summary ?? ""} rows={2} maxLength={200} /></label>
                   <button className="btn btn-outline btn-sm no-arrow">Save</button>
                 </form>
+                <PhotoPicker s={s} />
               </details>
             </div>
           ))}
