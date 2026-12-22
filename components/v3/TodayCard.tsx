@@ -2,8 +2,9 @@ import type { Today } from "@/lib/daily";
 import { site } from "@/lib/site";
 import TodayBubble from "./TodayBubble";
 import { joinQuotes } from "@/lib/joinQuotes";
+import { photosFor, sized, withUtm } from "@/lib/versePhotos";
 
-// The day's photo rotates through the site photos until the stock set is approved.
+// Each verse has its own Unsplash photo (lib/versePhotos.ts). A verse the team typed in themselves falls back to the site photos.
 const PHOTOS = [
   { src: "/photos/worship.jpg", focus: "50% 22%" },
   { src: "/photos/bedside-prayer.jpg", focus: "50% 30%" },
@@ -14,7 +15,10 @@ const PHOTOS = [
 export default async function TodayCard({ t }: { t: Today }) {
   const { wall } = await joinQuotes();
   const day = Number(t.date.replaceAll("-", "")) || 0;
-  const photos = [0, 1, 2].map((k) => PHOTOS[(day + k) % PHOTOS.length]);
+  const stock = photosFor(t.ref);
+  const photos = stock
+    ? stock.map((ph) => ({ src: sized(ph, 1080), thumb: sized(ph, 200), focus: `${Math.round(ph.fx * 100)}% ${Math.round(ph.fy * 100)}%`, credit: { by: ph.by, profile: withUtm(ph.profile), site: withUtm("https://unsplash.com/") } }))
+    : [0, 1, 2].map((k) => ({ ...PHOTOS[(day + k) % PHOTOS.length], thumb: PHOTOS[(day + k) % PHOTOS.length].src }));
   const short = new Date(`${t.date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).replace(",", "");
   const text = `“${t.verse}”\n${t.ref} (KJV)\n\n${t.reflection}`;
   return <TodayBubble date={t.date} short={short} verse={t.verse} vref={t.ref} reflection={t.reflection} prayer={t.prayer} photos={photos} shareText={text} url={`${site.url}/today`} wall={wall} />;

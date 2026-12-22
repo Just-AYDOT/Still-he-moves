@@ -1,12 +1,11 @@
 "use client";
-import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
 import { tagged } from "@/lib/utm";
 import JoinWall from "./JoinWall";
 import type { JoinQuote } from "./JoinQuotes";
 
-type Photo = { src: string; focus: string };
+type Photo = { src: string; thumb: string; focus: string; credit?: { by: string; profile: string; site: string } };
 type Props = { date: string; short: string; verse: string; vref: string; reflection: string; prayer: string; photos: Photo[]; shareText: string; url: string; wall: JoinQuote[] };
 
 const SEEN = "today-seen";
@@ -37,6 +36,7 @@ export default function TodayBubble(p: Props) {
   }, [open, close, go]);
 
   const start = () => {
+    p.photos.forEach((ph) => { const im = new window.Image(); im.src = ph.src; }); // warm the next cards
     setI(0); setOpen(true); setSeen(true);
     try { localStorage.setItem(SEEN, p.date); } catch {}
     track("today_open");
@@ -49,7 +49,7 @@ export default function TodayBubble(p: Props) {
     <>
       <button ref={opener} type="button" className={`tb-row rise${seen ? " seen" : ""}`} onClick={start} aria-haspopup="dialog" aria-label={`Open today’s verse, ${p.vref}`}>
         <span className="tb-ring">
-          <span><img src={p.photos[0].src} alt="" style={{ objectPosition: p.photos[0].focus }} /></span>
+          <span><img src={p.photos[0].thumb} alt="" width={66} height={66} decoding="async" style={{ objectPosition: p.photos[0].focus }} /></span>
           <b>Today</b>
         </span>
         <span className="tb-prev">
@@ -67,7 +67,10 @@ export default function TodayBubble(p: Props) {
           <JoinWall quotes={p.wall} />
           <div className={`tb-stage${i === 2 ? " last" : ""}`}>
             <div className="tb-photo">
-              <Image key={photo.src} src={photo.src} alt="" fill sizes="460px" style={{ objectPosition: photo.focus }} priority />
+              <img key={photo.src} src={photo.src} alt="" style={{ objectPosition: photo.focus }} />
+              {photo.credit && (
+                <p className="tb-credit">Photo by <a href={photo.credit.profile} target="_blank" rel="noopener noreferrer">{photo.credit.by}</a> on <a href={photo.credit.site} target="_blank" rel="noopener noreferrer">Unsplash</a></p>
+              )}
             </div>
             <div className="tb-bars" aria-hidden="true">{[0, 1, 2].map((k) => <i key={k} className={k <= i ? "on" : ""} />)}</div>
             <div className="tb-top">
