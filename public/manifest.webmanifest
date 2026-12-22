@@ -1,10 +1,23 @@
 {
+  "id": "/",
   "name": "Still He Moves",
   "short_name": "Still He Moves",
-  "description": "First-hand testimonies of what God did.",
-  "start_url": "/",
+  "description": "Real testimonies of what God is doing today, and a prayer wall to carry each other.",
+  "start_url": "/?source=home-screen",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#fff8f6",
   "theme_color": "#6e1a37",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "categories": ["lifestyle", "social"],
+  "icons": [
+    { "src": "/app-icon/192", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon/512", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon/512", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Today", "url": "/today", "description": "Today’s verse and testimony" },
+    { "name": "Prayer wall", "url": "/prayer-wall" },
+    { "name": "Share a testimony", "url": "/share" }
+  ]
 }

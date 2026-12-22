@@ -1611,3 +1611,55 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 .legal-list dt { font-weight: 600; }
 .legal-list dd { margin: 0; color: var(--muted); }
 .legal-safe { padding: 20px; border-radius: 20px; border: 1px solid var(--stone); background: var(--surface); }
+
+/* Notification settings */
+.notes-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.prefs { display: grid; gap: 16px; }
+.prefs-card { padding: 20px; display: grid; gap: 4px; }
+.prefs-card h2 { margin: 0 0 4px; }
+.prefs-card p { margin: 0; }
+.prefs-card ul { list-style: none; margin: 0; padding: 0; }
+.prefs-card li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--stone); }
+.prefs-card li:first-child { border-top: 0; }
+.prefs-text { display: grid; gap: 4px; min-width: 0; }
+.prefs-label { font-weight: 600; }
+.switch { flex: none; position: relative; width: 52px; height: 32px; border-radius: 99px; border: 0; padding: 0; background: var(--stone); cursor: pointer; transition: background-color .2s ease; }
+.switch::before { content: ""; position: absolute; inset: -6px; } /* 44px tap target */
+.switch-knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"] .switch-knob { transform: translateX(20px); }
+.switch:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .switch, .switch-knob { transition: none; } }
+.prefs-status { min-height: 20px; margin: 0; color: var(--accent-text); font-weight: 600; }
+
+/* Feed filters: Kind + When side by side, result count when filtered */
+.feed-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.feed-filters .kind-menu:nth-of-type(2) { z-index: 29; }
+.feed-count { margin: 0; font-size: 14px; color: var(--muted); }
+.feed-count a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Add to home screen: a quiet card that rises above the phone tab bar */
+.install { position: fixed; z-index: 44; left: 12px; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; padding: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--stone); border-radius: 18px; box-shadow: 0 12px 32px rgba(25,18,15,.16); animation: install-in .32s cubic-bezier(.2,.8,.2,1) both; }
+@media (min-width: 900px) { .install { left: auto; right: 24px; bottom: 24px; width: 420px; } }
+@keyframes install-in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .install { animation: none; } }
+.install-icon { width: 48px; height: 48px; border-radius: 12px; flex: none; }
+.install-text { min-width: 0; flex: 1; }
+.install-h { margin: 0; font-weight: 600; font-size: 15px; }
+.install-sub { margin: 2px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.install-sub b { color: var(--ink); font-weight: 600; }
+.install-glyph { vertical-align: -3px; color: var(--accent-text); }
+.install-acts { display: flex; flex-direction: column; align-items: stretch; gap: 4px; flex: none; }
+.install-later { background: none; border: 0; padding: 8px 10px; min-height: 40px; font: inherit; font-size: 14px; color: var(--muted); cursor: pointer; border-radius: 10px; }
+.install-later:hover { color: var(--ink); }
+.install-later:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+
+/* Gather cards page */
+.gc-grid { display: grid; gap: 28px; align-items: start; }
+@media (min-width: 900px) { .gc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.gc-fig { margin: 0; display: grid; gap: 12px; }
+.gc-fig img { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--stone); background: var(--paper-deep); }
+@media (max-width: 899px) { .gc-fig img { max-width: 360px; } }
+.gc-fig figcaption { display: grid; gap: 4px; font-size: 15px; }
+.gc-fig figcaption b { font-weight: 600; }
+.card-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

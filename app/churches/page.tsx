@@ -72,6 +72,12 @@ export default async function Churches({ searchParams }: { searchParams: Promise
           </div>
         </section>
 
+        <section className="v3-card ck-card" aria-labelledby="ck-cards-h">
+          <h2 id="ck-cards-h" className="h-s">4. Cards for WhatsApp Status and Instagram</h2>
+          <p className="muted body-s">Three ready-made cards your members can post this week, with a caption to copy.</p>
+          <div><Link className="btn btn-outline btn-sm no-arrow" href="/gather">Get the cards</Link></div>
+        </section>
+
         <section aria-labelledby="ck-promise-h" className="ck-promises">
           <h2 id="ck-promise-h" className="h-s">What we promise your members</h2>
           <ul>
