@@ -23,15 +23,6 @@ async function photo(name: string) {
 
 const URL_TEXT = "stillhemoves.com/share";
 
-function Foot({ color, flame }: { color: string; flame: string }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: 888 }}>
-      <Lockup h={72} color={color} flame={flame} />
-      <div style={{ fontFamily: "Fira", fontWeight: 600, fontSize: 28, color }}>{URL_TEXT}</div>
-    </div>
-  );
-}
-
 async function invite() {
   const W = 1080, H = 1920;
   const img = await photo("worship.jpg");
@@ -85,22 +76,21 @@ async function prompts() {
 async function sentence() {
   const W = 1080, H = 1920;
   const img = await photo("envelope.jpg");
+  // No fades: the photo sits framed on the dark ground, and the sentence waits underneath for a reply.
   return (
-    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.night, position: "relative" }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={img} alt="" style={{ position: "absolute", left: 0, top: 0, width: W, height: 1300, objectFit: "cover", objectPosition: "50% 40%" }} />
-      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1300, display: "flex", backgroundImage: `linear-gradient(180deg, rgba(29,18,16,0.85) 0%, rgba(29,18,16,0.2) 32%, rgba(29,18,16,0.55) 70%, ${C.night} 100%)` }} />
-      <div style={{ display: "flex", padding: "250px 96px 0" }}>
-        <div style={{ display: "flex", background: C.night, borderRadius: 999, padding: "12px 24px", fontFamily: "Fira", fontWeight: 600, fontSize: 28, letterSpacing: 4, color: "#fc7755" }}>FINISH THE SENTENCE</div>
+    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.night, padding: "250px 96px 230px" }}>
+      <div style={{ display: "flex", fontFamily: "Fira", fontWeight: 600, fontSize: 28, letterSpacing: 4, color: "#fc7755" }}>FINISH THE SENTENCE</div>
+      <div style={{ display: "flex", marginTop: 40, padding: 14, background: C.ground, borderRadius: 36, transform: "rotate(1.5deg)" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={img} alt="" style={{ width: W - 192 - 28, height: 700, objectFit: "cover", objectPosition: "50% 45%", borderRadius: 24 }} />
       </div>
+      <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 132, lineHeight: 1, letterSpacing: -2, color: C.white, marginTop: 80 }}>In 2026, God</div>
+      <div style={{ display: "flex", height: 5, background: C.ember, marginTop: 36, width: "100%" }} />
+      <div style={{ fontFamily: "Fira", fontSize: 36, lineHeight: 1.4, color: C.blush, marginTop: 36 }}>Reply with one line, then tell the whole story.</div>
       <div style={{ display: "flex", flex: 1 }} />
-      <div style={{ display: "flex", flexDirection: "column", padding: "0 96px 250px" }}>
-        <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 132, lineHeight: 1, letterSpacing: -2, color: C.white }}>In 2026, God</div>
-        <div style={{ display: "flex", height: 5, background: C.ember, marginTop: 40, width: "100%" }} />
-        <div style={{ fontFamily: "Fira", fontSize: 38, lineHeight: 1.4, color: C.blush, marginTop: 44, maxWidth: 860 }}>{`Reply with one line, then tell the whole story at ${URL_TEXT}`}</div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 80 }}>
-          <Foot color={C.ground} flame={C.ember} />
-        </div>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <Lockup h={72} color={C.ground} flame={C.ember} />
+        <div style={{ display: "flex", background: C.white, borderRadius: 999, padding: "20px 34px", fontFamily: "Fira", fontWeight: 600, fontSize: 30, color: C.night }}>{URL_TEXT}</div>
       </div>
     </div>
   );
