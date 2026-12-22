@@ -1665,7 +1665,7 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 .card-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
 /* Today bubble on the home feed (Figma 409:135). A ringed photo + preview; tap opens three full-screen cards. */
-.tb-row { position: relative; display: flex; gap: 16px; align-items: center; padding: 14px 4px 16px; border-bottom: 1px solid var(--line, #eadcd6); text-align: left; background: none; border-top: 0; border-left: 0; border-right: 0; width: 100%; color: inherit; font: inherit; cursor: pointer; }
+.tb-row { position: relative; display: flex; gap: 16px; align-items: center; padding: 6px 4px 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line, #eadcd6); text-align: left; background: none; border-top: 0; border-left: 0; border-right: 0; width: 100%; color: inherit; font: inherit; cursor: pointer; }
 .tb-ring { flex: none; display: grid; place-items: center; gap: 6px; }
 .tb-ring > span:first-child { width: 72px; height: 72px; border-radius: 50%; padding: 3px; border: 3px solid #e8552f; display: block; transition: border-color .2s ease; }
 .tb-row.seen .tb-ring > span:first-child { border-color: #c9bcb7; }

@@ -34,8 +34,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
       <div className="shell">
         <SideNav />
         <div className="feed-col">
-          <WelcomeCard today={activity.today} names={names} />
           <TodayCard t={today} />
+          <WelcomeCard today={activity.today} names={names} />
           <Glide className="tabs" label="Feed" watch={tab}>
             <Link href="/" scroll={false} aria-current={tab === "for-you" ? "page" : undefined}>For you</Link>
             <Link href="/?tab=answered" scroll={false} aria-current={tab === "answered" ? "page" : undefined}>Answered prayers</Link>
