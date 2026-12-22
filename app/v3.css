@@ -1564,3 +1564,50 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 .today-share { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 .today-story { display: grid; gap: 12px; }
 .today-back { text-align: center; }
+
+/* For churches (partner kit) */
+.ck-make { padding: 20px; display: grid; gap: 20px; }
+@media (min-width: 768px) { .ck-make { padding: 28px; } }
+.ck-make-form { display: grid; gap: 10px; max-width: 620px; }
+.ck-make-form h2, .ck-card h2 { margin: 0; }
+.ck-make-form p, .ck-card p { margin: 0; }
+.ck-form { display: flex; gap: 10px; flex-wrap: wrap; }
+.ck-form .input { flex: 1 1 240px; }
+.ck-previews { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 900px) { .ck-previews { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); } }
+.ck-fig { margin: 0; display: grid; gap: 12px; }
+.ck-fig img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--stone); background: var(--paper-deep); }
+.ck-fig-poster img { max-width: 340px; }
+.ck-fig figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 15px; }
+.ck-fig figcaption b { font-weight: 600; }
+.ck-fig figcaption .btn { margin-left: auto; }
+.ck-two { display: grid; gap: 16px; }
+@media (min-width: 900px) { .ck-two { grid-template-columns: 1fr 1fr; align-items: start; } }
+.ck-card { padding: 20px; display: grid; gap: 12px; align-content: start; }
+@media (min-width: 768px) { .ck-card { padding: 28px; } }
+.ck-copy { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.ck-two > *, .ck-copy > * { min-width: 0; }
+.ck-copy-text { white-space: pre-line; overflow-wrap: anywhere; max-width: 100%; margin: 0; padding: 16px; border-radius: 14px; background: var(--paper); border: 1px solid var(--stone); font-family: var(--serif, inherit); font-size: 17px; line-height: 1.55; }
+.ck-promises { display: grid; gap: 16px; }
+.ck-promises h2, .ck-promises p { margin: 0; }
+.ck-promises ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+@media (min-width: 768px) { .ck-promises ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .ck-promises ul { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ck-promises li { display: grid; gap: 6px; padding: 18px; border-radius: 16px; border: 1px solid var(--stone); background: var(--surface); }
+.ck-promises li span { color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+/* Rules and terms: readable long-form pages */
+.legal { gap: 36px; }
+.legal section { display: grid; gap: 12px; max-width: 68ch; }
+.legal h2 { font-family: var(--display); font-weight: 600; font-size: clamp(24px, 3vw, 30px); line-height: 1.15; margin: 0; }
+.legal p, .legal ul, .legal dl { margin: 0; font-size: 17px; line-height: 1.6; }
+.legal ul { padding-left: 22px; display: grid; gap: 8px; }
+.legal-ticks { list-style: none; padding-left: 0 !important; }
+.legal-ticks li { position: relative; padding-left: 30px; }
+.legal-ticks li::before { content: ""; position: absolute; left: 4px; top: 7px; width: 12px; height: 7px; border-left: 2px solid var(--accent-text); border-bottom: 2px solid var(--accent-text); transform: rotate(-45deg); }
+.legal-list { display: grid; gap: 0; }
+.legal-list > div { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--stone); }
+.legal-list > div:first-child { padding-top: 0; }
+.legal-list dt { font-weight: 600; }
+.legal-list dd { margin: 0; color: var(--muted); }
+.legal-safe { padding: 20px; border-radius: 20px; border: 1px solid var(--stone); background: var(--surface); }

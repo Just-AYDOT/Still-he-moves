@@ -8,8 +8,8 @@ import DonateButton from "./v3/DonateButton";
 // the flame is prayer. One closing invitation, then the map, the Sunday email and the legal row.
 const COLS = [
   { h: "Read", links: [["Feed", "/"], ["All testimonies", "/stories"], ["Prayer wall", "/prayer-wall"]] },
-  { h: "Take part", links: [["Share a testimony", "/share"], ["Post a prayer request", "/prayer-wall#post"], ["Sign in", "/join"]] },
-  { h: "Trust", links: [["How we check", "/how-we-check"], ["About us", "/about"], ["Privacy", "/privacy"], ["Contact", "/about#contact"]] },
+  { h: "Take part", links: [["Share a testimony", "/share"], ["Post a prayer request", "/prayer-wall#post"], ["For churches", "/churches"], ["Sign in", "/join"]] },
+  { h: "Trust", links: [["How we check", "/how-we-check"], ["About us", "/about"], ["Community rules", "/rules"], ["Privacy", "/privacy"], ["Terms", "/terms"], ["Contact", "/about#contact"]] },
 ];
 
 function Altar() {

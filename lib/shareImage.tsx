@@ -13,7 +13,7 @@ const C = { ground: "#fff8f6", ink: "#19120f", muted: "#625855", line: "#eae3e0"
 const fontDir = path.join(process.cwd(), "assets/fonts");
 type F = { name: string; data: Buffer; style: "normal"; weight: 400 | 600 | 700 };
 let fontsPromise: Promise<F[]> | null = null;
-function fonts() {
+export function fonts() {
   fontsPromise ??= Promise.all([
     readFile(path.join(fontDir, "CharisSIL-Bold.ttf")).then((data): F => ({ name: "Charis", data, style: "normal", weight: 700 })),
     readFile(path.join(fontDir, "FiraSans-Regular.ttf")).then((data): F => ({ name: "Fira", data, style: "normal", weight: 400 })),
@@ -37,7 +37,7 @@ async function photoFor(story: Story): Promise<{ src: string; focus: string }> {
   return { src: `data:image/jpeg;base64,${data.toString("base64")}`, focus: scene.focus };
 }
 
-function Mark({ h }: { h: number }) {
+export function Mark({ h }: { h: number }) {
   return (
     <svg width={Math.round((h * 200) / 188)} height={h} viewBox="0 14 200 188">
       <path d={FULL_STONES} fill={C.wine} />
@@ -46,7 +46,7 @@ function Mark({ h }: { h: number }) {
   );
 }
 
-function LockUp({ h, tagline = true }: { h: number; tagline?: boolean }) {
+export function LockUp({ h, tagline = true }: { h: number; tagline?: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: h * 0.22 }}>
       <Mark h={h} />
