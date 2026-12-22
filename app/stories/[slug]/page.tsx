@@ -97,9 +97,12 @@ export default async function StoryPage({ params }: Props) {
           <article className="v3-card t-article">
             <div className="t-photo">
               <ViewTransition name={`photo-${story.slug}`} share="morph" default="none">
-                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1100px) 720px, 100vw" style={{ objectPosition: photo.focus }} priority unoptimized={photo.own} />
+                <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1100px) 720px, 100vw" style={{ objectPosition: photo.focus }} priority unoptimized />
               </ViewTransition>
               <Link href={catPath} className="post-kind">{story.category}</Link>
+              {photo.credit && (
+                <p className="photo-credit">Photo by <a href={photo.credit.profile} rel="noopener">{photo.credit.by}</a> on <a href={photo.credit.site} rel="noopener">Unsplash</a></p>
+              )}
             </div>
             <div className="t-author">
               <span className="av" aria-hidden="true">{initials(story.author_name)}</span>

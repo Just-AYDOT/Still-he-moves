@@ -28,7 +28,7 @@ export default function FeedPost({ story, demo, i = 0 }: { story: Story; demo: b
     <article className="v3-card post rise">
       <div className="post-photo">
         <ViewTransition name={`photo-${story.slug}`} share="morph" default="none">
-          <Image src={photo.src} alt="" fill sizes="(min-width: 700px) 640px, 100vw" style={{ objectPosition: photo.focus }} priority={i < 2} unoptimized={photo.own} />
+          <Image src={photo.src} alt="" fill sizes="(min-width: 700px) 640px, 100vw" style={{ objectPosition: photo.focus }} priority={i < 2} unoptimized />
         </ViewTransition>
         <span className="post-kind">{story.category}</span>
       </div>

@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { FULL_FLAME } from "@/components/Mark";
 import { KIT_HEADLINE, Lockup } from "./churchKit";
 import { fonts } from "./shareImage";
+import { dataUri, sizedSrc, STORY_PHOTOS } from "./photos";
 
 // Gather campaign cards (Figma 400:135) as ready-to-post images, for 31 Dec – 10 Jan.
 // A = WhatsApp Status invite (9:16), B = feed post (4:5), C = "In 2026, God ___" (9:16).
@@ -12,15 +13,13 @@ const C = { ground: "#fff8f6", ink: "#19120f", muted: "#625855", wine: "#6e1a37"
 
 export type GatherCard = "invite" | "prompts" | "sentence";
 export const GATHER_CARDS: { id: GatherCard; title: string; size: string; w: number; h: number; use: string; alt: string }[] = [
-  { id: "invite", title: "Status invite", size: "1080 × 1920", w: 1080, h: 1920, use: "WhatsApp Status, Instagram and Facebook Stories", alt: "Wine card with a woman in worship: What did God do for you in 2026? Share yours at stillhemoves.com/share." },
-  { id: "prompts", title: "Feed post", size: "1080 × 1350", w: 1080, h: 1350, use: "Instagram, Facebook and church WhatsApp groups", alt: "A photo of two women praying above the question: What did God do for you in 2026? Three prompts and stillhemoves.com/share." },
-  { id: "sentence", title: "Finish the sentence", size: "1080 × 1920", w: 1080, h: 1920, use: "WhatsApp Status: people reply with one line", alt: "Dark card with hands holding an envelope: In 2026, God, then a line to finish. Reply, then tell the whole story at stillhemoves.com/share." },
+  { id: "invite", title: "Status invite", size: "1080 × 1920", w: 1080, h: 1920, use: "WhatsApp Status, Instagram and Facebook Stories", alt: "Wine card with hands lifted in worship: What did God do for you in 2026? Share yours at stillhemoves.com/share." },
+  { id: "prompts", title: "Feed post", size: "1080 × 1350", w: 1080, h: 1350, use: "Instagram, Facebook and church WhatsApp groups", alt: "A photo of hands folded in prayer on an open Bible, above the question: What did God do for you in 2026? Three prompts and stillhemoves.com/share." },
+  { id: "sentence", title: "Finish the sentence", size: "1080 × 1920", w: 1080, h: 1920, use: "WhatsApp Status: people reply with one line", alt: "Dark card with a lone tree in a misty field at sunrise: In 2026, God, then a line to finish. Reply, then tell the whole story at stillhemoves.com/share." },
 ];
 
-async function photo(name: string) {
-  const data = await readFile(path.join(process.cwd(), "public", "photos", name));
-  return `data:image/jpeg;base64,${data.toString("base64")}`;
-}
+// Real Unsplash photos (lib/photos.ts), inlined for next/og.
+const photo = (kind: string, i: number) => dataUri(sizedSrc(STORY_PHOTOS[kind][i], 1280));
 
 const URL_TEXT = "stillhemoves.com/share";
 
@@ -68,7 +67,7 @@ function Headline({ size, color, turn }: { size: number; color: string; turn: st
 
 async function invite() {
   const W = 1080, H = 1920;
-  const img = await photo("worship.jpg");
+  const img = await photo("Salvation", 3);
   return (
     <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.wine, padding: "250px 96px 230px", position: "relative" }}>
       <div style={{ fontFamily: "Fira", fontWeight: 600, fontSize: 28, letterSpacing: 4, color: C.blush }}>31 DEC – 10 JAN</div>
@@ -91,7 +90,7 @@ const QS = ["What did you pray for?", "When did He answer, and how?", "Who needs
 /** Feed post, "Magazine" (picked 22 Dec): the photo fills the top with a hard edge, the words sit on paper below. */
 async function promptsSplit() {
   const W = 1080, H = 1350;
-  const img = await photo("bedside-prayer.jpg");
+  const img = await photo("Answered prayer", 0);
   return (
     <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.ground }}>
       <div style={{ display: "flex", position: "relative", width: W, height: 680 }}>
@@ -127,7 +126,7 @@ const prompts = promptsSplit;
 
 async function sentence() {
   const W = 1080, H = 1920;
-  const img = await photo("envelope.jpg");
+  const img = await photo("Deliverance", 4);
   return (
     <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.night, position: "relative" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
