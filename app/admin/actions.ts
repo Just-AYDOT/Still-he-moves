@@ -6,6 +6,7 @@ import { closeReport, loadSamples, removeSamples, setPrayerStatus, setPrayerUpda
 import { notifyPrayerOnWall, notifyStoryLive } from "@/lib/notify";
 import type { PrayerStatus, StoryStatus } from "@/lib/types";
 import { clearOverride, saveOverride } from "@/lib/daily";
+import { photoById } from "@/lib/photos";
 
 async function guard(): Promise<Reviewer> {
   const who = await whoReviews().catch(() => null);
@@ -61,6 +62,16 @@ export async function storyEditAction(form: FormData) {
 export async function storyPhotoRemoveAction(form: FormData) {
   await guard();
   await removeStoryPhoto(String(form.get("id")));
+  refresh();
+}
+
+/** Pick the stock photo for a story ("" = match it to the story's words again). */
+export async function storyPhotoPickAction(form: FormData) {
+  const who = await guard();
+  const id = String(form.get("id"));
+  const pick = String(form.get("photo_id") ?? "");
+  await updateStoryText(id, { photo_id: photoById(pick) ? pick : null });
+  await logReview(who, "story photo picked", `story:${id}`);
   refresh();
 }
 

@@ -27,6 +27,13 @@ export default function KindMenu({ options, name = "Kind", label = "Kind of test
 
   useEffect(() => {
     if (!open) return;
+    // Keep the menu on screen on narrow phones (it opens from the button's left edge).
+    const pop = list.current;
+    if (pop) {
+      pop.style.left = "0px";
+      const over = pop.getBoundingClientRect().right - (window.innerWidth - 8);
+      if (over > 0) pop.style.left = `${-over}px`;
+    }
     const cur = items().find((a) => a.getAttribute("aria-checked") === "true") ?? items()[0];
     place(cur, true);
     cur?.focus({ preventScroll: true });
