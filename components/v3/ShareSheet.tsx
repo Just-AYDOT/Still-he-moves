@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { ShareIcon } from "./bits";
 import { track } from "@/lib/track";
 import { tagged } from "@/lib/utm";
@@ -10,10 +10,12 @@ import { tagged } from "@/lib/utm";
 export default function ShareSheet({ slug, title, url }: { slug: string; title: string; url: string }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [toast, setToast] = useState("");
+  const [opened, setOpened] = useState(false); // the share image only loads once the sheet is first opened (the feed has many)
+  const titleId = useId();
   const text = `${title}\n\nA testimony on Still He Moves: ${tagged(url, "whatsapp", "share", "story")}`;
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2400); };
 
-  function open() { dlg.current?.showModal(); track("share_open"); }
+  function open() { setOpened(true); dlg.current?.showModal(); track("share_open"); }
   function close() {
     const d = dlg.current;
     if (!d) return;
@@ -46,13 +48,13 @@ export default function ShareSheet({ slug, title, url }: { slug: string; title: 
 
   return (
     <>
-      <button type="button" className="pill-btn share-open press" onClick={open} aria-haspopup="dialog">
+      <button type="button" className="pill-btn share-open press" onClick={open} aria-haspopup="dialog" aria-label={`Share “${title}”`}>
         <ShareIcon /><span>Share</span>
       </button>
-      <dialog ref={dlg} className="ss" aria-labelledby="ss-title" onClick={(e) => e.target === dlg.current && close()} onCancel={(e) => { e.preventDefault(); close(); }}>
+      <dialog ref={dlg} className="ss" aria-labelledby={titleId} onClick={(e) => e.target === dlg.current && close()} onCancel={(e) => { e.preventDefault(); close(); }}>
         <div className="ss-in">
           <span className="ss-grab" aria-hidden="true" />
-          <h2 id="ss-title">Share this testimony</h2>
+          <h2 id={titleId}>Share this testimony</h2>
           <div className="ss-grid">
             <a className="ss-opt press" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" onClick={() => { track("share_whatsapp"); close(); }}>
               <span className="ss-ic ss-wa" aria-hidden="true">
@@ -62,7 +64,7 @@ export default function ShareSheet({ slug, title, url }: { slug: string; title: 
             </a>
             <button type="button" className="ss-opt press" onClick={saveImage}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="ss-thumb" src={`/stories/${slug}/image`} alt="" width={40} height={50} />
+              {opened ? <img className="ss-thumb" src={`/stories/${slug}/image`} alt="" width={40} height={50} /> : <span className="ss-thumb" aria-hidden="true" />}
               <span>Share image</span>
             </button>
             <button type="button" className="ss-opt press" onClick={copy}>

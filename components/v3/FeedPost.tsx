@@ -4,7 +4,9 @@ import { ViewTransition } from "react";
 import { storyPhoto } from "@/lib/photos";
 import type { Story } from "@/lib/types";
 import AmenButton from "./AmenButton";
-import { ago, Checked, initials, ShareIcon } from "./bits";
+import ShareSheet from "./ShareSheet";
+import { site } from "@/lib/site";
+import { ago, Checked, initials } from "./bits";
 
 function bodyOf(s: Story) {
   return (s.body || s.struggle || s.turning || "").trim().replace(/\s+/g, " ");
@@ -46,10 +48,8 @@ export default function FeedPost({ story, demo, i = 0 }: { story: Story; demo: b
         </p>
         <div className="post-actions">
           <AmenButton id={story.id} count={story.amen_count} demo={demo} />
-          <Link href={`${href}#share`} className="pill-btn press" aria-label={`Share “${story.title}”`}>
-            <ShareIcon />
-            <span>Share</span>
-          </Link>
+          {/* Share opens the share sheet right here; it never takes you into the story. */}
+          <ShareSheet slug={story.slug} title={story.title} url={`${site.url}${href}`} />
         </div>
       </div>
     </article>

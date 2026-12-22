@@ -1663,3 +1663,4 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 .gc-fig figcaption { display: grid; gap: 4px; font-size: 15px; }
 .gc-fig figcaption b { font-weight: 600; }
 .card-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+span.ss-thumb { display: inline-block; }
