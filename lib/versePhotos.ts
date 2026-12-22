@@ -362,18 +362,25 @@ const UTM = "utm_source=still_he_moves&utm_medium=referral";
 export const withUtm = (u: string) => `${u}${u.includes("?") ? "&" : "?"}${UTM}`;
 export const sized = (p: VersePhoto, w: number) => `${p.src}&w=${w}&q=80&auto=format&fit=crop`;
 
-/** The verse's own photo first, then the next two in the list, so the three cards differ. */
-export function photosFor(ref: string): VersePhoto[] | null {
-  const i = VERSE_PHOTOS.findIndex((p) => p.ref === ref);
-  if (i < 0) return null;
-  return [0, 1, 2].map((k) => VERSE_PHOTOS[(i + k) % VERSE_PHOTOS.length]);
+/** The verse's own photo, so the picture always matches the day's message. */
+export const photoFor = (ref: string): VersePhoto | null => VERSE_PHOTOS.find((p) => p.ref === ref) ?? null;
+
+/** For the prayer card: a photo of people praying (praying hands, folded hands, worship, praying together). */
+const PRAYER_TITLES = ["Praying hands on a Bible", "Folded hands over a Bible", "Hand raised in worship", "Men praying together"];
+export function prayerPhotoFor(ref: string): VersePhoto | null {
+  const own = photoFor(ref);
+  if (own && PRAYER_TITLES.includes(own.title)) return own;
+  const list = VERSE_PHOTOS.filter((p) => PRAYER_TITLES.includes(p.title));
+  if (!list.length) return own;
+  const i = Math.max(0, VERSE_PHOTOS.findIndex((p) => p.ref === ref));
+  return list[i % list.length];
 }
 
 /** Tell Unsplash the photos were used today. Needs UNSPLASH_ACCESS_KEY in the server env; skipped without it. */
 export async function pingUnsplash(ref: string) {
   const key = process.env.UNSPLASH_ACCESS_KEY;
-  const list = photosFor(ref);
-  if (!key || !list) return { skipped: true };
-  const res = await Promise.all(list.map((p) => fetch(p.dl, { headers: { Authorization: `Client-ID ${key}` } }).then((r) => r.status).catch(() => 0)));
-  return { pinged: res };
+  const list = [...new Set([photoFor(ref), prayerPhotoFor(ref)].filter((p): p is VersePhoto => !!p))];
+  if (!key || !list.length) return { skipped: true };
+  const pinged = await Promise.all(list.map((p) => fetch(p.dl, { headers: { Authorization: `Client-ID ${key}` } }).then((r) => r.status).catch(() => 0)));
+  return { pinged };
 }
