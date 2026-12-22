@@ -35,20 +35,20 @@ function Foot({ color, flame }: { color: string; flame: string }) {
 async function invite() {
   const W = 1080, H = 1920;
   const img = await photo("worship.jpg");
+  // No fades: a solid wine card with the photo set in as its own framed picture, like a print on a page.
   return (
-    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.wine, position: "relative" }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={img} alt="" style={{ position: "absolute", left: 0, top: 860, width: W, height: 1060, objectFit: "cover", objectPosition: "50% 30%" }} />
-      <div style={{ position: "absolute", left: 0, top: 860, width: W, height: 1060, display: "flex", backgroundImage: `linear-gradient(180deg, ${C.wine} 0%, rgba(110,26,55,0.15) 22%, rgba(110,26,55,0.35) 50%, rgba(110,26,55,0.94) 74%, ${C.wine} 100%)` }} />
-      <div style={{ display: "flex", flexDirection: "column", padding: "250px 96px 0", gap: 34 }}>
-        <div style={{ fontFamily: "Fira", fontWeight: 600, fontSize: 28, letterSpacing: 4, color: C.blush }}>31 DEC – 10 JAN</div>
-        <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 112, lineHeight: 1.02, letterSpacing: -2, color: C.white }}>{KIT_HEADLINE}</div>
-        <div style={{ fontFamily: "Fira", fontSize: 40, lineHeight: 1.38, color: C.blush, maxWidth: 860 }}>Write it down before the year ends. Someone waiting on God needs to hear it.</div>
+    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.wine, padding: "250px 96px 230px" }}>
+      <div style={{ fontFamily: "Fira", fontWeight: 600, fontSize: 28, letterSpacing: 4, color: C.blush }}>31 DEC – 10 JAN</div>
+      <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 108, lineHeight: 1.02, letterSpacing: -2, color: C.white, marginTop: 30 }}>{KIT_HEADLINE}</div>
+      <div style={{ fontFamily: "Fira", fontSize: 38, lineHeight: 1.38, color: C.blush, marginTop: 28 }}>Write it down before the year ends. Someone waiting on God needs to hear it.</div>
+      <div style={{ display: "flex", marginTop: 56, padding: 14, background: C.ground, borderRadius: 36, transform: "rotate(-1.5deg)" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={img} alt="" style={{ width: W - 192 - 28, height: 780, objectFit: "cover", objectPosition: "50% 25%", borderRadius: 24 }} />
       </div>
       <div style={{ display: "flex", flex: 1 }} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 56, padding: "0 96px 250px" }}>
-        <div style={{ display: "flex", alignSelf: "flex-start", background: C.white, borderRadius: 999, padding: "22px 40px", fontFamily: "Fira", fontWeight: 600, fontSize: 36, color: C.wine }}>{`Share yours  ·  ${URL_TEXT}`}</div>
-        <Foot color={C.ground} flame={C.ember} />
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <Lockup h={72} color={C.ground} flame={C.ember} />
+        <div style={{ display: "flex", background: C.white, borderRadius: 999, padding: "20px 34px", fontFamily: "Fira", fontWeight: 600, fontSize: 30, color: C.wine }}>{URL_TEXT}</div>
       </div>
     </div>
   );
