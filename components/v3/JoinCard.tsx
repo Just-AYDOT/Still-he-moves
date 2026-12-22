@@ -12,15 +12,16 @@ type Busy = null | "google" | "server" | "email" | "phone" | "verify";
 type Err = { msg: string; reason: string } | null;
 
 const COPY = {
-  join: { title: (n: string) => `Join ${n}`, sub: "Free, and about a minute. No password to remember." },
-  signin: { title: () => "Welcome back", sub: "Use the email, phone or Google account you joined with." },
+  join: { title: (n: string) => `Join ${n}`, sub: "Free, and it takes a minute." },
+  signin: { title: () => "Welcome back", sub: "Use the Google account or email you joined with." },
 };
 
 // Loaded on tap, so the Firebase browser SDK never slows the first paint.
 const fb = () => import("@/lib/firebaseClient");
 
 /** The join / sign-in card (Figma "Join · phone" 142:1125, "Join · code" 142:1205, errors 155:1153).
- *  One way in by email link (free) or phone code (when switched on), with Google underneath. */
+ *  Join: phone code (when switched on) with Google underneath, or Google alone. No joining by email (person, 2026-12-22).
+ *  Sign in: email link for people who joined that way, phone code, and Google. */
 export default function JoinCard({ next, initialMode, enabled, siteName, phone }: { next: string; initialMode: Mode; enabled: boolean; siteName: string; phone: boolean }) {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [method, setMethod] = useState<Method>(phone ? "phone" : "email");
@@ -33,6 +34,9 @@ export default function JoinCard({ next, initialMode, enabled, siteName, phone }
   const [wait, setWait] = useState(0); // seconds until "send again" is allowed
   const confirmation = useRef<ConfirmationResult | null>(null);
   const c = COPY[mode];
+  // On Join, email is never offered. The form shows only when phone codes are on.
+  const shown: Method = mode === "join" ? "phone" : method;
+  const showForm = mode === "signin" || phone;
 
   useEffect(() => { setDial(guessCountry()); }, []);
   useEffect(() => {
@@ -193,8 +197,9 @@ export default function JoinCard({ next, initialMode, enabled, siteName, phone }
         <p className="muted">{c.sub}</p>
       </div>
 
-      <div className="jc-method" key={method}>
-        {method === "email" ? (
+      {showForm && (<>
+      <div className="jc-method" key={`${mode}-${shown}`}>
+        {shown === "email" ? (
           <form className="jc-form" onSubmit={sendEmail} noValidate>
             <label className="jc-label-sm" htmlFor="jc-email">Email address</label>
             <input id="jc-email" className="jc-input" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false}
@@ -221,23 +226,25 @@ export default function JoinCard({ next, initialMode, enabled, siteName, phone }
             </button>
           </form>
         )}
-        {phone && (
+        {phone && mode === "signin" && (
           <button type="button" className="link-btn jc-switch" onClick={() => { setMethod(method === "email" ? "phone" : "email"); setErr(null); }} disabled={!!busy}>
             {method === "email" ? "Use my phone number instead" : "Use my email instead"}
           </button>
         )}
+
       </div>
+      </>)}
 
       <Alert err={err} />
 
-      <div className="jc-or" role="separator"><span>or</span></div>
+      {showForm && <div className="jc-or" role="separator"><span>or</span></div>}
 
       <button type="button" className="google-btn jc-btn" onClick={google} disabled={!!busy} aria-busy={busy === "google" || busy === "server"}>
         {busy === "google" || busy === "server" ? <span className="jc-spin" aria-hidden="true" /> : <GoogleG size={20} />}
         <span className="jc-label" key={googleLabel}>{googleLabel}</span>
       </button>
 
-      <p className="jc-why">You can read and pray without an account. You need one to post a prayer request, so a real person stands behind every request.</p>
+      <p className="jc-why">You can read, pray and share a testimony without an account. You need one to post a prayer request, so a real person stands behind every request.</p>
       <p className="jc-legal">By continuing you agree to our <Link href="/terms" className="link-plain">terms</Link>, <Link href="/rules" className="link-plain">community rules</Link> and <Link href="/privacy" className="link-plain">privacy notice</Link>. We never post for you.</p>
     </div>
   );
@@ -248,7 +255,7 @@ function Alert({ err }: { err: Err }) {
   return (
     <div className="jc-alert" role="alert">
       <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M10 5.5v5.2M10 13.6v.4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-      <p>{err.msg}{!["closed", "bad-email", "bad-phone", "wrong-code"].includes(err.reason) && <small>Code: {err.reason}</small>}</p>
+      <p>{err.msg}{!["closed", "bad-email", "bad-phone", "wrong-code", "no-account", "lookup-failed"].includes(err.reason) && <small>Code: {err.reason}</small>}</p>
     </div>
   );
 }

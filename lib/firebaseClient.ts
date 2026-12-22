@@ -103,8 +103,12 @@ export async function sendEmailLink(email: string, next: string) {
     // Our own branded email (through Resend) when it is set up; Firebase's plain email otherwise.
     const r = await fetch("/api/auth/email-link", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email, next }) })
       .then((x) => x.json()).catch(() => null);
+    if (r?.reason === "no-account") throw Object.assign(new Error("no-account"), { code: "no-account" });
+    if (r?.reason === "lookup-failed") throw Object.assign(new Error("lookup-failed"), { code: "lookup-failed" });
     if (!r?.sent) await sendSignInLinkToEmail(auth(), email, { url, handleCodeInApp: true });
   } catch (e) {
+    if ((e as { code?: string }).code === "no-account") throw clientError(e, "There’s no account with that email. To join, use Continue with Google.", "no-account");
+    if ((e as { code?: string }).code === "lookup-failed") throw clientError(e, "We couldn’t check that email just now. Please try again.", "lookup-failed");
     throw clientError(e, "We couldn’t send the email. Please try again.", "email");
   }
   try { window.localStorage.setItem(EMAIL_KEY, email); } catch {}

@@ -13,12 +13,22 @@ function origin(req: Request) {
   return allowed.has(o) ? o : new URL(site.url).origin;
 }
 
+// Email is a way back in, not a way to join (person, 2026-12-22): new people join with Google (or phone, once on).
+// So the link only goes to an address that already has an account.
 export async function POST(req: Request) {
-  if (!emailEnabled() || !authEnabled()) return json({ sent: false });
+  if (!authEnabled()) return json({ sent: false });
   if (tooMany(req, "email-link", 5, 10 * 60 * 1000)) return json({ sent: false });
   const b = await req.json().catch(() => ({}));
   const email = clean(b.email, 200);
   if (!isEmail(email)) return json({ sent: false });
+  try {
+    await (await adminAuth()).getUserByEmail(email);
+  } catch (e) {
+    if ((e as { code?: string })?.code === "auth/user-not-found") return json({ sent: false, reason: "no-account" });
+    console.error("email-link lookup", e);
+    return json({ sent: false, reason: "lookup-failed" });
+  }
+  if (!emailEnabled()) return json({ sent: false });
   const url = `${origin(req)}/join/email?next=${encodeURIComponent(safeNext(clean(b.next, 300)))}`;
   try {
     const link = await (await adminAuth()).generateSignInWithEmailLink(email, { url, handleCodeInApp: true });
