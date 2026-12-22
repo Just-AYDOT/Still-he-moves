@@ -358,6 +358,364 @@ export const VERSE_PHOTOS: VersePhoto[] = [
  }
 ];
 
+/** A second photo per day for the "word for today" card, matched to that reflection's words (picked 2026-12-22). */
+export const WORD_PHOTOS: VersePhoto[] = [
+ {
+  "ref": "Hebrews 13:8",
+  "title": "Long hallway with sunlight creating shadows",
+  "src": "https://images.unsplash.com/photo-1779062553594-7c84878a9266?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8aG9zcGl0YWwlMjBjb3JyaWRvciUyMGxpZ2h0fGVufDF8fHx8MTc5Nzk3NTI4OXww&ixlib=rb-4.1.0",
+  "by": "chris wang",
+  "profile": "https://unsplash.com/@chriswtr",
+  "page": "https://unsplash.com/photos/long-hallway-with-sunlight-creating-shadows-_f7aNucnTuU",
+  "dl": "https://api.unsplash.com/photos/_f7aNucnTuU/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8aG9zcGl0YWwlMjBjb3JyaWRvciUyMGxpZ2h0fGVufDF8fHx8MTc5Nzk3NTI4OXww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 46:10",
+  "title": "A lake surrounded by tall grass and trees",
+  "src": "https://images.unsplash.com/photo-1720404202869-51c6211b7215?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8Y2FsbSUyMHN0aWxsJTIwcG9uZCUyMG1vcm5pbmd8ZW58MXx8fHwxNzk3OTc1Mjg5fDA&ixlib=rb-4.1.0",
+  "by": "Nikolay Loubet",
+  "profile": "https://unsplash.com/@k0lyosik",
+  "page": "https://unsplash.com/photos/a-lake-surrounded-by-tall-grass-and-trees-0nziP3KrwhI",
+  "dl": "https://api.unsplash.com/photos/0nziP3KrwhI/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8Y2FsbSUyMHN0aWxsJTIwcG9uZCUyMG1vcm5pbmd8ZW58MXx8fHwxNzk3OTc1Mjg5fDA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Genesis 1:2",
+  "title": "grayscale photo of sea",
+  "src": "https://images.unsplash.com/photo-1506967534058-2dc0162a83d6?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8bGlnaHQlMjBvdmVyJTIwZGFyayUyMHdhdGVyfGVufDF8fHx8MTc5Nzk3NTI5MHww&ixlib=rb-4.1.0",
+  "by": "Ryan Parker",
+  "profile": "https://unsplash.com/@dryanparker",
+  "page": "https://unsplash.com/photos/grayscale-photo-of-sea-Gv8goiZTxK0",
+  "dl": "https://api.unsplash.com/photos/Gv8goiZTxK0/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8bGlnaHQlMjBvdmVyJTIwZGFyayUyMHdhdGVyfGVufDF8fHx8MTc5Nzk3NTI5MHww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Lamentations 3:22-23",
+  "title": "A steaming white mug on a wooden table in front of a sunlit ",
+  "src": "https://images.unsplash.com/photo-1662038271111-5b1c0b4157e8?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8bW9ybmluZyUyMGNvZmZlZSUyMHdpbmRvdyUyMHN1bnJpc2V8ZW58MXx8fHwxNzk3OTc1MjkxfDA&ixlib=rb-4.1.0",
+  "by": "Aimee Giles",
+  "profile": "https://unsplash.com/@aim52",
+  "page": "https://unsplash.com/photos/steaming-mug-on-wooden-table-u1QfqxhsrXQ",
+  "dl": "https://api.unsplash.com/photos/u1QfqxhsrXQ/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8bW9ybmluZyUyMGNvZmZlZSUyMHdpbmRvdyUyMHN1bnJpc2V8ZW58MXx8fHwxNzk3OTc1MjkxfDA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Isaiah 43:19",
+  "title": "A young green seedling growing from dark soil",
+  "src": "https://images.unsplash.com/photo-1767457108672-79c6dd48a165?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Z3JlZW4lMjBzcHJvdXQlMjBzb2lsfGVufDF8fHx8MTc5Nzk3NTI5MXww&ixlib=rb-4.1.0",
+  "by": "Pranav Gavali",
+  "profile": "https://unsplash.com/@lensart28",
+  "page": "https://unsplash.com/photos/a-young-green-seedling-growing-from-dark-soil-4KnaYSLHnAI",
+  "dl": "https://api.unsplash.com/photos/4KnaYSLHnAI/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Z3JlZW4lMjBzcHJvdXQlMjBzb2lsfGVufDF8fHx8MTc5Nzk3NTI5MXww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 34:4",
+  "title": "thanks! paper and black pen on wood surface",
+  "src": "https://images.unsplash.com/photo-1549032305-e816fabf0dd2?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8aGFuZHdyaXR0ZW4lMjBsZXR0ZXIlMjB0aGFuayUyMHlvdXxlbnwxfHx8fDE3OTc5Nzc4NTJ8MA&ixlib=rb-4.1.0",
+  "by": "Kelly Sikkema",
+  "profile": "https://unsplash.com/@kellysikkema",
+  "page": "https://unsplash.com/photos/thanks-paper-and-black-pen-on-wood-surface-fvpgfw3IF1w",
+  "dl": "https://api.unsplash.com/photos/fvpgfw3IF1w/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8aGFuZHdyaXR0ZW4lMjBsZXR0ZXIlMjB0aGFuayUyMHlvdXxlbnwxfHx8fDE3OTc5Nzc4NTJ8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Philippians 4:19",
+  "title": "carrots and cucumber on brown woven basket",
+  "src": "https://images.unsplash.com/photo-1609842947419-ba4f04d5d60f?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8Z3JvY2VyeSUyMG1hcmtldCUyMGJhc2tldHxlbnwxfHx8fDE3OTc5Nzc4NTN8MA&ixlib=rb-4.1.0",
+  "by": "Sara Scarpa",
+  "profile": "https://unsplash.com/@sarascarpa",
+  "page": "https://unsplash.com/photos/carrots-and-cucumber-on-brown-woven-basket-AJFQGDaFP-s",
+  "dl": "https://api.unsplash.com/photos/AJFQGDaFP-s/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8Z3JvY2VyeSUyMG1hcmtldCUyMGJhc2tldHxlbnwxfHx8fDE3OTc5Nzc4NTN8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Exodus 14:14",
+  "title": "Person stands on pebble beach watching ocean waves at sunset",
+  "src": "https://images.unsplash.com/photo-1785155667468-2e84800f0ce0?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Y2FsbSUyMHNlYSUyMHN0YW5kaW5nJTIwc2hvcmV8ZW58MXx8fHwxNzk3OTc3ODUzfDA&ixlib=rb-4.1.0",
+  "by": "Paolo Chiabrando",
+  "profile": "https://unsplash.com/@chiabra",
+  "page": "https://unsplash.com/photos/person-stands-on-pebble-beach-watching-ocean-waves-at-sunset-yPpx5WctEig",
+  "dl": "https://api.unsplash.com/photos/yPpx5WctEig/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Y2FsbSUyMHNlYSUyMHN0YW5kaW5nJTIwc2hvcmV8ZW58MXx8fHwxNzk3OTc3ODUzfDA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 107:2",
+  "title": "two mugs with coffee on table",
+  "src": "https://images.unsplash.com/photo-1542338332-76971ae8c292?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8cGVvcGxlJTIwdGFsa2luZyUyMGNhZmUlMjBoYW5kc3xlbnwxfHx8fDE3OTc5Nzc4NTR8MA&ixlib=rb-4.1.0",
+  "by": "Priscilla Du Preez 🇨🇦",
+  "profile": "https://unsplash.com/@priscilladupreez",
+  "page": "https://unsplash.com/photos/two-mugs-with-coffee-on-table-g86airJZ4Gs",
+  "dl": "https://api.unsplash.com/photos/g86airJZ4Gs/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8cGVvcGxlJTIwdGFsa2luZyUyMGNhZmUlMjBoYW5kc3xlbnwxfHx8fDE3OTc5Nzc4NTR8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Revelation 12:11",
+  "title": "A path made out of rocks in the water",
+  "src": "https://images.unsplash.com/photo-1722232934077-9c188cefef16?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c3RvbmUlMjBwYXRoJTIwc3RlcHBpbmclMjBzdG9uZXN8ZW58MXx8fHwxNzk3OTc3ODU0fDA&ixlib=rb-4.1.0",
+  "by": "Arthur Tseng",
+  "profile": "https://unsplash.com/@arthur3607",
+  "page": "https://unsplash.com/photos/a-path-made-out-of-rocks-in-the-water-7bTHJCwqxT8",
+  "dl": "https://api.unsplash.com/photos/7bTHJCwqxT8/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c3RvbmUlMjBwYXRoJTIwc3RlcHBpbmclMjBzdG9uZXN8ZW58MXx8fHwxNzk3OTc3ODU0fDA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Isaiah 40:31",
+  "title": "brown wooden bench",
+  "src": "https://images.unsplash.com/photo-1573491437515-feb846ba0e5b?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8YmVuY2glMjByZXN0aW5nJTIwdGlyZWQlMjBwYXJrfGVufDF8fHx8MTc5Nzk3Nzg1NXww&ixlib=rb-4.1.0",
+  "by": "Metin Ozer",
+  "profile": "https://unsplash.com/@metinozer",
+  "page": "https://unsplash.com/photos/brown-wooden-bench-wmRk2KflPgE",
+  "dl": "https://api.unsplash.com/photos/wmRk2KflPgE/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8YmVuY2glMjByZXN0aW5nJTIwdGlyZWQlMjBwYXJrfGVufDF8fHx8MTc5Nzk3Nzg1NXww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 30:5",
+  "title": "aerial view of city during night time",
+  "src": "https://images.unsplash.com/photo-1458869612855-bb6009d50368?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8ZGF3biUyMGZpcnN0JTIwbGlnaHQlMjBjaXR5fGVufDF8fHx8MTc5Nzk3Nzg1NXww&ixlib=rb-4.1.0",
+  "by": "Martin Fu",
+  "profile": "https://unsplash.com/@fuchlomond",
+  "page": "https://unsplash.com/photos/aerial-view-of-city-during-night-time-jmJ62_Zq1bo",
+  "dl": "https://api.unsplash.com/photos/jmJ62_Zq1bo/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8ZGF3biUyMGZpcnN0JTIwbGlnaHQlMjBjaXR5fGVufDF8fHx8MTc5Nzk3Nzg1NXww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Jeremiah 32:27",
+  "title": "a road with a mountain in the background",
+  "src": "https://images.unsplash.com/photo-1685502659056-65e26934742e?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8aW1wb3NzaWJsZSUyMG1vdW50YWluJTIwcm9hZHxlbnwxfHx8fDE3OTc5Nzc4NTZ8MA&ixlib=rb-4.1.0",
+  "by": "Brice Cooper",
+  "profile": "https://unsplash.com/@brice_cooper18",
+  "page": "https://unsplash.com/photos/a-road-with-a-mountain-in-the-background-LazyKRVBDrY",
+  "dl": "https://api.unsplash.com/photos/LazyKRVBDrY/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8aW1wb3NzaWJsZSUyMG1vdW50YWluJTIwcm9hZHxlbnwxfHx8fDE3OTc5Nzc4NTZ8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Mark 11:24",
+  "title": "brown rotary dial telephone in gray painted room",
+  "src": "https://images.unsplash.com/photo-1520923642038-b4259acecbd7?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8b2xkJTIwdGVsZXBob25lJTIwY2FsbHxlbnwxfHx8fDE3OTc5Nzc4NTZ8MA&ixlib=rb-4.1.0",
+  "by": "Annie Spratt",
+  "profile": "https://unsplash.com/@anniespratt",
+  "page": "https://unsplash.com/photos/brown-rotary-dial-telephone-in-gray-painted-room-goholCAVTRs",
+  "dl": "https://api.unsplash.com/photos/goholCAVTRs/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8b2xkJTIwdGVsZXBob25lJTIwY2FsbHxlbnwxfHx8fDE3OTc5Nzc4NTZ8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 121:1-2",
+  "title": "Looking up at the tops of trees in a forest",
+  "src": "https://images.unsplash.com/photo-1722452323966-d7eb7d7dd856?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8bG9va2luZyUyMHVwJTIwc2t5JTIwdHJlZXN8ZW58MXx8fHwxNzk3OTc3ODU3fDA&ixlib=rb-4.1.0",
+  "by": "Denis Zelenykh",
+  "profile": "https://unsplash.com/@zelenykh",
+  "page": "https://unsplash.com/photos/looking-up-at-the-tops-of-trees-in-a-forest-SvUN9bgR0Qs",
+  "dl": "https://api.unsplash.com/photos/SvUN9bgR0Qs/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8bG9va2luZyUyMHVwJTIwc2t5JTIwdHJlZXN8ZW58MXx8fHwxNzk3OTc3ODU3fDA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Romans 8:28",
+  "title": "Broken ceramic pieces with floral patterns on concrete",
+  "src": "https://images.unsplash.com/photo-1768034673694-9591ca00ad41?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8YnJva2VuJTIwcG90dGVyeSUyMHJlcGFpcmVkfGVufDF8fHx8MTc5Nzk3Nzg1N3ww&ixlib=rb-4.1.0",
+  "by": "Marija Zaric",
+  "profile": "https://unsplash.com/@simplicity",
+  "page": "https://unsplash.com/photos/broken-ceramic-pieces-with-floral-patterns-on-concrete-sPg8paK5lLM",
+  "dl": "https://api.unsplash.com/photos/sPg8paK5lLM/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8YnJva2VuJTIwcG90dGVyeSUyMHJlcGFpcmVkfGVufDF8fHx8MTc5Nzk3Nzg1N3ww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Matthew 11:28",
+  "title": "A man laying in a hammock with a hat on",
+  "src": "https://images.unsplash.com/photo-1729155408920-20029e94e183?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8aGFtbW9jayUyMHJlc3QlMjBhZnRlcm5vb258ZW58MXx8fHwxNzk3OTc3ODU4fDA&ixlib=rb-4.1.0",
+  "by": "Florian Siedl",
+  "profile": "https://unsplash.com/@szie",
+  "page": "https://unsplash.com/photos/a-man-laying-in-a-hammock-with-a-hat-on-dzHf7j-7fes",
+  "dl": "https://api.unsplash.com/photos/dzHf7j-7fes/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8aGFtbW9jayUyMHJlc3QlMjBhZnRlcm5vb258ZW58MXx8fHwxNzk3OTc3ODU4fDA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 66:16",
+  "title": "Two people holding hands on a white table, one wearing a thi",
+  "src": "https://images.unsplash.com/photo-1604881991575-dfb1003d8811?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Z2F0aGVyaW5nJTIwZnJpZW5kcyUyMHRhYmxlJTIwaGFuZHN8ZW58MXx8fHwxNzk3OTc3ODU4fDA&ixlib=rb-4.1.0",
+  "by": "Priscilla Du Preez 🇨🇦",
+  "profile": "https://unsplash.com/@priscilladupreez",
+  "page": "https://unsplash.com/photos/people-holding-hands-on-table-Wxhsx3X10OA",
+  "dl": "https://api.unsplash.com/photos/Wxhsx3X10OA/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Z2F0aGVyaW5nJTIwZnJpZW5kcyUyMHRhYmxlJTIwaGFuZHN8ZW58MXx8fHwxNzk3OTc3ODU4fDA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "James 5:16",
+  "title": "Hands are arranged in a flower shape",
+  "src": "https://images.unsplash.com/photo-1745936141745-a7556db5ef9c?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8aGFuZHMlMjBqb2luZWQlMjBjaXJjbGV8ZW58MXx8fHwxNzk3OTc3ODU5fDA&ixlib=rb-4.1.0",
+  "by": "stephan de MARANTHI",
+  "profile": "https://unsplash.com/@maranthi",
+  "page": "https://unsplash.com/photos/hands-are-arranged-in-a-flower-shape-0GVqpJozCTQ",
+  "dl": "https://api.unsplash.com/photos/0GVqpJozCTQ/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8aGFuZHMlMjBqb2luZWQlMjBjaXJjbGV8ZW58MXx8fHwxNzk3OTc3ODU5fDA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Isaiah 41:10",
+  "title": "person wearing gold wedding band",
+  "src": "https://images.unsplash.com/photo-1584515933487-779824d29309?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8aGFuZCUyMGhvbGRpbmclMjBoYW5kJTIwZWxkZXJseXxlbnwxfHx8fDE3OTc5Nzc4NTl8MA&ixlib=rb-4.1.0",
+  "by": "National Cancer Institute",
+  "profile": "https://unsplash.com/@nci",
+  "page": "https://unsplash.com/photos/person-wearing-gold-wedding-band-BxXgTQEw1M4",
+  "dl": "https://api.unsplash.com/photos/BxXgTQEw1M4/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8aGFuZCUyMGhvbGRpbmclMjBoYW5kJTIwZWxkZXJseXxlbnwxfHx8fDE3OTc5Nzc4NTl8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 40:1-2",
+  "title": "a light shines through a narrow slot in a canyon",
+  "src": "https://images.unsplash.com/photo-1718044628564-155d7607d4e4?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Y2xpbWJpbmclMjBvdXQlMjBjYW55b24lMjBsaWdodHxlbnwxfHx8fDE3OTc5Nzc4NjB8MA&ixlib=rb-4.1.0",
+  "by": "Joseph Corl",
+  "profile": "https://unsplash.com/@jcorl",
+  "page": "https://unsplash.com/photos/a-light-shines-through-a-narrow-slot-in-a-canyon-OUtu8i12Nyo",
+  "dl": "https://api.unsplash.com/photos/OUtu8i12Nyo/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Y2xpbWJpbmclMjBvdXQlMjBjYW55b24lMjBsaWdodHxlbnwxfHx8fDE3OTc5Nzc4NjB8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Luke 1:37",
+  "title": "silhouette of trees under blue sky",
+  "src": "https://images.unsplash.com/photo-1595520519880-a86c48ea536c?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8c3RhcnJ5JTIwbmlnaHQlMjBza3l8ZW58MXx8fHwxNzk3OTc3ODYwfDA&ixlib=rb-4.1.0",
+  "by": "Joshua Woroniecki",
+  "profile": "https://unsplash.com/@joshuaworoniecki",
+  "page": "https://unsplash.com/photos/silhouette-of-trees-under-blue-sky-0289jpHHk0o",
+  "dl": "https://api.unsplash.com/photos/0289jpHHk0o/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8c3RhcnJ5JTIwbmlnaHQlMjBza3l8ZW58MXx8fHwxNzk3OTc3ODYwfDA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 23:1",
+  "title": "A couple of sheep standing on top of a grass covered field",
+  "src": "https://images.unsplash.com/photo-1718948172675-44d5016f3d81?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c2hlZXAlMjBjbG9zZSUyMHVwfGVufDF8fHx8MTc5Nzk3Nzg2MXww&ixlib=rb-4.1.0",
+  "by": "Mario Amé",
+  "profile": "https://unsplash.com/@imperioame",
+  "page": "https://unsplash.com/photos/a-couple-of-sheep-standing-on-top-of-a-grass-covered-field-79RiAUSN4YI",
+  "dl": "https://api.unsplash.com/photos/79RiAUSN4YI/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c2hlZXAlMjBjbG9zZSUyMHVwfGVufDF8fHx8MTc5Nzk3Nzg2MXww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Habakkuk 2:3",
+  "title": "clear hour glass",
+  "src": "https://images.unsplash.com/photo-1578923931302-7fd9b3495be7?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8aG91cmdsYXNzJTIwc2FuZHxlbnwxfHx8fDE3OTc5Nzc4NjF8MA&ixlib=rb-4.1.0",
+  "by": "Alexandar Todov",
+  "profile": "https://unsplash.com/@alexandar_todov",
+  "page": "https://unsplash.com/photos/clear-hour-glass-AMzC2RVurO4",
+  "dl": "https://api.unsplash.com/photos/AMzC2RVurO4/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8aG91cmdsYXNzJTIwc2FuZHxlbnwxfHx8fDE3OTc5Nzc4NjF8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "John 11:40",
+  "title": "brown rock formation during daytime",
+  "src": "https://images.unsplash.com/photo-1586486942853-511cfe2c6313?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c3RvbmUlMjB0b21iJTIwb3BlbiUyMGxpZ2h0fGVufDF8fHx8MTc5Nzk3Nzg2Mnww&ixlib=rb-4.1.0",
+  "by": "Pisit Heng",
+  "profile": "https://unsplash.com/@pisitheng",
+  "page": "https://unsplash.com/photos/brown-rock-formation-during-daytime-ci1F55HaVWQ",
+  "dl": "https://api.unsplash.com/photos/ci1F55HaVWQ/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c3RvbmUlMjB0b21iJTIwb3BlbiUyMGxpZ2h0fGVufDF8fHx8MTc5Nzk3Nzg2Mnww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 126:3",
+  "title": "grayscale photo of Eiffel tower on top of white envelope",
+  "src": "https://images.unsplash.com/photo-1497942304796-b8bc2cc898f3?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8b2xkJTIwcGhvdG8lMjBhbGJ1bSUyMG1lbW9yaWVzfGVufDF8fHx8MTc5Nzk3Nzg2Mnww&ixlib=rb-4.1.0",
+  "by": "Joanna Kosinska",
+  "profile": "https://unsplash.com/@joannakosinska",
+  "page": "https://unsplash.com/photos/grayscale-photo-of-eiffel-tower-on-top-of-white-envelope-spAkZnUleVw",
+  "dl": "https://api.unsplash.com/photos/spAkZnUleVw/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8M3x8b2xkJTIwcGhvdG8lMjBhbGJ1bSUyMG1lbW9yaWVzfGVufDF8fHx8MTc5Nzk3Nzg2Mnww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "1 Samuel 7:12",
+  "title": "Stacked stones on a beach with ocean background",
+  "src": "https://images.unsplash.com/photo-1764054655220-99548fc12fe3?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c3RvbmUlMjBjYWlybnxlbnwxfHx8fDE3OTc5Nzc4NjJ8MA&ixlib=rb-4.1.0",
+  "by": "Chloe",
+  "profile": "https://unsplash.com/@chloe_loe",
+  "page": "https://unsplash.com/photos/stacked-stones-on-a-beach-with-ocean-background-9OzrJbDYeEQ",
+  "dl": "https://api.unsplash.com/photos/9OzrJbDYeEQ/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c3RvbmUlMjBjYWlybnxlbnwxfHx8fDE3OTc5Nzc4NjJ8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "2 Corinthians 12:9",
+  "title": "Colorful wildflowers growing through a concrete crack",
+  "src": "https://images.unsplash.com/photo-1777220750230-fb75fdf4cfb3?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Y3JhY2tlZCUyMHdhbGwlMjBmbG93ZXIlMjBncm93aW5nfGVufDF8fHx8MTc5Nzk3Nzg2M3ww&ixlib=rb-4.1.0",
+  "by": "salEh",
+  "profile": "https://unsplash.com/@u_o9",
+  "page": "https://unsplash.com/photos/colorful-wildflowers-growing-through-a-concrete-crack-3kzxRbxGkXY",
+  "dl": "https://api.unsplash.com/photos/3kzxRbxGkXY/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8Mnx8Y3JhY2tlZCUyMHdhbGwlMjBmbG93ZXIlMjBncm93aW5nfGVufDF8fHx8MTc5Nzk3Nzg2M3ww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 103:2-3",
+  "title": "fountain pen on spiral book",
+  "src": "https://images.unsplash.com/photo-1471107340929-a87cd0f5b5f3?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8bm90ZWJvb2slMjBsaXN0JTIwcGVufGVufDF8fHx8MTc5Nzk3Nzg2M3ww&ixlib=rb-4.1.0",
+  "by": "Aaron Burden",
+  "profile": "https://unsplash.com/@aaronburden",
+  "page": "https://unsplash.com/photos/fountain-pen-on-spiral-book-xG8IQMqMITM",
+  "dl": "https://api.unsplash.com/photos/xG8IQMqMITM/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8bm90ZWJvb2slMjBsaXN0JTIwcGVufGVufDF8fHx8MTc5Nzk3Nzg2M3ww",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Ephesians 3:20",
+  "title": "An open door revealing a bright blue sky with a white sphere",
+  "src": "https://images.unsplash.com/photo-1635945416566-6302b54c056b?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8b3BlbiUyMGRvb3IlMjBicmlnaHQlMjBsaWdodHxlbnwxfHx8fDE3OTc5Nzc4NjR8MA&ixlib=rb-4.1.0",
+  "by": "Zulian Firmansyah",
+  "profile": "https://unsplash.com/@lianfirmansyah",
+  "page": "https://unsplash.com/photos/open-door-with-blue-sky-sEUAJeFn5mE",
+  "dl": "https://api.unsplash.com/photos/sEUAJeFn5mE/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8b3BlbiUyMGRvb3IlMjBicmlnaHQlMjBsaWdodHxlbnwxfHx8fDE3OTc5Nzc4NjR8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Numbers 23:19",
+  "title": "a wax stamp sitting on top of a piece of paper",
+  "src": "https://images.unsplash.com/photo-1642069526127-75907e007187?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c2lnbmVkJTIwbGV0dGVyJTIwc2VhbHxlbnwxfHx8fDE3OTc5Nzc4NjR8MA&ixlib=rb-4.1.0",
+  "by": "Olha Vilkha 🇺🇦",
+  "profile": "https://unsplash.com/@this_misty_garden",
+  "page": "https://unsplash.com/photos/a-wax-stamp-sitting-on-top-of-a-piece-of-paper-94veBM1K1UI",
+  "dl": "https://api.unsplash.com/photos/94veBM1K1UI/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8c2lnbmVkJTIwbGV0dGVyJTIwc2VhbHxlbnwxfHx8fDE3OTc5Nzc4NjR8MA",
+  "fx": 0.5,
+  "fy": 0.5
+ },
+ {
+  "ref": "Psalm 118:23",
+  "title": "Bright fireworks explode in the night sky",
+  "src": "https://images.unsplash.com/photo-1762525476485-a969e1b44b7b?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8ZmlyZXdvcmtzJTIwd29uZGVyJTIwbmlnaHR8ZW58MXx8fHwxNzk3OTc3ODY1fDA&ixlib=rb-4.1.0",
+  "by": "Amanda E",
+  "profile": "https://unsplash.com/@officiallyamandaaaa",
+  "page": "https://unsplash.com/photos/bright-fireworks-explode-in-the-night-sky-ZaaQWeqBUWY",
+  "dl": "https://api.unsplash.com/photos/ZaaQWeqBUWY/download?ixid=M3wxMTcxNTc0fDB8MXxzZWFyY2h8MXx8ZmlyZXdvcmtzJTIwd29uZGVyJTIwbmlnaHR8ZW58MXx8fHwxNzk3OTc3ODY1fDA",
+  "fx": 0.5,
+  "fy": 0.5
+ }
+];
+
+export const wordPhotoFor = (ref: string): VersePhoto | null => WORD_PHOTOS.find((p) => p.ref === ref) ?? null;
+
 const UTM = "utm_source=still_he_moves&utm_medium=referral";
 export const withUtm = (u: string) => `${u}${u.includes("?") ? "&" : "?"}${UTM}`;
 export const sized = (p: VersePhoto, w: number) => `${p.src}&w=${w}&q=80&auto=format&fit=crop`;
@@ -369,8 +727,8 @@ export const photoFor = (ref: string): VersePhoto | null => VERSE_PHOTOS.find((p
 const PRAYER_TITLES = ["Praying hands on a Bible", "Folded hands over a Bible", "Hand raised in worship", "Men praying together"];
 export function prayerPhotoFor(ref: string): VersePhoto | null {
   const own = photoFor(ref);
-  if (own && PRAYER_TITLES.includes(own.title)) return own;
-  const list = VERSE_PHOTOS.filter((p) => PRAYER_TITLES.includes(p.title));
+  // Never the verse card's own photo, so nothing repeats within a day.
+  const list = VERSE_PHOTOS.filter((p) => PRAYER_TITLES.includes(p.title) && p.ref !== own?.ref);
   if (!list.length) return own;
   const i = Math.max(0, VERSE_PHOTOS.findIndex((p) => p.ref === ref));
   return list[i % list.length];
@@ -379,7 +737,7 @@ export function prayerPhotoFor(ref: string): VersePhoto | null {
 /** Tell Unsplash the photos were used today. Needs UNSPLASH_ACCESS_KEY in the server env; skipped without it. */
 export async function pingUnsplash(ref: string) {
   const key = process.env.UNSPLASH_ACCESS_KEY;
-  const list = [...new Set([photoFor(ref), prayerPhotoFor(ref)].filter((p): p is VersePhoto => !!p))];
+  const list = [...new Set([photoFor(ref), wordPhotoFor(ref), prayerPhotoFor(ref)].filter((p): p is VersePhoto => !!p))];
   if (!key || !list.length) return { skipped: true };
   const pinged = await Promise.all(list.map((p) => fetch(p.dl, { headers: { Authorization: `Client-ID ${key}` } }).then((r) => r.status).catch(() => 0)));
   return { pinged };
