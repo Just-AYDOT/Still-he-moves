@@ -142,3 +142,39 @@ export async function siteImage(title: string, line: string) {
     { width: 1200, height: 630, fonts: await fonts() }
   );
 }
+
+/** 1200×630 link preview for a day's verse: the verse's own photo, the verse, its reference and the date. */
+export async function todayImage(t: { date: string; ref: string; verse: string }) {
+  const { photoFor, sized } = await import("./versePhotos");
+  const { dataUri, sizedSrc, STORY_PHOTOS } = await import("./photos");
+  const v = photoFor(t.ref);
+  const src = v ? sized(v, 800) : sizedSrc(STORY_PHOTOS["Answered prayer"][0], 800);
+  const focus = v ? `${Math.round(v.fx * 100)}% ${Math.round(v.fy * 100)}%` : "50% 50%";
+  const [img, f] = await Promise.all([dataUri(src).catch(() => null), fonts()]);
+  const verse = clip(t.verse, 190);
+  const fs = verse.length > 140 ? 34 : verse.length > 90 ? 40 : 46;
+  const day = new Date(`${t.date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", background: C.ground, padding: 36, gap: 44 }}>
+        <div style={{ display: "flex", position: "relative", width: 440, height: 558, borderRadius: 28, overflow: "hidden", background: C.wine }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {img && <img src={img} width={440} height={558} style={{ objectFit: "cover", objectPosition: focus }} alt="" />}
+          <div style={{ display: "flex", position: "absolute", left: 24, bottom: 22 }}><Chip text="Today" size={18} /></div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "16px 12px 8px 0" }}>
+          <div style={{ fontFamily: "Fira", fontWeight: 600, fontSize: 20, letterSpacing: 2.4, color: C.wine }}>{day.toUpperCase()}</div>
+          <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: fs, lineHeight: 1.18, color: C.ink, marginTop: 18 }}>{`“${verse}”`}</div>
+          <div style={{ fontFamily: "Fira", fontWeight: 600, fontSize: 24, color: C.muted, marginTop: 18 }}>{`${t.ref} (KJV)`}</div>
+          <div style={{ flex: 1 }} />
+          <div style={{ height: 2, background: C.line, marginBottom: 20 }} />
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <LockUp h={64} tagline={false} />
+            <div style={{ fontFamily: "Fira", fontWeight: 600, fontSize: 22, color: C.wine }}>A word and a prayer  →</div>
+          </div>
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: f }
+  );
+}
