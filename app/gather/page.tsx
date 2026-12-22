@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CardActions from "@/components/v3/CardActions";
 import CopyText from "@/components/v3/CopyText";
-import { KIT_CAMPAIGN, KIT_HEADLINE } from "@/lib/churchKit";
+import { KIT_HEADLINE } from "@/lib/churchKit";
 import { GATHER_CARDS } from "@/lib/gatherCards";
 import { site } from "@/lib/site";
-import { tagged } from "@/lib/utm";
 
 export const metadata: Metadata = {
   title: { absolute: "Post a 2026 testimony card | Still He Moves" },
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default function Gather() {
-  const link = tagged(`${site.url}/share`, "whatsapp", "status", KIT_CAMPAIGN);
+  const link = `${site.url}/g/status`; // short link; adds the campaign tags on the way (app/g/[code])
   const caption = `${KIT_HEADLINE}\n\nWrite it down before the year ends and share it on Still He Moves. Someone waiting on God needs to hear it. Free, and you can stay anonymous.\n\n${link}`;
 
   return (
