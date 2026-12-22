@@ -3,9 +3,11 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
 import { tagged } from "@/lib/utm";
+import JoinWall from "./JoinWall";
+import type { JoinQuote } from "./JoinQuotes";
 
 type Photo = { src: string; focus: string };
-type Props = { date: string; short: string; verse: string; vref: string; reflection: string; prayer: string; photos: Photo[]; shareText: string; url: string };
+type Props = { date: string; short: string; verse: string; vref: string; reflection: string; prayer: string; photos: Photo[]; shareText: string; url: string; wall: JoinQuote[] };
 
 const SEEN = "today-seen";
 
@@ -62,6 +64,7 @@ export default function TodayBubble(p: Props) {
           onClick={(e) => { if (e.target === e.currentTarget) close(); }}
           onTouchStart={(e) => { startY.current = e.touches[0].clientY; }}
           onTouchEnd={(e) => { if (startY.current !== null && e.changedTouches[0].clientY - startY.current > 90) close(); startY.current = null; }}>
+          <JoinWall quotes={p.wall} />
           <div className={`tb-stage${i === 2 ? " last" : ""}`}>
             <div className="tb-photo">
               <Image key={photo.src} src={photo.src} alt="" fill sizes="460px" style={{ objectPosition: photo.focus }} priority />
