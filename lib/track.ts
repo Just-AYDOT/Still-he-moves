@@ -7,6 +7,7 @@ export const TAPS = {
   share_more: "Used phone share menu",
   give_open: "Opened Donate",
   give_go: "Went to Paystack",
+  today_share: "Shared Today’s verse",
 } as const;
 export type Tap = keyof typeof TAPS;
 

@@ -5,6 +5,7 @@ import { isAdmin, logIn, logOut } from "@/lib/admin";
 import { closeReport, loadSamples, removeSamples, setPrayerStatus, setPrayerUpdateStatus, removeStoryPhoto, setStoryStatus, updateStoryText } from "@/lib/db";
 import { notifyPrayerOnWall, notifyStoryLive } from "@/lib/notify";
 import type { PrayerStatus, StoryStatus } from "@/lib/types";
+import { clearOverride, saveOverride } from "@/lib/daily";
 
 async function guard() {
   if (!(await isAdmin())) redirect("/admin");
@@ -97,5 +98,22 @@ export async function removeSamplesAction() {
 export async function closeReportAction(form: FormData) {
   await guard();
   await closeReport(String(form.get("id")));
+  refresh();
+}
+
+export async function dailySaveAction(form: FormData) {
+  await guard();
+  const key = String(form.get("date") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+  const get = (k: string) => String(form.get(k) ?? "").trim().slice(0, 1200);
+  await saveOverride(key, { ref: get("ref"), verse: get("verse"), reflection: get("reflection"), prayer: get("prayer"), story_slug: get("story_slug") || null });
+  refresh();
+}
+
+export async function dailyClearAction(form: FormData) {
+  await guard();
+  const key = String(form.get("date") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
+  await clearOverride(key);
   refresh();
 }
