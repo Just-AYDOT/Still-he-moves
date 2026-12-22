@@ -86,65 +86,38 @@ async function invite() {
   );
 }
 
-/** One altar stone: a dome with a flat base, a little fuller on one side, like the stones in the logo. */
-function Stone({ w, h, fill, lean, children }: { w: number; h: number; fill: string; lean: number; children: React.ReactNode }) {
-  const peak = w * (0.5 + lean);
-  const d = `M0 ${h} L0 ${h * 0.62} C0 ${h * 0.16} ${peak - w * 0.3} 0 ${peak} 0 C${peak + w * 0.3} 0 ${w} ${h * 0.2} ${w} ${h * 0.64} L${w} ${h} Z`;
-  return (
-    <div style={{ display: "flex", position: "relative", width: w, height: h, alignItems: "center", justifyContent: "center", paddingTop: h * 0.16 }}>
-      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: "absolute", left: 0, top: 0 }}>
-        <path d={d} fill={fill} />
-      </svg>
-      {children}
-    </div>
-  );
-}
-
 async function prompts() {
   const W = 1080, H = 1350;
   const img = await photo("bedside-prayer.jpg");
-  // The three prompts are the altar: stones stacked under the flame, each answer a stone raised (1 Samuel 7:12).
-  const stones = [
-    { q: "What did you pray for?", w: 560, h: 128, bg: C.blush, fg: C.wine, lean: 0.04 },
-    { q: "When did He answer, and how?", w: 760, h: 138, bg: C.wine, fg: C.white, lean: -0.05 },
-    { q: "Who needs to hear it?", w: 888, h: 148, bg: C.deep, fg: C.white, lean: 0.03 },
-  ];
+  // Full-bleed photo, like "Finish the sentence": the picture carries it, the words sit low on a deep fade.
+  const qs = ["What did you pray for?", "When did He answer, and how?", "Who needs to hear it?"];
   return (
-    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.ground, padding: "76px 96px 64px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-        <div style={{ display: "flex", flexDirection: "column", width: 520 }}>
-          <div style={{ fontFamily: "Fira", fontWeight: 600, fontSize: 24, letterSpacing: 4, color: C.wine }}>THIS YEAR, GOD…</div>
-          <div style={{ display: "flex", flexDirection: "column", marginTop: 22, lineHeight: 1, letterSpacing: -2 }}>
-            <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 80, color: C.ink }}>What did</div>
-            <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 80, color: C.ink }}>God do</div>
-            <div style={{ fontFamily: "CharisItalic", fontStyle: "italic", fontSize: 88, color: C.ember }}>for you</div>
-            <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 80, color: C.ink }}>in 2026?</div>
-          </div>
-        </div>
-        {/* church window, set in a thin wine frame */}
-        <div style={{ display: "flex", padding: 10, border: `3px solid ${C.wine}`, borderRadius: "180px 180px 30px 30px" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={img} alt="" style={{ width: 330, height: 400, objectFit: "cover", objectPosition: "50% 30%", borderRadius: "170px 170px 22px 22px" }} />
-        </div>
+    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: C.deep, position: "relative" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={img} alt="" style={{ position: "absolute", left: 0, top: 0, width: W, height: H, objectFit: "cover", objectPosition: "50% 20%" }} />
+      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, display: "flex", backgroundImage: "linear-gradient(180deg, rgba(78,16,39,0.55) 0%, rgba(78,16,39,0) 18%, rgba(78,16,39,0) 28%, rgba(78,16,39,0.86) 50%, rgba(78,16,39,0.97) 68%, #4e1027 100%)" }} />
+      <div style={{ display: "flex", padding: "72px 88px 0" }}>
+        <div style={{ display: "flex", background: C.deep, borderRadius: 999, padding: "12px 24px", fontFamily: "Fira", fontWeight: 600, fontSize: 24, letterSpacing: 4, color: C.blush }}>THIS YEAR, GOD…</div>
       </div>
       <div style={{ display: "flex", flex: 1 }} />
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <Flame h={104} />
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, marginTop: 8 }}>
-          {stones.map((s) => (
-            <Stone key={s.q} w={s.w} h={s.h} fill={s.bg} lean={s.lean}>
-              <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 38, color: s.fg }}>{s.q}</div>
-            </Stone>
+      <div style={{ display: "flex", flexDirection: "column", padding: "0 88px 72px" }}>
+        <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 96, lineHeight: 1, letterSpacing: -2, color: C.white }}>What did God do</div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 22, lineHeight: 1.05, letterSpacing: -2 }}>
+          <div style={{ fontFamily: "CharisItalic", fontStyle: "italic", fontSize: 102, color: C.blush }}>for you</div>
+          <div style={{ fontFamily: "Charis", fontWeight: 700, fontSize: 96, color: C.white }}>in 2026?</div>
+        </div>
+        <div style={{ display: "flex", height: 4, background: C.ember, marginTop: 34, width: 140 }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 30 }}>
+          {qs.map((q, i) => (
+            <div key={q} style={{ display: "flex", alignItems: "baseline", gap: 22 }}>
+              <div style={{ fontFamily: "Fira", fontWeight: 600, fontSize: 26, color: "#fc7755", width: 30 }}>{String(i + 1)}</div>
+              <div style={{ fontFamily: "Fira", fontSize: 36, color: C.ground }}>{q}</div>
+            </div>
           ))}
         </div>
-        <div style={{ fontFamily: "CharisItalic", fontStyle: "italic", fontSize: 26, color: C.muted, marginTop: 18 }}>Every testimony is a stone raised. 1 Samuel 7:12</div>
-      </div>
-      <div style={{ display: "flex", height: 2, background: C.blush, marginTop: 40 }} />
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 32 }}>
-        <Lockup h={60} color={C.wine} flame={C.ember} />
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-          <div style={{ display: "flex", background: C.wine, borderRadius: 999, padding: "16px 30px", fontFamily: "Fira", fontWeight: 600, fontSize: 27, color: C.white }}>{URL_TEXT}</div>
-          <div style={{ fontFamily: "Fira", fontSize: 21, color: C.muted }}>Free · anonymous if you like</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 56 }}>
+          <Lockup h={64} color={C.ground} flame={C.ember} />
+          <div style={{ display: "flex", background: C.white, borderRadius: 999, padding: "18px 32px", fontFamily: "Fira", fontWeight: 600, fontSize: 28, color: C.wine }}>{URL_TEXT}</div>
         </div>
       </div>
     </div>
