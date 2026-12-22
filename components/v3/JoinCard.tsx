@@ -238,7 +238,7 @@ export default function JoinCard({ next, initialMode, enabled, siteName, phone }
       </button>
 
       <p className="jc-why">You can read and pray without an account. You need one to post a prayer request, so a real person stands behind every request.</p>
-      <p className="jc-legal">By continuing you agree to our <Link href="/privacy" className="link-plain">privacy notice</Link>. We never post for you.</p>
+      <p className="jc-legal">By continuing you agree to our <Link href="/terms" className="link-plain">terms</Link>, <Link href="/rules" className="link-plain">community rules</Link> and <Link href="/privacy" className="link-plain">privacy notice</Link>. We never post for you.</p>
     </div>
   );
 }
