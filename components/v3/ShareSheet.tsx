@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { ShareIcon } from "./bits";
 import { track } from "@/lib/track";
+import { tagged } from "@/lib/utm";
 
 // One "Share" button instead of four. It opens a sheet (bottom sheet on phones, small dialog on desktop) with
 // WhatsApp, the 4:5 share image, copy link, and the phone's own share menu where it has one.
@@ -9,7 +10,7 @@ import { track } from "@/lib/track";
 export default function ShareSheet({ slug, title, url }: { slug: string; title: string; url: string }) {
   const dlg = useRef<HTMLDialogElement>(null);
   const [toast, setToast] = useState("");
-  const text = `${title}\n\nA testimony on Still He Moves: ${url}`;
+  const text = `${title}\n\nA testimony on Still He Moves: ${tagged(url, "whatsapp", "share", "story")}`;
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(""), 2400); };
 
   function open() { dlg.current?.showModal(); track("share_open"); }
@@ -22,7 +23,7 @@ export default function ShareSheet({ slug, title, url }: { slug: string; title: 
   }
   async function copy() {
     track("share_copy");
-    try { await navigator.clipboard.writeText(url); flash("Link copied"); } catch { flash(url); }
+    try { await navigator.clipboard.writeText(tagged(url, "link", "share", "story")); flash("Link copied"); } catch { flash(url); }
   }
   async function saveImage() {
     track("share_image");
@@ -30,7 +31,7 @@ export default function ShareSheet({ slug, title, url }: { slug: string; title: 
     try {
       const blob = await fetch(imgUrl).then((r) => r.blob());
       const file = new File([blob], `${slug}.png`, { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title, text: url }); return; }
+      if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title, text: tagged(url, "status", "share-image", "story") }); return; }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `${slug}.png`;
@@ -40,7 +41,7 @@ export default function ShareSheet({ slug, title, url }: { slug: string; title: 
   }
   async function native() {
     track("share_more");
-    try { await navigator.share({ title, text: `${title}\n\nA testimony on Still He Moves`, url }); } catch {}
+    try { await navigator.share({ title, text: `${title}\n\nA testimony on Still He Moves`, url: tagged(url, "phone-share", "share", "story") }); } catch {}
   }
 
   return (

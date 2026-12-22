@@ -1,4 +1,5 @@
 import "server-only";
+import { tagged } from "./utm";
 import { memberEmail } from "./auth";
 import { db, isDemo } from "./db";
 import { emailEnabled, isEmail, layout, sendEmail } from "./email";
@@ -81,7 +82,7 @@ export async function notifyStoryLive(id: string) {
   if (!s || s.status !== "published") return;
   const to = await addressFor(s.contact, s.uid);
   if (!to) return;
-  const url = `${site.url}/stories/${s.slug}`;
+  const url = tagged(`${site.url}/stories/${s.slug}`, "email", "email", "story-live");
   const mail = layout({
     preheader: "Share it with someone who needs to hear it.",
     heading: "Your testimony is live",
