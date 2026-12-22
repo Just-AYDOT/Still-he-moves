@@ -1706,3 +1706,4 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 .tb-tap.prev { left: 0; } .tb-tap.nxt { right: 0; width: 65%; }
 .tb-stage.last .tb-tap { bottom: 150px; }
 @media (prefers-reduced-motion: reduce) { .tb-view { animation: none; } }
+span.ss-thumb { display: inline-block; }
