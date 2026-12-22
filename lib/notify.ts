@@ -5,6 +5,7 @@ import { db, isDemo } from "./db";
 import { emailEnabled, isEmail, layout, sendEmail } from "./email";
 import { isTestStory } from "./seo";
 import { site } from "./site";
+import { firstRead, hasSafetyFlag } from "./firstRead";
 
 // The moments Still He Moves sends an email (person's pick, Dec 2026):
 //  1. a note to stories@ for every new testimony, so the team sees it without checking /admin
@@ -43,20 +44,21 @@ export async function notifyNewStory(id: string) {
   const text = String(s.body || [s.struggle, s.prayer, s.turning, s.now].filter(Boolean).join("\n\n"));
   const to = await addressFor(s.contact, s.uid);
   const jobs: Promise<unknown>[] = [];
+  const flags = firstRead(title, text);
 
   // 1. The team
   const team = layout({
     preheader: `${s.category} · ${s.author_name}`,
-    heading: `New testimony: ${title}`,
+    heading: `${hasSafetyFlag(flags) ? "Safety check first. " : ""}New testimony: ${title}`,
     blocks: [
-      { rows: [["Kind", String(s.category)], ["Name shown", String(s.author_name)], ["Happened", String(s.happened_on || "not given")], ["Contact", String(s.contact || "none given")], ["Photo", s.has_photo ? "yes" : "no"]] },
+      { rows: [["Kind", String(s.category)], ["Name shown", String(s.author_name)], ["Happened", String(s.happened_on || "not given")], ["Contact", String(s.contact || "none given")], ["Photo", s.has_photo ? "yes" : "no"], ["First read", flags.length ? flags.map((f) => (f.level === "safety" ? `SAFETY: ${f.label}` : f.label)).join(" ") : "Nothing flagged"]] },
       { quote: excerpt(text) },
       { button: { label: "Review it in /admin", href: `${site.url}/admin` } },
       { small: isTestStory({ title }) ? "This looks like a test entry." : "Nothing goes live until someone on the team publishes it." },
     ],
     footer: `Sent to ${site.email.stories} for every new testimony on ${site.name}.`,
   });
-  jobs.push(sendEmail({ to: site.email.stories, subject: `New testimony: ${title}`, ...team, replyTo: to ?? undefined, tag: "team-new-story" }));
+  jobs.push(sendEmail({ to: site.email.stories, subject: `${hasSafetyFlag(flags) ? "[Safety] " : ""}New testimony: ${title}`, ...team, replyTo: to ?? undefined, tag: "team-new-story" }));
 
   // 2. The storyteller
   if (to) {

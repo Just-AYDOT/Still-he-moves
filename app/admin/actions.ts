@@ -1,14 +1,23 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isAdmin, logIn, logOut } from "@/lib/admin";
+import { addReviewer, logIn, logOut, logReview, setReviewerActive, whoReviews, type Reviewer } from "@/lib/admin";
 import { closeReport, loadSamples, removeSamples, setPrayerStatus, setPrayerUpdateStatus, removeStoryPhoto, setStoryStatus, updateStoryText } from "@/lib/db";
 import { notifyPrayerOnWall, notifyStoryLive } from "@/lib/notify";
 import type { PrayerStatus, StoryStatus } from "@/lib/types";
 import { clearOverride, saveOverride } from "@/lib/daily";
 
-async function guard() {
-  if (!(await isAdmin())) redirect("/admin");
+async function guard(): Promise<Reviewer> {
+  const who = await whoReviews().catch(() => null);
+  if (!who) redirect("/admin");
+  return who;
+}
+
+/** Managing the team and sample data is for the team lead (the team password) only. */
+async function ownerGuard(): Promise<Reviewer> {
+  const who = await guard();
+  if (who.kind !== "owner") redirect("/admin");
+  return who;
 }
 
 function refresh() {
@@ -30,20 +39,22 @@ const STORY: StoryStatus[] = ["pending", "published", "rejected", "withdrawn"];
 const PRAYER: PrayerStatus[] = ["pending", "published", "answered", "hidden"];
 
 export async function storyStatusAction(form: FormData) {
-  await guard();
+  const who = await guard();
   const status = String(form.get("status")) as StoryStatus;
   if (!STORY.includes(status)) return;
   const id = String(form.get("id"));
-  await setStoryStatus(id, status);
+  await setStoryStatus(id, status, who.name);
+  await logReview(who, `story ${status}`, `story:${id}`);
   if (status === "published") await notifyStoryLive(id).catch((e) => console.error("notifyStoryLive", e));
   refresh();
 }
 
 export async function storyEditAction(form: FormData) {
-  await guard();
+  const who = await guard();
   const get = (k: string) => String(form.get(k) ?? "").trim();
   const text = form.has("body") ? { body: get("body") } : { struggle: get("struggle"), prayer: get("prayer"), turning: get("turning"), now: get("now") };
   await updateStoryText(get("id"), { title: get("title"), summary: get("summary") || null, ...text, pull_quote: get("pull_quote") || null, admin_note: get("admin_note") || null });
+  await logReview(who, "story edited", `story:${get("id")}`);
   refresh();
 }
 
@@ -64,40 +75,43 @@ export async function storyHeadlineAction(form: FormData) {
 }
 
 export async function prayerStatusAction(form: FormData) {
-  await guard();
+  const who = await guard();
   const status = String(form.get("status")) as PrayerStatus;
   if (!PRAYER.includes(status)) return;
   const id = String(form.get("id"));
-  await setPrayerStatus(id, status);
+  await setPrayerStatus(id, status, who.name);
+  await logReview(who, `prayer ${status}`, `prayer:${id}`);
   if (status === "published") await notifyPrayerOnWall(id).catch((e) => console.error("notifyPrayerOnWall", e));
   refresh();
 }
 
 export async function prayerUpdateAction(form: FormData) {
-  await guard();
+  const who = await guard();
   const status = String(form.get("status"));
   if (status !== "published" && status !== "hidden") return;
   await setPrayerUpdateStatus(String(form.get("prayer")), String(form.get("update")), status);
+  await logReview(who, `update ${status}`, `prayer:${String(form.get("prayer"))}`);
   refresh();
 }
 
 export async function loadSamplesAction() {
-  await guard();
+  await ownerGuard();
   await loadSamples();
   refresh();
   redirect("/admin?tab=samples&done=loaded");
 }
 
 export async function removeSamplesAction() {
-  await guard();
+  await ownerGuard();
   await removeSamples();
   refresh();
   redirect("/admin?tab=samples&done=removed");
 }
 
 export async function closeReportAction(form: FormData) {
-  await guard();
+  const who = await guard();
   await closeReport(String(form.get("id")));
+  await logReview(who, "report handled", `report:${String(form.get("id"))}`);
   refresh();
 }
 
@@ -116,4 +130,19 @@ export async function dailyClearAction(form: FormData) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return;
   await clearOverride(key);
   refresh();
+}
+
+export async function reviewerAddAction(form: FormData) {
+  await ownerGuard();
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const name = String(form.get("name") ?? "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) redirect("/admin?tab=team&done=bad");
+  await addReviewer(email, name);
+  redirect("/admin?tab=team&done=added");
+}
+
+export async function reviewerActiveAction(form: FormData) {
+  await ownerGuard();
+  await setReviewerActive(String(form.get("email") ?? ""), form.get("active") === "1");
+  redirect("/admin?tab=team");
 }

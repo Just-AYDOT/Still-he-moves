@@ -76,12 +76,13 @@ function toStory(d: Doc): StoryPrivate {
     contact: x.contact ?? null,
     consent: !!x.consent,
     admin_note: x.admin_note ?? null,
+    reviewed_by: x.reviewed_by ?? null,
   };
 }
 
 function toPublic(s: StoryPrivate): Story {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { contact, consent, admin_note, ...pub } = s;
+  const { contact, consent, admin_note, reviewed_by, ...pub } = s;
   return pub;
 }
 
@@ -269,10 +270,24 @@ export async function listPrayers(limit = 60): Promise<Prayer[]> {
   }, [] as Prayer[]);
 }
 
-export async function createPrayer(input: { body: string; name: string; city: string | null; contact: string | null; uid?: string | null }) {
-  if (isDemo()) return { ok: true, demo: true };
-  const ref = await db().collection("prayers").add({ ...input, status: "pending", pray_count: 0, created_at: FieldValue.serverTimestamp() });
-  return { ok: true, demo: false, id: ref.id };
+/** Fast-track: a member whose first FAST_TRACK_AFTER requests were approved, and none hidden, is trusted.
+ *  Their next requests go up at once, as long as the automatic first read finds nothing to check.
+ *  A report on a fast-tracked request takes it down again until someone on the team reads it. */
+export const FAST_TRACK_AFTER = 2;
+
+export async function trustedRequester(uid: string | null | undefined): Promise<boolean> {
+  if (!uid || isDemo()) return false;
+  const snap = await db().collection("prayers").where("uid", "==", uid).get();
+  const statuses = snap.docs.map((d) => String(d.get("status")));
+  if (statuses.includes("hidden")) return false;
+  return statuses.filter((s) => s === "published" || s === "answered").length >= FAST_TRACK_AFTER;
+}
+
+export async function createPrayer(input: { body: string; name: string; city: string | null; contact: string | null; uid?: string | null }, opts: { fastTrack?: boolean } = {}) {
+  if (isDemo()) return { ok: true, demo: true, live: false };
+  const live = !!opts.fastTrack;
+  const ref = await db().collection("prayers").add({ ...input, status: live ? "published" : "pending", fast_track: live, pray_count: 0, created_at: FieldValue.serverTimestamp() });
+  return { ok: true, demo: false, id: ref.id, live };
 }
 
 export async function prayFor(id: string): Promise<number | null> {
@@ -326,14 +341,20 @@ export async function adminStories(status: StoryStatus): Promise<StoryPrivate[]>
   return snap.docs.map(toStory).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 200);
 }
 
-export async function adminPrayers(status: PrayerStatus): Promise<(Prayer & { contact: string | null })[]> {
+export type AdminPrayer = Prayer & { contact: string | null; reviewed_by: string | null; fast_track: boolean; pulled_by_report: boolean };
+
+export async function adminPrayers(status: PrayerStatus): Promise<AdminPrayer[]> {
   if (isDemo()) return [];
   const snap = await db().collection("prayers").where("status", "==", status).get();
-  return snap.docs.map(toPrayer).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 200);
+  return snap.docs
+    .map((d) => ({ ...toPrayer(d), reviewed_by: d.get("reviewed_by") ?? null, fast_track: !!d.get("fast_track"), pulled_by_report: !!d.get("pulled_by_report") }))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, 200);
 }
 
-export async function setStoryStatus(id: string, status: StoryStatus) {
+export async function setStoryStatus(id: string, status: StoryStatus, by?: string) {
   const patch: Record<string, unknown> = { status };
+  if (by) Object.assign(patch, { reviewed_by: by, reviewed_at: FieldValue.serverTimestamp() });
   if (status === "published") patch.published_at = FieldValue.serverTimestamp();
   const ref = db().collection("stories").doc(id);
   await ref.update(patch);
@@ -358,8 +379,10 @@ export async function updateStoryText(id: string, fields: Partial<Pick<StoryPriv
   await db().collection("stories").doc(id).update(fields);
 }
 
-export async function setPrayerStatus(id: string, status: PrayerStatus) {
-  await db().collection("prayers").doc(id).update({ status });
+export async function setPrayerStatus(id: string, status: PrayerStatus, by?: string) {
+  const patch: Record<string, unknown> = { status, pulled_by_report: false };
+  if (by) Object.assign(patch, { reviewed_by: by, reviewed_at: FieldValue.serverTimestamp() });
+  await db().collection("prayers").doc(id).update(patch);
 }
 
 export async function subscriberCount(): Promise<number> {
@@ -601,6 +624,15 @@ export async function setPrayerUpdateStatus(prayerId: string, updateId: string, 
 export async function createReport(input: { target: string; reason: string; note: string; uid: string | null }) {
   if (isDemo()) return { ok: true, demo: true };
   await db().collection("reports").add({ ...input, status: "open", created_at: FieldValue.serverTimestamp() });
+  // A fast-tracked request that someone reports comes down until a person on the team has read it.
+  const [kind, id] = input.target.split(":");
+  if (kind === "prayer" && id) {
+    const ref = db().collection("prayers").doc(id);
+    await db().runTransaction(async (t) => {
+      const p = await t.get(ref);
+      if (p.exists && p.get("fast_track") && p.get("status") === "published") t.update(ref, { status: "pending", pulled_by_report: true });
+    }).catch((e) => console.error("pull reported prayer", e));
+  }
   return { ok: true, demo: false };
 }
 
