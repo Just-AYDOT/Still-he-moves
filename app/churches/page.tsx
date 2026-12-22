@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import CopyText from "@/components/v3/CopyText";
-import { cleanChurch, KIT_CAMPAIGN, KIT_HEADLINE } from "@/lib/churchKit";
+import { cleanChurch, KIT_HEADLINE } from "@/lib/churchKit";
 import { site } from "@/lib/site";
-import { tagged } from "@/lib/utm";
 
 export const metadata: Metadata = {
   title: { absolute: "For churches | Still He Moves" },
@@ -22,7 +21,7 @@ export default async function Churches({ searchParams }: { searchParams: Promise
   const church = cleanChurch((await searchParams).church);
   const q = church ? `?church=${encodeURIComponent(church)}` : "";
   const dl = church ? `${q}&download=1` : "?download=1";
-  const share = tagged(`${site.url}/share`, "church", "whatsapp", KIT_CAMPAIGN);
+  const share = `${site.url}/g/church`; // short link; adds the campaign tags on the way (app/g/[code])
   const announce = `${KIT_HEADLINE} This year, write it down. Still He Moves gathers real testimonies from all over the world, so people who are waiting on God can read what He is doing today. Scan the code on the screen, or go to stillhemoves.com/share, and tell what God did in your own words. It takes a few minutes. Someone from their team reads every story and checks it with you before it goes up, and you can share under your name or as Anonymous.`;
   const whatsapp = `${KIT_HEADLINE}\n\nBefore the year ends, write down what God did for you and share it on Still He Moves. Your testimony could be the one someone else needs.\n\nIt’s free, you can stay anonymous, and a person reads every story before it goes up.\n\n${share}`;
 
