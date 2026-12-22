@@ -74,7 +74,12 @@ export default function TodayBubble(p: Props) {
 
   return (
     <>
-      <button ref={opener} type="button" className={`tb-row rise${seen ? " seen" : ""}`} onClick={start} aria-haspopup="dialog" aria-label={`Open today’s verse, ${p.vref}`}>
+      <section className="tb-sec rise" aria-labelledby="tb-h">
+      <header className="tb-head">
+        <h2 id="tb-h">Today’s word</h2>
+        <span>{p.short}</span>
+      </header>
+      <button ref={opener} type="button" className={`tb-row${seen ? " seen" : ""}`} onClick={start} aria-haspopup="dialog" aria-label={`Open today’s verse, ${p.vref}`}>
         <span className="tb-ring">
           <span><img src={p.photos[0].thumb} alt="" width={66} height={66} decoding="async" style={{ objectPosition: p.photos[0].focus }} /></span>
           <b>Today</b>
@@ -82,9 +87,10 @@ export default function TodayBubble(p: Props) {
         <span className="tb-prev">
           <span className="ref">{p.vref}</span>
           <span className="q">“{p.verse}”</span>
-          <span className="hint">{seen ? "Seen today · tap to read again" : "Tap to read · 3 cards"}</span>
+          <span className="hint">{seen ? "Seen today · tap to read again" : "Verse, a word and a prayer · tap to open"}</span>
         </span>
       </button>
+      </section>
 
       {open && (
         <div className="tb-view" role="dialog" aria-modal="true" aria-label={`Today · ${p.short}`}
