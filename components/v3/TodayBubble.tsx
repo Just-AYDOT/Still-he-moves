@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
-import { tagged } from "@/lib/utm";
 import JoinWall from "./JoinWall";
 import type { JoinQuote } from "./JoinQuotes";
 
@@ -69,7 +68,7 @@ export default function TodayBubble(p: Props) {
   };
   const tap = (d: number) => { if (held.current) { held.current = false; return; } go(d); };
 
-  const wa = `https://wa.me/?text=${encodeURIComponent(`${p.shareText}\n\n${tagged(p.url, "whatsapp", "share", "today")}`)}`;
+  const wa = `https://wa.me/?text=${encodeURIComponent(`${p.shareText}\n\n${p.url}`)}`;
   const photo = p.photos[i] || p.photos[0];
 
   return (
