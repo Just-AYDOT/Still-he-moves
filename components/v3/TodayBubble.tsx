@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/track";
+import { SHARE_LABEL, useShareCard } from "@/lib/useShareCard";
+import { ShareIcon } from "./bits";
 import JoinWall from "./JoinWall";
 import type { JoinQuote } from "./JoinQuotes";
 
@@ -8,6 +10,8 @@ type Photo = { src: string; thumb: string; focus: string; credit?: { by: string;
 type Props = { date: string; short: string; verse: string; vref: string; reflection: string; prayer: string; photos: Photo[]; shareText: string; url: string; wall: JoinQuote[] };
 
 const SEEN = "today-seen";
+const CARDS = ["verse", "word", "prayer"];
+const SHORT = { idle: "Share", busy: "Loading…", ready: "Tap to share", saved: "Saved", failed: "Try again" };
 
 // A ringed Today bubble above the feed. Tap opens three full-screen cards, like a Status:
 // the verse, the word for today, then the prayer with Share.
@@ -70,6 +74,9 @@ export default function TodayBubble(p: Props) {
 
   const wa = `https://wa.me/?text=${encodeURIComponent(`${p.shareText}\n\n${p.url}`)}`;
   const photo = p.photos[i] || p.photos[0];
+  // Share sends the card on screen as a picture. The cards wait while it is being fetched or is ready to send.
+  const { state: sharing, share } = useShareCard(`/today/${p.date}/card/${CARDS[i]}-status.jpg`, `still-he-moves-${p.date}-${CARDS[i]}.jpg`);
+  const wait = paused || sharing !== "idle";
 
   return (
     <>
@@ -108,13 +115,14 @@ export default function TodayBubble(p: Props) {
                 <i key={k}>
                   {k < i && <b className="full" />}
                   {k === i && (auto
-                    ? <b key={`run-${i}`} className="run" style={{ animationDuration: `${dur(k)}s`, animationPlayState: paused ? "paused" : "running" }} onAnimationEnd={() => { if (i < 2) go(1); }} />
+                    ? <b key={`run-${i}`} className="run" style={{ animationDuration: `${dur(k)}s`, animationPlayState: wait ? "paused" : "running" }} onAnimationEnd={() => { if (i < 2) go(1); }} />
                     : <b className="full" />)}
                 </i>
               ))}
             </div>
             <div className="tb-top">
               <span className="tb-tag">Today · {p.short}</span>
+              <button type="button" className="tb-share press" onClick={share} disabled={sharing === "busy"} aria-live="polite" aria-label={sharing === "idle" ? "Share this card as a picture" : undefined}><ShareIcon />{SHORT[sharing]}</button>
               <button ref={closer} type="button" className="tb-x" onClick={close} aria-label="Close">×</button>
             </div>
             <button type="button" className="tb-tap prev" onClick={() => tap(-1)} aria-label="Previous card" disabled={i === 0} />
@@ -132,8 +140,9 @@ export default function TodayBubble(p: Props) {
                 <span className="lab">Pray today’s prayer</span>
                 <p className="pr">{p.prayer}</p>
                 <div className="tb-acts">
-                  <a className="solid press" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => track("today_share")}>Share on WhatsApp</a>
-                  <a className="line press" href="/today">Open today’s page</a>
+                  <button type="button" className="solid press" onClick={share} disabled={sharing === "busy"}>{SHARE_LABEL[sharing]}</button>
+                  <a className="line press" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => track("today_share")}>Send in a chat</a>
+                  <a className="line press" href="/today">Today’s page</a>
                 </div>
               </>)}
             </div>
