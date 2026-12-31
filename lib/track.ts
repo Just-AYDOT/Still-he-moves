@@ -8,6 +8,7 @@ export const TAPS = {
   give_open: "Opened Donate",
   give_go: "Went to Paystack",
   today_share: "Shared Today’s verse",
+  today_image: "Shared or saved a Today card",
   today_open: "Opened Today’s cards",
   install_open: "Saw Add to home screen",
   install_go: "Added to home screen",

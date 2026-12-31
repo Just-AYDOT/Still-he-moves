@@ -1560,12 +1560,25 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 .today-hero blockquote p { font-family: var(--display); font-size: clamp(28px, 4.6vw, 42px); line-height: 1.18; letter-spacing: -0.01em; text-wrap: balance; }
 .today-hero cite { font-style: normal; font-size: 15px; font-weight: 600; color: #fbd3c4; }
 .today-word { display: grid; gap: 8px; max-width: 62ch; }
-.today-word h2, .today-pray h2, .today-story h2, .today-wait h2 { font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.today-word h2, .today-pray h2, .today-story h2, .today-wait h2, .today-send h2 { font-size: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .today-word p { font-family: var(--body); font-size: 22px; line-height: 33px; text-wrap: pretty; }
-.today-pray, .today-wait { padding: 20px 22px; display: grid; gap: 12px; }
+.today-pray, .today-wait, .today-send { padding: 20px 22px; display: grid; gap: 12px; }
 .today-pray > p { font-family: var(--body); font-style: italic; font-size: 21px; line-height: 31px; }
 .today-share { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
 .today-story { display: grid; gap: 12px; }
+/* Choosing which Today card to share */
+.ts { display: grid; gap: 16px; }
+.ts-pick { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 480px; }
+.ts-pick label { position: relative; display: grid; gap: 8px; justify-items: center; font-size: 15px; font-weight: 500; cursor: pointer; }
+.ts-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.ts-pick img { width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 12px; background: #4e1027; outline: 3px solid transparent; outline-offset: 2px; transition: outline-color .15s ease; }
+.ts-pick input:checked ~ img { outline-color: var(--ember); }
+.ts-pick input:checked ~ span { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.ts-pick input:focus-visible ~ span { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+/* Team page: the day's pictures */
+.ta-post { display: grid; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--stone); }
+.ta-post .btn-row { align-items: center; }
+.ta-name { min-width: 56px; font-size: 15px; }
 .today-back { text-align: center; }
 
 /* For churches (partner kit) */
@@ -1709,17 +1722,23 @@ a.ab-stone { text-decoration: none; transition: translate 160ms var(--ease-out);
 .tb-top { position: absolute; top: 28px; left: 14px; right: 8px; display: flex; justify-content: space-between; align-items: center; z-index: 3; }
 .tb-tag { background: #e8552f; color: #fff; border-radius: 999px; padding: 7px 12px; font: 600 12px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
 .tb-x { width: 44px; height: 44px; border: 0; background: rgba(25,18,15,.45); color: #fff; border-radius: 50%; font-size: 22px; line-height: 1; cursor: pointer; }
+.tb-tag, .tb-share { white-space: nowrap; }
+.tb-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tb-share, .tb-x { flex: none; }
+.tb-share svg { width: 17px; height: 17px; flex: none; }
+.tb-share { margin-left: auto; margin-right: 8px; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: rgba(25,18,15,.6); color: #fff; font: 600 14px/1 var(--sans); cursor: pointer; }
 .tb-panel { background: #4e1027; padding: 26px 24px 28px; display: grid; gap: 12px; align-content: start; min-height: 300px; }
 .tb-panel .big { font: 700 25px/1.3 var(--serif); margin: 0; }
 .tb-panel .soft { color: #fbd3c4; margin: 0; font: 17px/1.55 var(--sans); }
 .tb-panel cite, .tb-panel .lab { color: #fbd3c4; font: 600 15px/1.3 var(--sans); font-style: normal; }
 .tb-panel .pr { font: 400 21px/1.4 var(--serif); margin: 0; }
 .tb-panel .next { margin-top: auto; color: #fbd3c4; font: 14px/1 var(--sans); }
-.tb-acts { display: grid; gap: 10px; margin-top: 10px; position: relative; z-index: 3; }
-.tb-acts a { display: block; text-align: center; border-radius: 999px; padding: 15px 18px; font: 600 17px/1.2 var(--sans); text-decoration: none; }
+.tb-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; position: relative; z-index: 3; }
+.tb-acts .solid { grid-column: 1 / -1; border: 0; cursor: pointer; }
+.tb-acts a, .tb-acts button { display: block; text-align: center; border-radius: 999px; padding: 15px 18px; font: 600 17px/1.2 var(--sans); text-decoration: none; }
 .tb-acts .solid { background: #fff; color: #6e1a37; }
 .tb-acts .line { color: #fff; box-shadow: inset 0 0 0 1.5px #fbd3c4; }
-.tb-acts a:focus-visible, .tb-x:focus-visible { outline: 3px solid #e8552f; outline-offset: 2px; }
+.tb-acts a:focus-visible, .tb-acts button:focus-visible, .tb-share:focus-visible, .tb-x:focus-visible { outline: 3px solid #e8552f; outline-offset: 2px; }
 .tb-tap { position: absolute; top: 80px; bottom: 0; width: 35%; z-index: 2; border: 0; background: none; cursor: pointer; }
 .tb-tap.prev { left: 0; } .tb-tap.nxt { right: 0; width: 65%; }
 .tb-stage.last .tb-tap { bottom: 150px; }

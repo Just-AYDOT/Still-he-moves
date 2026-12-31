@@ -1,4 +1,7 @@
 import { dayKey, getToday, prettyDay } from "@/lib/daily";
+import CopyText from "@/components/v3/CopyText";
+import { site } from "@/lib/site";
+import { TODAY_CARDS } from "@/lib/todayPhotos";
 import type { StoryPrivate } from "@/lib/types";
 import { dailyClearAction, dailySaveAction } from "./actions";
 
@@ -32,6 +35,19 @@ export default async function TodayAdmin({ stories }: { stories: StoryPrivate[] 
               <button className="btn btn-primary btn-sm no-arrow">Save this day</button>
             </div>
           </form>
+          <div className="ta-post">
+            <b>Pictures to post</b>
+            <p className="muted body-s">Status is tall, for WhatsApp Status and Stories. Post is for the Instagram and Facebook feeds. Save any changes above first.</p>
+            {TODAY_CARDS.map((c) => (
+              <div key={c} className="btn-row">
+                <span className="ta-name">{c === "verse" ? "Verse" : c === "word" ? "Word" : "Prayer"}</span>
+                {(["status", "post"] as const).map((s) => (
+                  <a key={s} className="ghost-btn press" href={`/today/${t.date}/card/${c}-${s}.jpg`} download={`still-he-moves-${t.date}-${c}-${s}.jpg`}>{s === "status" ? "Status" : "Post"}</a>
+                ))}
+              </div>
+            ))}
+            <CopyText text={`“${t.verse}”\n${t.ref} (KJV)\n\n${t.reflection}\n\n${site.url}/t/${t.date}`} label="Copy the caption" />
+          </div>
           {t.custom && <form action={dailyClearAction}><input type="hidden" name="date" value={t.date} /><button className="btn btn-outline btn-sm no-arrow">Go back to the list</button></form>}
         </details>
       ))}

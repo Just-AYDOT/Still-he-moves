@@ -42,7 +42,11 @@ export async function TodayView({ dateKey }: { dateKey?: string }) {
         <section className="v3-card today-pray rise" aria-labelledby="pray">
           <h2 id="pray">Pray this</h2>
           <p>{t.prayer}</p>
-          <TodayShare text={`“${t.verse}” ${t.ref}\n\n${t.reflection}\n\nToday on ${site.name}`} url={`${site.url}/t/${t.date}`} />
+        </section>
+
+        <section className="v3-card today-send rise" aria-labelledby="send">
+          <h2 id="send">Share today’s card</h2>
+          <TodayShare date={t.date} text={`“${t.verse}” ${t.ref}\n\n${t.reflection}\n\nToday on ${site.name}`} url={`${site.url}/t/${t.date}`} />
         </section>
 
         {t.story && (
